@@ -32,11 +32,32 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
 
 ## Architectural decisions made so far
 
-- **Agentic pattern order:** Start with P00 (Single-step) vs P01 (Two-step/prompt chaining),
-  the direct counterparts of the paper's two pipelines. Other patterns (reflection,
-  execution-feedback repair, error-aware routing, ReAct, parallelization,
-  evaluator-optimizer, orchestrator-workers, adaptive) will be added one at a time later,
-  each as its own variable.
+- **Agentic pattern order / numbering (2026-12-14, supersedes the old P01="two-step"
+  numbering):** adopted a fuller taxonomy synthesized from Anthropic's "Building
+  Effective Agents", a CS Dojo/Google orchestration talk, and our own Gemma 4 agent
+  competition findings (61 experiments / 12 LoRA adapters: no architecture reliably
+  beat a plain budget-aware single agent baseline there -- add complexity only when it
+  addresses a measured bottleneck). P00 (Single-Shot, done) keeps its number; the old
+  "P01 two-step" plan is renumbered **P02** since the new scheme reserves **P01 for
+  ReAct/single-agent**. Full roadmap:
+  - Phase 1 (core baselines): P00 Single-Shot (done), P01 ReAct/Single Agent, P02
+    Prompt Chaining (the former "two-step" plan, next up -- Task 5).
+  - Phase 2 (highest-value): P04 Reflection, P05 Builder-Verifier (fresh-context
+    verifier, no inherited reasoning), P06 Execution-Feedback Repair (targets the
+    paper's largest failure category directly), P09 Best-of-N (N=2-3 to start).
+  - Phase 3 (behavioral quality): P08 Evaluator-Optimizer (targets the weak-assertion
+    / fault-detection gap, not just execution), P14 Routing, P07 Reflexion.
+  - Phase 4 (multi-agent): P03 Plan-and-Execute, P10 Parallelization, P11 Team of
+    Reviewers, P12 Orchestrator-Workers.
+  - Phase 5 (advanced, low priority on a local SLM budget): P13 Council of
+    Models/Debate, P15 Adaptive Hybrid Agent (combine only what wins empirically --
+    the eventual target, not a starting point).
+  - Harness features (budget enforcement, loop/dup-call detection, structured
+    outputs, checkpointing, tracing) are engineering capabilities shared across every
+    architecture above, not architectures themselves -- keep that distinction clean.
+  - First controlled experiment once Phase 2 patterns exist: E00 single-shot, E01
+    ReAct, E02 reflection, E03 builder-verifier, E04 execution-repair, E05 best-of-3,
+    same model/tasks/budget, before combining anything.
 - **Context tier scope:** For the first experiment, use the full **A/B/C factorial**,
   as in the paper (300 tasks × 2 pipelines × 3 tiers = 1800 generations). We will change
   one variable at a time to isolate the effect of context enrichment across tiers.
@@ -185,7 +206,7 @@ agentic-patterns-lab/
 │   │   ├── single_shot/
 │   │   │   ├── graph.py               # P00 as a one-node LangGraph
 │   │   │   └── run.py                 # resumable runner: model x sample x tiers
-│   │   └── prompt_chaining/          # (later) P01 (LangGraph)
+│   │   └── prompt_chaining/          # (later) P02 (LangGraph)
 │   └── evaluation/
 │       ├── sandbox.py                 # from-scratch subprocess pytest sandbox
 │       └── score.py                   # Execution Pass@1 scorer, by tier/level
@@ -240,7 +261,7 @@ and that decoy, so it never matters which one you load from.
       per decision above -- static-only, one AST pass, no extra subprocess runs).
 - [x] Task 7: Tracing -- self-hosted Langfuse (see Observability decision above),
       verified end-to-end against a real P00 generation via ClickHouse.
-- [ ] Task 5: P01 Two-step (prompt chaining) graph, compare against P00 on the same subset.
+- [ ] Task 5: P02 Two-step (prompt chaining) graph, compare against P00 on the same subset.
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.

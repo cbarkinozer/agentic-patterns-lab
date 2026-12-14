@@ -52,6 +52,18 @@ MODEL_PROFILES = {
             "repetition_penalty": 1.1,
         },
     },
+    "gemma-4-e2b-it": {
+        "checkpoint": "mlx-community/gemma-4-e2b-it-bf16",
+        # google/gemma-4-E2B-it model card: one standardized sampling config
+        # for every task, thinking on or off (same config across the Gemma 4
+        # family, including the larger E4B-it).
+        "kwargs": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "thinking": True,
+        },
+    },
 }
 
 # APL_SAMPLE selects the task subset -- a fixed id-list file under configs/, or
