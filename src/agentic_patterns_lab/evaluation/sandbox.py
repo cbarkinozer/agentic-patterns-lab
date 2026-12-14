@@ -1,0 +1,221 @@
+"""Subprocess-based pytest sandbox for scoring generated test modules.
+
+Written from scratch -- no code or logic is reused from the paper's own
+evaluation harness, only the dataset's `reference_module` field and the
+Execution Pass@1 definition (does the generated test run and pass).
+
+Not Docker: a lightweight subprocess with a timeout and basic resource limits,
+per the project's sandbox decision (sufficient isolation for this lab stage).
+
+Key wrinkle this must handle: every task's `reference_module` wraps the focal
+function inside `class Solution:` as a method, but the context card shown to
+the model always presents it as a free function. Models therefore guess at
+how to import/call it (seen so far: `from my_module import func_name`, and
+one case with no import at all, calling the function as if already in
+scope). The sandbox resolves the real function dynamically at import time
+inside `_reference.py` (works whether it's a bare function or a Solution
+method) and neutralizes whatever import line the model wrote for it, so
+scoring reflects test-writing quality, not import-guessing luck.
+"""
+
+from __future__ import annotations
+
+import re
+import resource
+import subprocess
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+SANDBOX_TIMEOUT_SECONDS = 120  # matches the paper's sandbox timeout
+
+_REFERENCE_RESOLVER_TEMPLATE = '''
+
+# --- sandbox-injected: resolve {func_name} whether it's a bare function or a
+# class method, without assuming any particular wrapper class name ---
+if "{func_name}" not in globals() or not callable(globals().get("{func_name}")):
+    import inspect as _sandbox_inspect
+    for _sandbox_obj in list(globals().values()):
+        if _sandbox_inspect.isclass(_sandbox_obj) and hasattr(_sandbox_obj, "{func_name}"):
+            try:
+                _sandbox_instance = _sandbox_obj()
+            except TypeError:
+                continue
+            globals()["{func_name}"] = getattr(_sandbox_instance, "{func_name}")
+            break
+'''
+
+# `reference_module` source for L1-L3 tasks often imports sibling modules from
+# the original repo (e.g. `from .bounded_uuid_set import BoundedUUIDSet`) that
+# we don't have -- that's inherent to how dependency levels are defined, not
+# specific to one task. A last-resort import finder substitutes an opaque
+# mock module/object for anything genuinely unresolvable, so the reference
+# module can still execute. This is a best-effort approximation: it's exactly
+# right when the focal function doesn't actually touch the missing dependency
+# at runtime (e.g. it was only imported for a type annotation), and a real
+# (flagged, not hidden) limitation if the focal function's logic genuinely
+# depends on the missing dependency's real behavior.
+_MOCK_FALLBACK_BOOTSTRAP = '''
+import sys as _sandbox_sys
+import types as _sandbox_types
+import importlib.abc as _sandbox_importlib_abc
+import importlib.machinery as _sandbox_importlib_machinery
+from unittest.mock import MagicMock as _SandboxMagicMock
+
+
+class _SandboxMockModule(_sandbox_types.ModuleType):
+    def __getattr__(self, name):
+        if name.startswith("__") and name.endswith("__"):
+            raise AttributeError(name)
+        return _SandboxMagicMock()
+
+
+class _SandboxMockLoader(_sandbox_importlib_abc.Loader):
+    def create_module(self, spec):
+        return _SandboxMockModule(spec.name)
+
+    def exec_module(self, module):
+        pass
+
+
+class _SandboxFallbackFinder(_sandbox_importlib_abc.MetaPathFinder):
+    def find_spec(self, fullname, path, target=None):
+        spec = _sandbox_importlib_machinery.ModuleSpec(fullname, _SandboxMockLoader())
+        # Mark as a package (even though there's nothing real at this path) so a
+        # deeper submodule import (e.g. `redis.exceptions` after `redis` itself
+        # got mocked) is treated as "look for this submodule" rather than an
+        # immediate "parent is not a package" error that never reaches a finder.
+        spec.submodule_search_locations = []
+        return spec
+
+
+_sandbox_sys.meta_path.append(_SandboxFallbackFinder())
+'''
+
+# Relative imports (`from .sibling import X`) fail at a syntactic level
+# (unknown parent package) before any finder -- including our fallback one --
+# is even consulted. Flattening to an absolute dotted name first lets the
+# fallback finder catch it like any other unresolvable module.
+_RELATIVE_IMPORT_RE = re.compile(r"^(\s*from\s+)\.+(\S*)(\s+import\s+.+)$", re.MULTILINE)
+
+
+def _flatten_relative_imports(source: str) -> str:
+    def _replace(match: re.Match) -> str:
+        prefix, remainder, suffix = match.groups()
+        module_name = remainder or "_apl_relative_stub"
+        return f"{prefix}{module_name}{suffix}"
+
+    return _RELATIVE_IMPORT_RE.sub(_replace, source)
+
+_CODE_FENCE_RE = re.compile(r"```(?:python)?\s*\n(.*?)```", re.DOTALL)
+
+
+@dataclass
+class SandboxResult:
+    passed: bool
+    reason: str  # "pass" | "no_code_block" | "import_error" | "test_failed" | "timeout" | "crash"
+    returncode: int | None
+    stdout_tail: str
+
+
+def extract_code_block(raw_text: str) -> str | None:
+    """Extract the first fenced python code block. Returns None if absent --
+    a real, trackable outcome (model never emitted a finished code block),
+    not something to paper over by falling back to the raw text.
+    """
+    match = _CODE_FENCE_RE.search(raw_text)
+    if match is None:
+        return None
+    return match.group(1)
+
+
+def _neutralize_reference_imports(test_source: str, func_name: str) -> str:
+    """Comment out any import line referring to the focal function or to the
+    dataset's internal `Solution` wrapper class -- whatever fake module name
+    the model guessed, it can't resolve, so these would crash collection
+    before any test runs. The real binding is injected separately.
+    """
+    out_lines = []
+    for line in test_source.splitlines():
+        stripped = line.strip()
+        is_import = stripped.startswith("import ") or stripped.startswith("from ")
+        if is_import and (func_name in line or "Solution" in line):
+            out_lines.append(f"# [sandbox-neutralized] {line}")
+        else:
+            out_lines.append(line)
+    return "\n".join(out_lines)
+
+
+_FUTURE_IMPORT_RE = re.compile(r"^from __future__ import .+$", re.MULTILINE)
+
+
+def build_reference_module(reference_module_source: str, func_name: str) -> str:
+    # `from __future__ import ...` must be the first statement in the file, so
+    # it has to stay ahead of the bootstrap code rather than after it.
+    future_imports = "\n".join(_FUTURE_IMPORT_RE.findall(reference_module_source))
+    rest = _FUTURE_IMPORT_RE.sub("", reference_module_source)
+
+    flattened = _flatten_relative_imports(rest)
+    return (
+        future_imports
+        + "\n"
+        + _MOCK_FALLBACK_BOOTSTRAP
+        + flattened
+        + _REFERENCE_RESOLVER_TEMPLATE.format(func_name=func_name)
+    )
+
+
+def _limit_resources() -> None:
+    # Best-effort CPU/memory ceiling, on top of the subprocess wall-clock
+    # timeout below -- defense in depth, not a substitute for the timeout.
+    resource.setrlimit(resource.RLIMIT_CPU, (SANDBOX_TIMEOUT_SECONDS, SANDBOX_TIMEOUT_SECONDS))
+    try:
+        mem_bytes = 2 * 1024 * 1024 * 1024  # 2GB
+        resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
+    except (ValueError, resource.error):
+        pass  # not enforced on some platforms (e.g. macOS ignores RLIMIT_AS) -- fine, best-effort
+
+
+def run_generated_test(
+    raw_generation_text: str, reference_module_source: str, func_name: str
+) -> SandboxResult:
+    code_block = extract_code_block(raw_generation_text)
+    if code_block is None:
+        return SandboxResult(passed=False, reason="no_code_block", returncode=None, stdout_tail="")
+
+    sanitized_test = _neutralize_reference_imports(code_block, func_name)
+    test_source = f"from _reference import {func_name}\n" + sanitized_test
+    reference_source = build_reference_module(reference_module_source, func_name)
+
+    with tempfile.TemporaryDirectory(prefix="apl_sandbox_") as tmpdir:
+        tmp_path = Path(tmpdir)
+        (tmp_path / "_reference.py").write_text(reference_source)
+        (tmp_path / "test_generated.py").write_text(test_source)
+
+        try:
+            proc = subprocess.run(
+                ["pytest", "test_generated.py", "-q", "--no-header", "-p", "no:cacheprovider"],
+                cwd=tmp_path,
+                capture_output=True,
+                text=True,
+                timeout=SANDBOX_TIMEOUT_SECONDS,
+                preexec_fn=_limit_resources,
+            )
+        except subprocess.TimeoutExpired as exc:
+            tail = (exc.stdout or "")[-2000:] if exc.stdout else ""
+            return SandboxResult(passed=False, reason="timeout", returncode=None, stdout_tail=tail)
+
+        stdout_tail = proc.stdout[-2000:] if proc.stdout else ""
+        if proc.returncode == 0:
+            return SandboxResult(passed=True, reason="pass", returncode=0, stdout_tail=stdout_tail)
+
+        combined = (proc.stdout or "") + (proc.stderr or "")
+        if "ModuleNotFoundError" in combined or "ImportError" in combined:
+            reason = "import_error"
+        elif proc.returncode == 5:
+            reason = "no_tests_collected"
+        else:
+            reason = "test_failed"
+        return SandboxResult(
+            passed=False, reason=reason, returncode=proc.returncode, stdout_tail=stdout_tail
+        )

@@ -20,6 +20,16 @@ history resets. Decisions live here; rationale and details live in the chat.
 - TestEval (control set, 210 LeetCode tasks): `slm_test_generation/TestEval/data/leetcode-py.jsonl`
   (not used for now, may serve as a comparison set later)
 
+## Project framing: applied, not purely academic
+
+We're not trying to reproduce the paper's numbers exactly -- we're using its dataset and
+methodology as a credible starting point to **build and iterate fast**: pick a baseline
+(model + pattern + sample), get a base score, then change **one variable at a time**
+(model, pattern, sampling params, context tier, ...) and see what moves accuracy/efficiency
+and why. Rough, directionally-useful results now beat precise results too slow to get.
+That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced sample
+(30 tasks) instead of insisting on the paper's exact 5-model cohort and full 300-task set.
+
 ## Architectural decisions made so far
 
 - **Agentic pattern order:** Start with P00 (Single-step) vs P01 (Two-step/prompt chaining),
@@ -32,15 +42,32 @@ history resets. Decisions live here; rationale and details live in the chat.
   one variable at a time to isolate the effect of context enrichment across tiers.
 - **Model:** Qwen3.5-4B, thinking mode on. Practical/recommended sampling parameters
   for coding/thinking tasks: `temperature=0.6, top_p=0.95, top_k=20, min_p=0.0,
-  presence_penalty=0.0, repetition_penalty=1.0`. Context window and generation cap
+  presence_penalty=0.0, repetition_penalty=1.15`. Context window and generation cap
   match the paper (16384 / 8192) — confirmed, not changing.
+- **repetition_penalty=1.15, not 1.0 (deliberate, paper-aligned fix):** at the default
+  1.0, the model burned its entire 8192-token cap narrating ("Thinking Process:...")
+  without ever closing `</think>` (measured: 4618 tokens, 414s, no finished test). The
+  paper hit the same symptom in pilot runs and fixed it with exactly this value: "We
+  applied a repetition penalty of 1.15 to suppress the degenerate looping observed in
+  pilot runs, in which several checkpoints emitted unbounded repetitions of a single
+  test function until the generation cap was reached." Re-tested at 1.15 with the
+  paper's original 8192 cap and **no custom prompt change** — model closed `</think>`
+  and produced a complete, varied test suite in 6771 tokens (594s). Adopted as the new
+  default in `ModelConfig`; no prompt-level "budget awareness" hack needed.
 - **Inference backends (two, behind a backend-agnostic `InferenceProvider` interface):**
   - **llama.cpp — primary/default backend.** Matches the "runs on every device"
     philosophy (3090/4090/CPU/Mac, same binary logic). Already installed locally
     (`llama-server`, via Homebrew). Model: `bartowski/Qwen_Qwen3.5-4B-GGUF:Q8_0`
-    (close fidelity to bf16, a realistic quantized-deployment scenario). `llama-server`
-    is launched as a subprocess; TPS metrics (prompt_tps, predicted_tps) are read from
-    the `/completion` endpoint's `timings` field.
+    (near-lossless vs bf16). **Q4_K_M rejected** as the production quant even though
+    it's faster: lower accuracy would confound pattern-effect measurements and adds an
+    extra deviation on top of the hardware mismatch already present vs. the paper's
+    single-24GB-GPU bf16 setup (Q4 remains fine as an ad-hoc 15-min speed probe only).
+    Always launch with `--no-mmproj --ctx-size 16384 --parallel 1` — the defaults
+    otherwise auto-load an unneeded vision tower and size 4 parallel slots for the
+    model's full 262144-token training context, which caused a Metal OOM crash when
+    running alongside MLX during ad-hoc testing. Never run both backends loaded at once.
+    `llama-server` is launched as a subprocess; TPS metrics (prompt_tps, predicted_tps)
+    are read from the `/completion` endpoint's `timings` field.
   - **MLX — fast/first-run backend.** Fastest on Apple Silicon, via the `mlx-lm`
     Python API directly. Model: `mlx-community/Qwen3.5-4B-MLX-bf16` (full bf16).
     `mlx_lm.stream_generate` already returns `prompt_tps`, `generation_tps`,
@@ -52,17 +79,87 @@ history resets. Decisions live here; rationale and details live in the chat.
     metrics like token-level TPS or reasoning-token counts.
 - **Sandbox:** Not Docker — a lightweight subprocess sandbox (resource limits + timeout).
   Sufficient isolation for this lab stage; migrating to Docker later remains an option.
-- **Evaluation:** No mutation testing. **Pass@1** (and where feasible, the paper's three
-  gates: Execution / Static-presence / Runtime Non-trivial) + assertion quality
-  (trivial/weak/strong/unknown oracle taxonomy) + test smell presence + TPS + total task
-  completion time. The harness is written from scratch, independent of the paper; we
-  only reuse the dataset and the taxonomy definitions as reference.
-- **Observability:** LangGraph + LangSmith will be used (API key not yet set, to be
-  added when needed).
+  Built entirely from scratch in `evaluation/sandbox.py` (`run_generated_test`) -- no
+  code or logic from the paper's own harness, only the dataset's `reference_module`
+  field and the Execution Pass@1 definition. Key wrinkle it has to handle: every
+  task's `reference_module` wraps the focal function in `class Solution:` (confirmed
+  for all 300 tasks) while the context card shown to the model always presents it as a
+  free function, so models guess different import styles (seen: `from my_module import
+  func_name`, and no import at all). The sandbox resolves the real function dynamically
+  at import time regardless of that structure, and neutralizes whatever import line the
+  model wrote. Separately, L1-L3 `reference_module` source often has relative imports to
+  sibling modules from the original repo that we don't have -- a last-resort import
+  finder substitutes an opaque `MagicMock` for anything genuinely unresolvable. This is
+  a **best-effort approximation**: correct when the focal function never actually touches
+  the missing dependency at runtime (common -- often it was only imported for a type
+  annotation), but a real, flagged limitation if the function's logic genuinely depends
+  on that dependency's real behavior. `evaluation/score.py` runs the sandbox over a whole
+  generations file and reports Execution Pass@1 overall, by tier, and by dependency level.
+- **Evaluation:** **Execution Pass@1** (did the generated test run and pass against the
+  real reference module) plus two static-only quality signals ported from this project's
+  own paper -- same author's prior work, not the paper's execution harness --
+  `evaluation/oracle_taxonomy.py` and `evaluation/test_smells.py`. No mutation testing and
+  no runtime instrumentation (the paper's execution-tracking path for which oracle sites
+  actually ran): both are single-AST-pass, no extra subprocess runs, deliberately dropped
+  to keep scoring fast. `oracle_taxonomy.classify_oracles` statically classifies every
+  assertion/oracle site as TRIVIAL/WEAK/STRONG/UNKNOWN; `best_oracle_class` picks the best
+  per test, assuming every found site executes (exact for straight-line tests, optimistic
+  for ones in untaken branches -- an accepted approximation, not hidden precision).
+  `score.py` reports **Non-trivial Pass@1** (passed AND best oracle class is WEAK/STRONG)
+  alongside plain Pass@1 -- this is the metric that actually answers "tests that run but
+  do not test" for our own generations. `test_smells.analyze_test_code` detects the
+  paper's 8 classic smells (assertion roulette, eager test, mystery guest, magic number,
+  obscure test, general fixture, conditional test logic, fragile test) plus unknown_test/
+  trivial_assertion/duplicated_setup, reported as prevalence over parseable generations.
+- **Observability:** LangGraph is wired in now -- P00 is a one-node graph
+  (`patterns/single_shot/graph.py`, `build_single_shot_graph`), deliberately minimal
+  (same computation as calling the provider directly; the graph is what future patterns
+  diff against). **Tracing: self-hosted Langfuse, not LangSmith** -- LangSmith only
+  self-hosts as a paid Enterprise add-on (needs a license key, runs on Kubernetes); no
+  free/open-source path. Langfuse is MIT-licensed and self-hosts for free via Docker
+  Compose, with a native LangGraph/LangChain `CallbackHandler`, so it matches the
+  project's local-first approach. Setup lives in `langfuse/` (gitignored -- the official
+  `docker-compose.yml` plus a generated `.env` with real secrets and the
+  `LANGFUSE_INIT_*` headless-init vars, so `docker compose up -d` creates the org/
+  project/API keys automatically, no manual UI signup). Start it with `open -a Docker`
+  (if the daemon isn't running) then `cd langfuse && docker compose up -d`; UI at
+  http://localhost:3000. Tracing is opt-in per run via env vars (`LANGFUSE_PUBLIC_KEY`,
+  `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST`) -- `run.py`'s `_build_langfuse_callbacks()`
+  no-ops if they're unset, so nothing breaks when Langfuse isn't running. Verified
+  end-to-end by querying ClickHouse's `events_core` table directly for an ingested trace
+  (the classic `/api/public/traces` read endpoint doesn't work in this deployment's v4
+  "events only" mode -- traces go in and get queried via OpenTelemetry instead).
 - **Dependency management:** `uv`.
 - **Methodology:** Change one variable at a time, observe, form a hypothesis. No full
   factorial design overall (except context tier — that one is full from the start, as
   in the paper).
+- **Model profiles (`patterns/single_shot/run.py`, `MODEL_PROFILES`):** each entry pins a
+  checkpoint + that model's own recommended sampling params together, selected via
+  `APL_MODEL` env var, so model and sampling profile never get silently mixed.
+  - `qwen3.5-4b`: `mlx-community/Qwen3.5-4B-MLX-bf16`, one of the paper's 5 cohort models
+    (see sampling defaults above). Comparable to an actual paper table row.
+  - `lfm3-1.7b`: `LiquidAI/LFM3-1.7B-MLX-bf16`, **not** one of the paper's 5 models --
+    chosen for applied-AI iteration speed (smaller, ~2.5x faster tok/s than Qwen3.5-4B
+    on this hardware). Its model card's "general (chat/tools/agents/coding)" profile:
+    `temperature=0.1, top_k=50, top_p=1.0, repetition_penalty=1.1`. Results from this
+    model are a new, methodology-comparable data point, not a reproduction of an existing
+    paper number. Official `mlx-lm` doesn't support LFM3's architecture yet (open PR,
+    `ml-explore/mlx-lm#2016`, unmerged) -- we install from the PR author's fork branch
+    directly (`uv add "mlx-lm @ git+https://github.com/techwritescode/mlx-lm@add-lfm3"`).
+    Revisit pinning to the official release once that PR merges.
+- **Task samples (`SAMPLES` dict, selected via `APL_SAMPLE` env var):** `full` (unfiltered
+  300 tasks), `light` (`configs/light_sample_ids.json`, 100 tasks, 25/dependency-level,
+  seed 42), `smoke` (`configs/smoke_sample_ids.json`, 30 tasks, ~7-8/level, seed 42).
+  Built via `domains/unit_test_generation/sampling.py` (`stratified_sample`) --
+  deterministic and balanced, not an arbitrary cut. `smoke` is the current default
+  working set for fast applied-AI iteration.
+- **Known environment quirk — `agentic_patterns_lab.pth` silently not processed:** on
+  this machine, the editable-install `.pth` file in `.venv/lib/.../site-packages`
+  reliably fails to get added to `sys.path` at interpreter startup for direct
+  `uv run python -c`/`-m` invocations (root cause not found -- a byte-identical copy
+  under any other filename works fine; `uv run pytest`'s own console-script entry point
+  is unaffected). Workaround, needed for any ad-hoc script or `-m` module run:
+  `PYTHONPATH="$(pwd)/src" uv run python -m ...`. Already applied everywhere in this repo.
 
 ## File structure (current; items marked "(later)" don't exist yet)
 
@@ -78,24 +175,30 @@ agentic-patterns-lab/
 │   ├── providers/
 │   │   ├── base.py                  # InferenceProvider interface
 │   │   ├── mock.py                  # deterministic fake provider, for tests
-│   │   ├── mlx_provider.py          # (later, Task 2)
+│   │   ├── mlx_provider.py          # MLXProvider (done, Task 2)
 │   │   └── llamacpp_provider.py     # (later, Task 3)
 │   ├── domains/unit_test_generation/
 │   │   ├── dataset.py                # realworld-py-v2-tier-*.jsonl loader
-│   │   ├── prompts/                  # (later) single-step / two-step templates
-│   │   └── sandbox/                  # (later) subprocess pytest sandbox
+│   │   ├── sampling.py                # stratified_sample -- light/smoke subsets
+│   │   └── prompts/                  # (later) single-step / two-step templates
 │   ├── patterns/
-│   │   ├── single_shot/              # (later) P00 (LangGraph)
+│   │   ├── single_shot/
+│   │   │   ├── graph.py               # P00 as a one-node LangGraph
+│   │   │   └── run.py                 # resumable runner: model x sample x tiers
 │   │   └── prompt_chaining/          # (later) P01 (LangGraph)
 │   └── evaluation/
-│       ├── execution.py              # (later) pytest exit code, terminal status taxonomy
-│       └── oracles.py                # (later) trivial/weak/strong/unknown classifier
-├── configs/                          # (later) model + experiment config (YAML)
-├── experiments/                      # (later) experiment outputs (gitignored)
+│       ├── sandbox.py                 # from-scratch subprocess pytest sandbox
+│       └── score.py                   # Execution Pass@1 scorer, by tier/level
+├── configs/
+│   ├── light_sample_ids.json          # 100-task balanced subset, seed 42
+│   └── smoke_sample_ids.json          # 30-task balanced subset, seed 42
+├── experiments/                      # generation + scoring outputs (gitignored)
 └── tests/
     ├── test_schemas.py
     ├── test_mock_provider.py
-    └── test_dataset.py
+    ├── test_dataset.py
+    ├── test_mlx_provider.py         # skipped until weights are downloaded
+    └── test_single_shot_graph.py    # graph wiring, via MockProvider
 ```
 
 ## Known dataset caveat (read before touching the loader)
@@ -117,14 +220,29 @@ and that decoy, so it never matters which one you load from.
       + `MockProvider`, TestContextBench-Py dataset loader (with the decoy-field caveat
       above), 8 passing unit tests (`uv run pytest`). No model download / LangGraph
       graph / sandbox yet.
-- [ ] Task 2: `MLXProvider` + first real model download (`mlx-community/Qwen3.5-4B-MLX-bf16`),
-      end-to-end generate smoke test on a single task.
-- [ ] Task 3: `LlamaCppProvider` (`llama-server` subprocess + `/completion` client).
-- [ ] Task 4: P00 Single-step LangGraph graph + subprocess pytest sandbox + Execution
-      Pass@1 measurement (one tier, small subset).
+- [x] Task 2: `MLXProvider` + first real model download (`mlx-community/Qwen3.5-4B-MLX-bf16`),
+      end-to-end generate smoke test on a single task. Found and fixed the degenerate-
+      narration bug via `repetition_penalty=1.15` (see decisions above); 2 passing tests.
+- [ ] Task 3: `LlamaCppProvider` (`llama-server` subprocess + `/completion` client). Paused
+      -- not needed while iterating on MLX locally.
+- [x] Task 4 (in progress): P00 as a one-node LangGraph (`graph.py`) + from-scratch
+      subprocess pytest sandbox (`evaluation/sandbox.py`) + Execution Pass@1 scorer
+      (`evaluation/score.py`), verified against real generations (both a correct pass and
+      a correct failure) plus a deliberate negative-control test. Added LFM3-1.7B as a
+      second, non-paper-cohort model profile for fast iteration (see decisions above).
+      Currently running the `smoke` sample (30 tasks x 3 tiers = 90 generations) on
+      LFM3-1.7B to get the first base score -- base score pending until this completes.
+- [x] Task 6: Static oracle taxonomy classifier (trivial/weak/strong/unknown, ported from
+      the paper's `oracle_analysis.py`) + 8-smell detector (ported from the paper's
+      `analyze_test_smells.py`) -- `evaluation/oracle_taxonomy.py`,
+      `evaluation/test_smells.py`, wired into `score.py` as **Non-trivial Pass@1** +
+      smell-prevalence report. No mutation testing, no runtime instrumentation (dropped
+      per decision above -- static-only, one AST pass, no extra subprocess runs).
+- [x] Task 7: Tracing -- self-hosted Langfuse (see Observability decision above),
+      verified end-to-end against a real P00 generation via ClickHouse.
 - [ ] Task 5: P01 Two-step (prompt chaining) graph, compare against P00 on the same subset.
-- [ ] Task 6: Oracle taxonomy classifier (trivial/weak/strong/unknown) + Runtime
-      Non-trivial Pass@1.
-- [ ] Task 7: Full run — 300 tasks × 2 pipelines × 3 tiers, with LangSmith tracing.
+- [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
+      smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
+      scaling up.
 
 Update this list after each task; update the decisions section above if decisions change.

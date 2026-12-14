@@ -68,7 +68,7 @@ class ModelConfig(BaseModel):
     top_k: int = 20
     min_p: float = 0.0
     presence_penalty: float = 0.0
-    repetition_penalty: float = 1.0
+    repetition_penalty: float = 1.15
     context_window: int = 16384
     max_generation_tokens: int = 8192
     seed: int | None = None
