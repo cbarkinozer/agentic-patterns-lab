@@ -151,10 +151,12 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
 - **Evaluation:** **Execution Pass@1** (did the generated test run and pass against the
   real reference module) plus two static-only quality signals ported from this project's
   own paper -- same author's prior work, not the paper's execution harness --
-  `evaluation/oracle_taxonomy.py` and `evaluation/test_smells.py`. No mutation testing and
-  no runtime instrumentation (the paper's execution-tracking path for which oracle sites
-  actually ran): both are single-AST-pass, no extra subprocess runs, deliberately dropped
-  to keep scoring fast. `oracle_taxonomy.classify_oracles` statically classifies every
+  `evaluation/oracle_taxonomy.py` and `evaluation/test_smells.py` (both single-AST-pass, no
+  extra subprocess runs). Focal-function **line coverage** (via pytest-cov, single pass) and
+  bounded **mutation testing** (`evaluation/mutation.py`, from scratch -- not cosmic-ray --
+  bounded to already-passing generations with a per-function mutant cap) were since added;
+  the one paper signal still dropped is runtime instrumentation of which oracle sites
+  actually executed. `oracle_taxonomy.classify_oracles` statically classifies every
   assertion/oracle site as TRIVIAL/WEAK/STRONG/UNKNOWN; `best_oracle_class` picks the best
   per test, assuming every found site executes (exact for straight-line tests, optimistic
   for ones in untaken branches -- an accepted approximation, not hidden precision).
@@ -164,6 +166,21 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
   paper's 8 classic smells (assertion roulette, eager test, mystery guest, magic number,
   obscure test, general fixture, conditional test logic, fragile test) plus unknown_test/
   trivial_assertion/duplicated_setup, reported as prevalence over parseable generations.
+- **Comparing runs (`evaluation/compare.py`):** quality and cost are kept as separate
+  currencies. A single **quality index** aggregates the five quality axes by *rank*, not by
+  a weighted sum of raw values (they live on unrelated scales -- %, counts, ordinal -- so
+  averaging raw values would smuggle in a normalization). The ranks are combined with
+  priority weights that encode only the stated *importance order* (pass@1 > coverage >
+  mutation score > assertion strength > low smells, as descending integers 5..1) -- not
+  fitted to any data, since there is none to tune on. Mutation and coverage are
+  **micro-averaged** (pool killed/total across tasks), never a mean of per-task percentages,
+  so a lucky 1-killed-of-1 task doesn't count as much as a 20-of-20 one; every
+  conditional-on-pass metric prints the `n` it was computed over. **Speed is deliberately
+  excluded from the index** ("10x slower for 1% better" is a magnitude argument, and ranks
+  discard magnitudes) and shown as its own axis -- raw decode TPS plus mean wall-clock
+  seconds per task (the per-task total across every node, so it captures a pattern's
+  call-count cost) -- with runs flagged by whether they sit on the quality-vs-cost Pareto
+  frontier.
 - **Observability:** LangGraph is wired in now -- P00 is a one-node graph
   (`patterns/single_shot/graph.py`, `build_single_shot_graph`), deliberately minimal
   (same computation as calling the provider directly; the graph is what future patterns

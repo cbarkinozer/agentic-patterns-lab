@@ -109,6 +109,15 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
                 "mutants_total": mutation.mutants_total,
                 "mutants_killed": mutation.mutants_killed,
                 "mutation_score": mutation.mutation_score,
+                # Efficiency, carried through from the raw generation so the
+                # cross-run comparison can show quality-vs-cost without
+                # re-reading the generation files. wall_clock_seconds is the
+                # per-task total (summed across every node for multi-step
+                # patterns), so it captures a pattern's call-count cost, not
+                # just raw decode speed; generation_tps is raw decode speed.
+                "generation_tokens": row.get("generation_tokens"),
+                "generation_tps": row.get("generation_tps"),
+                "wall_clock_seconds": row.get("wall_clock_seconds"),
             }) + "\n")
 
     if verdicts_out:
