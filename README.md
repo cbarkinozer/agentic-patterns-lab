@@ -63,8 +63,14 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
   one variable at a time to isolate the effect of context enrichment across tiers.
 - **Model:** Qwen3.5-4B, thinking mode on. Practical/recommended sampling parameters
   for coding/thinking tasks: `temperature=0.6, top_p=0.95, top_k=20, min_p=0.0,
-  presence_penalty=0.0, repetition_penalty=1.15`. Context window and generation cap
-  match the paper (16384 / 8192) — confirmed, not changing.
+  presence_penalty=0.0, repetition_penalty=1.15`. Context window / generation cap
+  **started** at the paper's 16384 / 8192 but were raised to **32768 / 16384 on
+  2026-12-15**: agentic/multi-step patterns (P01 ReAct, P02 chaining) legitimately
+  need more output room, and LFM3 was already hitting the 8k cap at P00 (26/90 at
+  finish=length). Comparability caveat: the completed **LFM3 (26/90) and Qwen (14/90)
+  P00 baselines were run at the old 8k cap** and should be re-run at 16k before being
+  compared one-to-one against any 16k run. The **Gemma P00 and P02 runs hit the cap
+  0/90 times**, so they are unaffected and stay directly comparable across the change.
 - **repetition_penalty=1.15, not 1.0 (deliberate, paper-aligned fix):** at the default
   1.0, the model burned its entire 8192-token cap narrating ("Thinking Process:...")
   without ever closing `</think>` (measured: 4618 tokens, 414s, no finished test). The

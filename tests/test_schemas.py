@@ -50,8 +50,8 @@ def test_model_config_defaults_match_practical_profile():
     assert config.temperature == 0.6
     assert config.top_p == 0.95
     assert config.top_k == 20
-    assert config.context_window == 16384
-    assert config.max_generation_tokens == 8192
+    assert config.context_window == 32768
+    assert config.max_generation_tokens == 16384
 
 
 def test_model_config_rejects_unknown_backend():

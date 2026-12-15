@@ -69,8 +69,14 @@ class ModelConfig(BaseModel):
     min_p: float = 0.0
     presence_penalty: float = 0.0
     repetition_penalty: float = 1.15
-    context_window: int = 16384
-    max_generation_tokens: int = 8192
+    # Generation cap raised from the paper's 8192 to 16384 (2026-12-15):
+    # agentic/multi-step patterns (P01 ReAct, P02 chaining) legitimately need
+    # more output room, and LFM3 in particular was hitting the 8k cap on a
+    # large fraction of generations (26/90 at P00). context_window bumped to
+    # 32768 so a ~16k generation plus a few-k prompt still fits comfortably
+    # (all three local checkpoints support >=32k context).
+    context_window: int = 32768
+    max_generation_tokens: int = 16384
     seed: int | None = None
 
 

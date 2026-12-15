@@ -27,10 +27,50 @@ def test_add():
 ```"""
 
 
-def test_generate_mutants_produces_one_mutant_per_operator_site():
+def test_generate_mutants_produces_a_mutant_per_operator_alternative():
+    # `+` now maps to multiple alternatives (Sub, Mult), each a distinct mutant.
     mutants = generate_mutants(ADD_SOURCE, "add")
-    assert len(mutants) == 1  # exactly one BinOp (the `+`) in this function
-    assert "a - b" in mutants[0] or "a-b" in mutants[0]
+    assert len(mutants) == 2
+    joined = " ".join(mutants).replace(" ", "")
+    assert "a-b" in joined  # Sub alternative
+    assert "a*b" in joined  # Mult alternative
+    # still exactly one mutation each -- never both operators changed at once
+    for m in mutants:
+        assert ("a - b" in m) != ("a * b" in m)
+
+
+def test_each_generated_mutant_is_valid_python():
+    import ast as _ast
+    for m in generate_mutants(ADD_SOURCE, "add"):
+        _ast.parse(m)  # raises SyntaxError if a mutant is malformed
+
+
+def test_comparison_and_boolean_and_not_operators_are_all_mutable():
+    source = """
+def classify(x, y):
+    if x > 0 and not y:
+        return "a"
+    return "b"
+"""
+    mutants = generate_mutants(source, "classify", max_mutants=50)
+    joined = "\n---\n".join(mutants)
+    # comparison > mutated (to <= and/or >=), boolean and->or, and `not y` removed
+    assert "x <= 0" in joined or "x >= 0" in joined
+    assert " or " in joined
+    assert any("and y" in m and "not y" not in m for m in mutants)
+
+
+def test_break_is_mutable_to_continue():
+    source = """
+def scan(items):
+    for it in items:
+        if it:
+            break
+    return 1
+"""
+    mutants = generate_mutants(source, "scan", max_mutants=50)
+    joined = "\n---\n".join(mutants)
+    assert "continue" in joined          # break -> continue
 
 
 def test_generate_mutants_returns_empty_for_function_with_no_mutable_sites():
@@ -42,8 +82,9 @@ def test_weak_test_survives_the_mutant_low_mutation_score():
     assert baseline.passed  # add(0,0) == 0 holds for the real implementation
 
     result = run_mutation_analysis(baseline, WEAK_TEST, ADD_SOURCE, "add")
-    assert result.mutants_total == 1
-    assert result.mutants_killed == 0  # 0-0 == 0 too, so the mutant survives
+    assert result.mutants_total == 2  # + -> {-, *}
+    # 0-0 == 0 and 0*0 == 0, so BOTH mutants survive this weak oracle
+    assert result.mutants_killed == 0
     assert result.mutation_score == 0.0
 
 
@@ -52,8 +93,9 @@ def test_strong_test_kills_the_mutant_full_mutation_score():
     assert baseline.passed
 
     result = run_mutation_analysis(baseline, STRONG_TEST, ADD_SOURCE, "add")
-    assert result.mutants_total == 1
-    assert result.mutants_killed == 1  # 2-3=-1 != 5, so the mutant is caught
+    assert result.mutants_total == 2
+    # 2-3=-1 and 2*3=6, both != 5, so both mutants are caught
+    assert result.mutants_killed == 2
     assert result.mutation_score == 1.0
 
 
