@@ -82,3 +82,37 @@ def test_add():
 ```"""
     result = run_generated_test(test_with_bad_import, BARE_FUNCTION_SOURCE, "add")
     assert result.passed, result.stdout_tail
+
+
+def test_self_authored_redefinition_does_not_shadow_the_real_reference():
+    # Regression test: a model-authored local reimplementation of the focal
+    # function (very common -- "assume this is imported") must not silently
+    # shadow the sandbox-injected real import. Here the local redef is
+    # wrong (subtraction instead of addition) and the test asserts against
+    # that wrong local def -- this must fail against the real reference,
+    # not tautologically pass against the model's own fake.
+    self_mocking_wrong_test = """```python
+def add(a, b):
+    return a - b
+
+def test_add():
+    assert add(2, 3) == -1
+```"""
+    result = run_generated_test(self_mocking_wrong_test, BARE_FUNCTION_SOURCE, "add")
+    assert not result.passed
+    assert result.reason == "test_failed"
+
+
+def test_self_authored_redefinition_that_matches_real_behavior_still_passes():
+    # The flip side: if the model's local redef happens to be correct, the
+    # real reference is still what's exercised (not the local def), and the
+    # test should pass.
+    self_mocking_correct_test = """```python
+def add(a, b):
+    return a + b
+
+def test_add():
+    assert add(2, 3) == 5
+```"""
+    result = run_generated_test(self_mocking_correct_test, BARE_FUNCTION_SOURCE, "add")
+    assert result.passed, result.stdout_tail

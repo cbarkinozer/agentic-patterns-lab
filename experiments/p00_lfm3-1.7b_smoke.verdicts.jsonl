@@ -50,7 +50,7 @@
 {"task_id": "rwt2_c430dd19ad31", "tier": "B", "dependency_level": "L2", "passed": false, "reason": "test_failed", "finish_reason": "stop", "oracle_class": "STRONG", "smells": []}
 {"task_id": "rwt2_c430dd19ad31", "tier": "C", "dependency_level": "L2", "passed": false, "reason": "test_failed", "finish_reason": "stop", "oracle_class": "STRONG", "smells": ["trivial_assertion"]}
 {"task_id": "rwt2_949afa411914", "tier": "A", "dependency_level": "L2", "passed": false, "reason": "test_failed", "finish_reason": "stop", "oracle_class": "STRONG", "smells": ["magic_number_test"]}
-{"task_id": "rwt2_949afa411914", "tier": "B", "dependency_level": "L2", "passed": true, "reason": "pass", "finish_reason": "stop", "oracle_class": "STRONG", "smells": ["magic_number_test"]}
+{"task_id": "rwt2_949afa411914", "tier": "B", "dependency_level": "L2", "passed": false, "reason": "test_failed", "finish_reason": "stop", "oracle_class": "STRONG", "smells": ["magic_number_test"]}
 {"task_id": "rwt2_949afa411914", "tier": "C", "dependency_level": "L2", "passed": false, "reason": "test_failed", "finish_reason": "stop", "oracle_class": "STRONG", "smells": []}
 {"task_id": "rwt2_3ade07b5e9f9", "tier": "A", "dependency_level": "L2", "passed": false, "reason": "test_failed", "finish_reason": "stop", "oracle_class": "WEAK", "smells": ["mystery_guest"]}
 {"task_id": "rwt2_3ade07b5e9f9", "tier": "B", "dependency_level": "L2", "passed": false, "reason": "test_failed", "finish_reason": "stop", "oracle_class": "STRONG", "smells": ["fragile_test", "unknown_test", "trivial_assertion", "duplicated_setup"]}

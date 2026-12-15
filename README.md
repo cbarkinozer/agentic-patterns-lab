@@ -116,6 +116,32 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
   annotation), but a real, flagged limitation if the function's logic genuinely depends
   on that dependency's real behavior. `evaluation/score.py` runs the sandbox over a whole
   generations file and reports Execution Pass@1 overall, by tier, and by dependency level.
+- **Fatal sandbox bug found and fixed (2026-12-15) -- `_neutralize_focal_redefinitions`:**
+  97.8% of generations (checked on gemma-4-e2b-it's P00 and P02 runs) also write their own
+  local reimplementation of the focal function ("assume this is imported" / "mock
+  implementation for testing"), which, as a later binding in the same module namespace,
+  silently **shadowed** the sandbox-injected `from _reference import {func_name}` line --
+  so most "passes" were grading the model's own guessed stand-in against itself, not the
+  real reference code. Confirmed directly: a test redefining `add` as subtraction and
+  asserting against that wrong def reported `passed: True` before the fix. Fixed by an
+  AST pass that renames any top-level `def {func_name}`/`async def {func_name}` in the
+  generated test module before injecting the real import, so the real reference always
+  wins regardless of what the model wrote. Re-scoring (not re-generating -- the fix only
+  changes how execution happens, not what was generated) materially changed every number
+  reported so far:
+  | Run | Execution Pass@1 (before fix) | Execution Pass@1 (after fix) |
+  |---|---|---|
+  | P00 LFM3-1.7B | 22.2% | 21.1% |
+  | P00 Qwen3.5-4B | 15.6% | 16.7% |
+  | P00 gemma-4-e2b-it | 38.9% | **26.7%** |
+  | P02 gemma-4-e2b-it | 11.1% | **4.4%** |
+
+  Ranking among the 3 P00 models is unchanged (gemma-4-e2b-it still wins), and the P02
+  regression finding still holds (now even starker: 26.7% -> 4.4%) -- but the absolute
+  numbers for gemma specifically were significantly inflated before the fix, since it
+  tends to write especially thorough (and thus more often self-consistent) local mocks.
+  Treat every Execution Pass@1 number reported in this repo as suspect unless it postdates
+  this fix; all four completed runs were re-scored against the corrected sandbox.
 - **Evaluation:** **Execution Pass@1** (did the generated test run and pass against the
   real reference module) plus two static-only quality signals ported from this project's
   own paper -- same author's prior work, not the paper's execution harness --

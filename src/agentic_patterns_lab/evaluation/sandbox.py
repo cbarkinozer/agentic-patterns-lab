@@ -20,6 +20,7 @@ scoring reflects test-writing quality, not import-guessing luck.
 
 from __future__ import annotations
 
+import ast
 import re
 import resource
 import subprocess
@@ -146,6 +147,37 @@ def _neutralize_reference_imports(test_source: str, func_name: str) -> str:
     return "\n".join(out_lines)
 
 
+def _neutralize_focal_redefinitions(test_source: str, func_name: str) -> str:
+    """A generated test module very often also writes its own reimplementation
+    of the focal function (commented "assume this is imported" or "mock
+    implementation for testing"), rather than relying on an import. As a
+    later top-level binding in the same module namespace, that local def
+    silently shadows the sandbox-injected `from _reference import
+    {func_name}` line above it -- so the test ends up grading the model's own
+    guessed implementation against itself, not the real reference code.
+    Rename any top-level def with that name so the injected import always
+    wins. Methods of that name nested in a class are left alone -- they don't
+    shadow the bare global name.
+    """
+    try:
+        tree = ast.parse(test_source)
+    except SyntaxError:
+        return test_source  # let pytest's own collection report the real syntax error
+
+    lines = test_source.splitlines(keepends=True)
+    for node in ast.iter_child_nodes(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+            keyword = "async def " if isinstance(node, ast.AsyncFunctionDef) else "def "
+            line = lines[node.lineno - 1]
+            idx = line.find(keyword + func_name)
+            if idx != -1:
+                prefix_end = idx + len(keyword)
+                lines[node.lineno - 1] = (
+                    line[:prefix_end] + f"_apl_shadowed_{func_name}" + line[prefix_end + len(func_name):]
+                )
+    return "".join(lines)
+
+
 _FUTURE_IMPORT_RE = re.compile(r"^from __future__ import .+$", re.MULTILINE)
 
 
@@ -184,6 +216,7 @@ def run_generated_test(
         return SandboxResult(passed=False, reason="no_code_block", returncode=None, stdout_tail="")
 
     sanitized_test = _neutralize_reference_imports(code_block, func_name)
+    sanitized_test = _neutralize_focal_redefinitions(sanitized_test, func_name)
     test_source = f"from _reference import {func_name}\n" + sanitized_test
     reference_source = build_reference_module(reference_module_source, func_name)
 
