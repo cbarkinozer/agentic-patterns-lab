@@ -154,7 +154,8 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
 - **Methodology:** Change one variable at a time, observe, form a hypothesis. No full
   factorial design overall (except context tier — that one is full from the start, as
   in the paper).
-- **Model profiles (`patterns/single_shot/run.py`, `MODEL_PROFILES`):** each entry pins a
+- **Model profiles (`domains/unit_test_generation/experiment_config.py`, `MODEL_PROFILES`,
+  shared by every pattern's runner):** each entry pins a
   checkpoint + that model's own recommended sampling params together, selected via
   `APL_MODEL` env var, so model and sampling profile never get silently mixed.
   - `qwen3.5-4b`: `mlx-community/Qwen3.5-4B-MLX-bf16`, one of the paper's 5 cohort models
@@ -168,6 +169,19 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
     `ml-explore/mlx-lm#2016`, unmerged) -- we install from the PR author's fork branch
     directly (`uv add "mlx-lm @ git+https://github.com/techwritescode/mlx-lm@add-lfm3"`).
     Revisit pinning to the official release once that PR merges.
+  - `gemma-4-e2b-it`: `mlx-community/gemma-4-e2b-it-bf16`, 5.1B params -- the paper's
+    actual best-scoring cohort model (32.74% Runtime Non-trivial Pass@1 on this dataset,
+    beating qwen3.5-4b's 16.73% head-to-head across every pipeline/tier). Note: the
+    paper's own cohort entry is labeled `gemma-4-E4B-it`, but E4B-it is 8B raw params --
+    too big for the paper's own stated "≤5B" cohort constraint (a mistake on the paper's
+    side); E2B-it (5.1B) is what actually fits, so that's what we run here. Standardized
+    Gemma 4 family sampling config: `temperature=1.0, top_p=0.95, top_k=64`.
+- **Running all 3 models on P00 before picking a winner:** rather than assuming
+  the paper's model ranking transfers to this harness/sample, we ran LFM3-1.7B,
+  Qwen3.5-4B, and Gemma-4-E2B-it through the identical P00 pipeline and smoke sample,
+  and will select the best performer using Execution Pass@1 as the primary signal and
+  Non-trivial Pass@1 / smell prevalence as the quality gate (not pass rate alone) before
+  using that model for every pattern comparison from here on.
 - **Task samples (`SAMPLES` dict, selected via `APL_SAMPLE` env var):** `full` (unfiltered
   300 tasks), `light` (`configs/light_sample_ids.json`, 100 tasks, 25/dependency-level,
   seed 42), `smoke` (`configs/smoke_sample_ids.json`, 30 tasks, ~7-8/level, seed 42).
@@ -201,15 +215,19 @@ agentic-patterns-lab/
 │   ├── domains/unit_test_generation/
 │   │   ├── dataset.py                # realworld-py-v2-tier-*.jsonl loader
 │   │   ├── sampling.py                # stratified_sample -- light/smoke subsets
-│   │   └── prompts/                  # (later) single-step / two-step templates
+│   │   └── experiment_config.py      # MODEL_PROFILES/SAMPLES/TIERS, shared by every pattern's run.py
 │   ├── patterns/
 │   │   ├── single_shot/
 │   │   │   ├── graph.py               # P00 as a one-node LangGraph
 │   │   │   └── run.py                 # resumable runner: model x sample x tiers
-│   │   └── prompt_chaining/          # (later) P02 (LangGraph)
+│   │   └── prompt_chaining/
+│   │       ├── graph.py               # P02 as a two-node LangGraph (plan, then generate)
+│   │       └── run.py                 # resumable runner, same schema as P00's
 │   └── evaluation/
 │       ├── sandbox.py                 # from-scratch subprocess pytest sandbox
-│       └── score.py                   # Execution Pass@1 scorer, by tier/level
+│       ├── oracle_taxonomy.py         # static oracle-quality classifier (paper's taxonomy)
+│       ├── test_smells.py             # 8-smell + 3 extra static detector (paper's taxonomy)
+│       └── score.py                   # Execution Pass@1 + Non-trivial Pass@1 + smell prevalence
 ├── configs/
 │   ├── light_sample_ids.json          # 100-task balanced subset, seed 42
 │   └── smoke_sample_ids.json          # 30-task balanced subset, seed 42
@@ -261,7 +279,8 @@ and that decoy, so it never matters which one you load from.
       per decision above -- static-only, one AST pass, no extra subprocess runs).
 - [x] Task 7: Tracing -- self-hosted Langfuse (see Observability decision above),
       verified end-to-end against a real P00 generation via ClickHouse.
-- [ ] Task 5: P02 Two-step (prompt chaining) graph, compare against P00 on the same subset.
+- [ ] Task 5: P02 Two-step (prompt chaining) graph -- code done (`patterns/prompt_chaining/`,
+  tested with MockProvider), real run against the P00 winner pending.
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.

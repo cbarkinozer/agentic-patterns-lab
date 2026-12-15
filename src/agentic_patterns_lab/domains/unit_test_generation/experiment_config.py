@@ -1,0 +1,84 @@
+"""Shared dataset/model/sample config for every pattern's runner -- pulled
+out of single_shot/run.py once a second pattern (prompt_chaining) needed the
+exact same model registry, so it's defined once instead of drifting across
+copies as more patterns are added.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+from agentic_patterns_lab.core.schemas import ContextTier
+
+DATASET_PATH = Path(
+    "/Users/cbarkinozer/Documents/GitHub/slm_test_generation/TestEval/data/"
+    "realworld-py-v2-tier-B.jsonl"
+)
+TIERS: tuple[ContextTier, ...] = ("A", "B", "C")
+
+# APL_MODEL selects which checkpoint + sampling profile to run (one variable at a
+# time -- model and its own recommended sampling params change together, never
+# silently mixed with another model's defaults).
+MODEL_PROFILES = {
+    "qwen3.5-4b": {
+        "checkpoint": "mlx-community/Qwen3.5-4B-MLX-bf16",
+        "kwargs": {},  # ModelConfig defaults already match this model's practical profile
+    },
+    "lfm3-1.7b": {
+        "checkpoint": "LiquidAI/LFM3-1.7B-MLX-bf16",
+        # LFM3 model card's "general (chat, tools, agents, coding)" profile
+        "kwargs": {
+            "temperature": 0.1,
+            "top_k": 50,
+            "top_p": 1.0,
+            "repetition_penalty": 1.1,
+        },
+    },
+    "gemma-4-e2b-it": {
+        "checkpoint": "mlx-community/gemma-4-e2b-it-bf16",
+        # google/gemma-4-E2B-it model card: one standardized sampling config
+        # for every task, thinking on or off (same config across the Gemma 4
+        # family, including the larger E4B-it).
+        "kwargs": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "thinking": True,
+        },
+    },
+}
+
+# APL_SAMPLE selects the task subset -- a fixed id-list file under configs/, or
+# "full" for the unfiltered 300-task dataset. Same output schema either way; only
+# the task list and output filename differ.
+SAMPLES = {
+    "full": None,
+    "light": Path("configs/light_sample_ids.json"),  # 100 tasks, 25/level
+    "smoke": Path("configs/smoke_sample_ids.json"),  # 30 tasks, ~7-8/level
+}
+
+
+def load_done(output_path: Path) -> set[tuple[str, str]]:
+    done: set[tuple[str, str]] = set()
+    if not output_path.exists():
+        return done
+    with output_path.open() as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            record = json.loads(line)
+            done.add((record["task_id"], record["tier"]))
+    return done
+
+
+def build_langfuse_callbacks() -> list:
+    # Opt-in via env vars (self-hosted Langfuse, see langfuse/ dir) -- no code
+    # change needed to turn tracing on/off for a given run.
+    if not os.environ.get("LANGFUSE_PUBLIC_KEY"):
+        return []
+    from langfuse.langchain import CallbackHandler
+
+    return [CallbackHandler()]
