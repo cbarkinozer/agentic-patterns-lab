@@ -3,7 +3,11 @@ the from-scratch sandbox and report Execution Pass@1, overall and broken down
 by context tier and dependency level. Also reports static oracle-quality
 (trivial/weak/strong/unknown, from this project's own paper's taxonomy) and
 test-smell prevalence (8 classic smells, also from the paper) -- both purely
-AST-based, no mutation testing, no extra subprocess runs.
+AST-based, no extra subprocess runs. Additionally runs bounded mutation
+testing (from scratch, not Pynguin/any existing engine) on generations that
+already pass -- cheap specifically because it's bounded to the passing
+subset and capped mutants/function, not because mutation testing is cheap
+in general; re-evaluate the cap before scaling past smoke-sample size.
 
 Usage: PYTHONPATH=src uv run python -m agentic_patterns_lab.evaluation.score \\
     experiments/p00_lfm3-1.7b_smoke.jsonl
@@ -17,6 +21,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from agentic_patterns_lab.domains.unit_test_generation.dataset import load_tasks
+from agentic_patterns_lab.evaluation.mutation import run_mutation_analysis
 from agentic_patterns_lab.evaluation.oracle_taxonomy import best_oracle_class, classify_oracles
 from agentic_patterns_lab.evaluation.sandbox import extract_code_block, run_generated_test
 from agentic_patterns_lab.evaluation.test_smells import SMELL_NAMES, analyze_test_code
@@ -40,6 +45,12 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
     nontrivial_passed_count = 0  # passed AND best oracle class in {WEAK, STRONG}
     smell_counts: Counter = Counter()
     analyzable_count = 0  # rows where a code block existed and parsed
+    total_focal_covered = 0
+    total_focal_lines = 0
+    coverage_measured_count = 0
+    total_mutants = 0
+    total_mutants_killed = 0
+    mutation_measured_count = 0  # rows where mutation testing actually ran (not skipped)
 
     for row in rows:
         task = tasks[row["task_id"]]
@@ -51,6 +62,17 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
         by_level[task.dependency_level]["total"] += 1
         by_level[task.dependency_level]["passed"] += int(result.passed)
         reason_counts[result.reason] += 1
+
+        if result.focal_lines_total:
+            total_focal_covered += result.focal_lines_covered
+            total_focal_lines += result.focal_lines_total
+            coverage_measured_count += 1
+
+        mutation = run_mutation_analysis(result, row["text"], task.reference_module, task.func_name)
+        if mutation.skipped_reason is None:
+            total_mutants += mutation.mutants_total
+            total_mutants_killed += mutation.mutants_killed
+            mutation_measured_count += 1
 
         oracle_class = None
         smells: dict[str, bool] = {}
@@ -82,6 +104,11 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
                 "finish_reason": row["finish_reason"],
                 "oracle_class": oracle_class,
                 "smells": [name for name in SMELL_NAMES if smells.get(name)],
+                "focal_lines_covered": result.focal_lines_covered,
+                "focal_lines_total": result.focal_lines_total,
+                "mutants_total": mutation.mutants_total,
+                "mutants_killed": mutation.mutants_killed,
+                "mutation_score": mutation.mutation_score,
             }) + "\n")
 
     if verdicts_out:
@@ -116,6 +143,23 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
     for name in SMELL_NAMES:
         if analyzable_count:
             print(f"  {name}: {smell_counts[name]}/{analyzable_count} = {smell_counts[name]/analyzable_count:.1%}")
+
+    if coverage_measured_count:
+        print(f"\nFocal-function line coverage (mean over {coverage_measured_count} generations "
+              f"with measurable coverage, both passing and failing):")
+        print(f"  {total_focal_covered}/{total_focal_lines} lines = "
+              f"{total_focal_covered/total_focal_lines:.1%}")
+
+    if mutation_measured_count:
+        print(f"\nMutation score (from-scratch, bounded to {mutation_measured_count} passing "
+              f"generations with mutable sites, max {total_mutants/mutation_measured_count:.1f} "
+              f"mutants/generation avg):")
+        print(f"  {total_mutants_killed}/{total_mutants} mutants killed = "
+              f"{total_mutants_killed/total_mutants:.1%}")
+    skipped_baseline = passed_count - mutation_measured_count
+    if skipped_baseline or (passed_count and not mutation_measured_count):
+        print(f"  ({passed_count - mutation_measured_count} passing generations had no mutable "
+              f"sites or were otherwise skipped -- not counted above)")
 
 
 def main() -> None:

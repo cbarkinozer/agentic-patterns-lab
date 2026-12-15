@@ -214,6 +214,13 @@ def _mark_focal_function(source: str, func_name: str) -> str:
     if target is None:
         return source
 
+    # If the focal function is the last thing in the file (common in this
+    # dataset) and the source doesn't end with a newline, its last line has
+    # no trailing "\n" -- the inserted end-marker would then land glued onto
+    # that line's text instead of starting its own line.
+    if not source.endswith("\n"):
+        source += "\n"
+
     lines = source.splitlines(keepends=True)
     lines.insert(target.end_lineno, f"{_FOCAL_END_MARKER}\n")
     lines.insert(target.lineno - 1, f"{_FOCAL_START_MARKER}\n")
