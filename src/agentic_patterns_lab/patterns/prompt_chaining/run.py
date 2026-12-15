@@ -23,10 +23,10 @@ from agentic_patterns_lab.domains.unit_test_generation.experiment_config import 
     SAMPLES,
     TIERS,
     build_langfuse_callbacks,
+    build_provider,
     load_done,
 )
 from agentic_patterns_lab.patterns.prompt_chaining.graph import build_prompt_chaining_graph
-from agentic_patterns_lab.providers.mlx_provider import MLXProvider
 
 
 def main() -> None:
@@ -55,9 +55,10 @@ def main() -> None:
           flush=True)
 
     checkpoint = profile["checkpoint"]
-    provider = MLXProvider(checkpoint)
+    provider = build_provider(profile)
     config = ModelConfig(
-        checkpoint=checkpoint, backend="mlx", precision="bf16", **profile["kwargs"]
+        checkpoint=checkpoint, backend=profile["backend"], precision=profile["precision"],
+        **profile["kwargs"]
     )
     graph = build_prompt_chaining_graph(provider)
 

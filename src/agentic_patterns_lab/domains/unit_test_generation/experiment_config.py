@@ -24,10 +24,14 @@ TIERS: tuple[ContextTier, ...] = ("A", "B", "C")
 MODEL_PROFILES = {
     "qwen3.5-4b": {
         "checkpoint": "mlx-community/Qwen3.5-4B-MLX-bf16",
+        "backend": "mlx",
+        "precision": "bf16",
         "kwargs": {},  # ModelConfig defaults already match this model's practical profile
     },
     "lfm3-1.7b": {
         "checkpoint": "LiquidAI/LFM3-1.7B-MLX-bf16",
+        "backend": "mlx",
+        "precision": "bf16",
         # LFM3 model card's "general (chat, tools, agents, coding)" profile
         "kwargs": {
             "temperature": 0.1,
@@ -38,6 +42,8 @@ MODEL_PROFILES = {
     },
     "gemma-4-e2b-it": {
         "checkpoint": "mlx-community/gemma-4-e2b-it-bf16",
+        "backend": "mlx",
+        "precision": "bf16",
         # google/gemma-4-E2B-it model card: one standardized sampling config
         # for every task, thinking on or off (same config across the Gemma 4
         # family, including the larger E4B-it).
@@ -48,7 +54,29 @@ MODEL_PROFILES = {
             "thinking": True,
         },
     },
+    "claude-sonnet-5": {
+        "checkpoint": "claude-sonnet-5",
+        "backend": "api",
+        "precision": "api",  # not a meaningful axis for a remote-weights model
+        # Frontier-model calibration point, not part of the model comparison
+        # proper -- see README for why. "high" thinking maps to a fixed
+        # token budget; see AnthropicProvider.THINKING_BUDGET_HIGH.
+        "kwargs": {"thinking": True},
+    },
 }
+
+
+def build_provider(profile: dict):
+    backend = profile["backend"]
+    if backend == "mlx":
+        from agentic_patterns_lab.providers.mlx_provider import MLXProvider
+
+        return MLXProvider(profile["checkpoint"])
+    if backend == "api":
+        from agentic_patterns_lab.providers.anthropic_provider import AnthropicProvider
+
+        return AnthropicProvider(profile["checkpoint"])
+    raise ValueError(f"No provider wired up for backend={backend!r}")
 
 # APL_SAMPLE selects the task subset -- a fixed id-list file under configs/, or
 # "full" for the unfiltered 300-task dataset. Same output schema either way; only

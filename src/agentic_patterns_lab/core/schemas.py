@@ -60,7 +60,7 @@ class ModelConfig(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 
     checkpoint: str
-    backend: Literal["mlx", "llamacpp", "mock"]
+    backend: Literal["mlx", "llamacpp", "mock", "api"]
     precision: str  # e.g. "bf16", "Q8_0"
     thinking: bool = True
     temperature: float = 0.6
