@@ -279,8 +279,16 @@ and that decoy, so it never matters which one you load from.
       per decision above -- static-only, one AST pass, no extra subprocess runs).
 - [x] Task 7: Tracing -- self-hosted Langfuse (see Observability decision above),
       verified end-to-end against a real P00 generation via ClickHouse.
-- [ ] Task 5: P02 Two-step (prompt chaining) graph -- code done (`patterns/prompt_chaining/`,
-  tested with MockProvider), real run against the P00 winner pending.
+- [x] Task 5: P02 Two-step (prompt chaining) graph, run against the P00 winner
+  (gemma-4-e2b-it, smoke sample). **Result: regression, not an improvement** --
+  Execution Pass@1 11.1% (vs P00's 38.9%), Non-trivial Pass@1 5.6% (vs 31.1%),
+  smell prevalence worse across the board. Consistent with the Gemma competition's
+  prior finding that added reasoning/planning steps showed no reliable improvement --
+  first concrete data point against "more planning helps" for this project. Contrary
+  to the paper's reported two-step gain, so either this project's plan-then-generate
+  framing differs meaningfully from the paper's per-target-line condition generation,
+  or the effect doesn't transfer to a 5B model. Worth a closer look (e.g. does the
+  plan step crowd out budget, or actively mislead step 2?) before building P01/P04+.
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.
