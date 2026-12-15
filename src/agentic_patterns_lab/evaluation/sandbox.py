@@ -21,6 +21,7 @@ scoring reflects test-writing quality, not import-guessing luck.
 from __future__ import annotations
 
 import ast
+import json
 import re
 import resource
 import subprocess
@@ -117,6 +118,13 @@ class SandboxResult:
     reason: str  # "pass" | "no_code_block" | "import_error" | "test_failed" | "timeout" | "crash"
     returncode: int | None
     stdout_tail: str
+    # Line coverage of the focal function specifically (not the whole
+    # reference file, which includes injected bootstrap/resolver code) --
+    # None when coverage couldn't be measured (no code block, timeout, focal
+    # function not statically locatable). Captured even when the test fails,
+    # since the lines before a failing assert still ran.
+    focal_lines_covered: int | None = None
+    focal_lines_total: int | None = None
 
 
 def extract_code_block(raw_text: str) -> str | None:
@@ -180,12 +188,60 @@ def _neutralize_focal_redefinitions(test_source: str, func_name: str) -> str:
 
 _FUTURE_IMPORT_RE = re.compile(r"^from __future__ import .+$", re.MULTILINE)
 
+_FOCAL_START_MARKER = "# [sandbox-coverage-focal-start]"
+_FOCAL_END_MARKER = "# [sandbox-coverage-focal-end]"
+
+
+def _mark_focal_function(source: str, func_name: str) -> str:
+    """Wrap the focal function's (or method's) body in marker comment lines
+    so its exact line range in the *final* assembled `_reference.py` can be
+    found by a plain string search, instead of recomputing line-number
+    offsets through every later text transform (future-import extraction,
+    relative-import flattening, bootstrap prepending). The markers are inert
+    comments -- they don't change what executes, only what's locatable
+    afterward for coverage measurement.
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return source  # coverage will simply be unavailable for this task
+
+    target = None
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == func_name:
+            target = node
+            break
+    if target is None:
+        return source
+
+    lines = source.splitlines(keepends=True)
+    lines.insert(target.end_lineno, f"{_FOCAL_END_MARKER}\n")
+    lines.insert(target.lineno - 1, f"{_FOCAL_START_MARKER}\n")
+    return "".join(lines)
+
+
+def _focal_line_range(reference_source: str) -> tuple[int, int] | None:
+    """Locate the marker lines inserted by `_mark_focal_function` in the
+    final assembled reference source and return the (1-indexed, inclusive)
+    line range of the focal function's body between them. None if the
+    markers aren't present (focal function couldn't be located statically).
+    """
+    lines = reference_source.splitlines()
+    try:
+        start_idx = lines.index(_FOCAL_START_MARKER)
+        end_idx = lines.index(_FOCAL_END_MARKER)
+    except ValueError:
+        return None
+    return start_idx + 2, end_idx  # 1-indexed: first body line, last body line
+
 
 def build_reference_module(reference_module_source: str, func_name: str) -> str:
+    marked_source = _mark_focal_function(reference_module_source, func_name)
+
     # `from __future__ import ...` must be the first statement in the file, so
     # it has to stay ahead of the bootstrap code rather than after it.
-    future_imports = "\n".join(_FUTURE_IMPORT_RE.findall(reference_module_source))
-    rest = _FUTURE_IMPORT_RE.sub("", reference_module_source)
+    future_imports = "\n".join(_FUTURE_IMPORT_RE.findall(marked_source))
+    rest = _FUTURE_IMPORT_RE.sub("", marked_source)
 
     flattened = _flatten_relative_imports(rest)
     return (
@@ -208,6 +264,28 @@ def _limit_resources() -> None:
         pass  # not enforced on some platforms (e.g. macOS ignores RLIMIT_AS) -- fine, best-effort
 
 
+def _measure_focal_coverage(
+    tmp_path: Path, reference_source: str
+) -> tuple[int | None, int | None]:
+    focal_range = _focal_line_range(reference_source)
+    coverage_path = tmp_path / "coverage.json"
+    if focal_range is None or not coverage_path.exists():
+        return None, None
+
+    try:
+        data = json.loads(coverage_path.read_text())
+        file_data = data["files"]["_reference.py"]
+        executed = set(file_data["executed_lines"])
+        missing = set(file_data["missing_lines"])
+    except (json.JSONDecodeError, KeyError):
+        return None, None
+
+    start, end = focal_range
+    statements_in_range = {ln for ln in executed | missing if start <= ln <= end}
+    covered_in_range = {ln for ln in executed if start <= ln <= end}
+    return len(covered_in_range), len(statements_in_range)
+
+
 def run_generated_test(
     raw_generation_text: str, reference_module_source: str, func_name: str
 ) -> SandboxResult:
@@ -227,7 +305,10 @@ def run_generated_test(
 
         try:
             proc = subprocess.run(
-                ["pytest", "test_generated.py", "-q", "--no-header", "-p", "no:cacheprovider"],
+                [
+                    "pytest", "test_generated.py", "-q", "--no-header", "-p", "no:cacheprovider",
+                    "--cov=_reference", "--cov-report=json:coverage.json",
+                ],
                 cwd=tmp_path,
                 capture_output=True,
                 text=True,
@@ -239,8 +320,13 @@ def run_generated_test(
             return SandboxResult(passed=False, reason="timeout", returncode=None, stdout_tail=tail)
 
         stdout_tail = proc.stdout[-2000:] if proc.stdout else ""
+        covered, total = _measure_focal_coverage(tmp_path, reference_source)
+
         if proc.returncode == 0:
-            return SandboxResult(passed=True, reason="pass", returncode=0, stdout_tail=stdout_tail)
+            return SandboxResult(
+                passed=True, reason="pass", returncode=0, stdout_tail=stdout_tail,
+                focal_lines_covered=covered, focal_lines_total=total,
+            )
 
         combined = (proc.stdout or "") + (proc.stderr or "")
         if "ModuleNotFoundError" in combined or "ImportError" in combined:
@@ -250,5 +336,6 @@ def run_generated_test(
         else:
             reason = "test_failed"
         return SandboxResult(
-            passed=False, reason=reason, returncode=proc.returncode, stdout_tail=stdout_tail
+            passed=False, reason=reason, returncode=proc.returncode, stdout_tail=stdout_tail,
+            focal_lines_covered=covered, focal_lines_total=total,
         )

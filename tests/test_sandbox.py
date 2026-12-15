@@ -103,6 +103,47 @@ def test_add():
     assert result.reason == "test_failed"
 
 
+BRANCHING_SOURCE = """
+def classify(x):
+    if x > 0:
+        return "positive"
+    else:
+        return "non-positive"
+"""
+
+ONE_BRANCH_TEST = """```python
+def test_classify():
+    assert classify(5) == "positive"
+```"""
+
+BOTH_BRANCHES_TEST = """```python
+def test_classify_positive():
+    assert classify(5) == "positive"
+
+def test_classify_non_positive():
+    assert classify(-5) == "non-positive"
+```"""
+
+
+def test_coverage_reports_partial_for_single_branch_exercised():
+    result = run_generated_test(ONE_BRANCH_TEST, BRANCHING_SOURCE, "classify")
+    assert result.passed
+    assert result.focal_lines_total is not None
+    assert result.focal_lines_covered < result.focal_lines_total
+
+
+def test_coverage_reports_full_when_both_branches_exercised():
+    result = run_generated_test(BOTH_BRANCHES_TEST, BRANCHING_SOURCE, "classify")
+    assert result.passed
+    assert result.focal_lines_covered == result.focal_lines_total
+
+
+def test_coverage_is_none_when_no_code_block():
+    result = run_generated_test("no fenced code here", BRANCHING_SOURCE, "classify")
+    assert result.focal_lines_total is None
+    assert result.focal_lines_covered is None
+
+
 def test_self_authored_redefinition_that_matches_real_behavior_still_passes():
     # The flip side: if the model's local redef happens to be correct, the
     # real reference is still what's exercised (not the local def), and the
