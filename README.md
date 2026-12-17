@@ -549,6 +549,32 @@ and that decoy, so it never matters which one you load from.
     never via a model-chosen tool call. Rationale now evidenced: gemma won't call the tool
     (so optional feedback never fires) and even lfm3's self-chosen loop degrades as it
     iterates; a forced, deterministic repair signal is the design that could actually help.
+- [~] Task 10 (2026-12-17): **P06 Execution-Feedback Repair implemented** (`patterns/
+  execution_feedback/`). The next pattern, chosen as the direct test of the governing
+  hypothesis coming out of the ReAct finding.
+  - **What it is:** generate → *unconditionally* run the sandbox → if it failed, feed the
+    pass/fail + error output back and let the model rewrite → repeat, bounded by
+    `MAX_REPAIR_ROUNDS` (default 3), stopping the instant a test passes. The execution check
+    is **not** a model-chosen `Action: run_test` (that was P01) — the harness runs it every
+    round. Only the *repair* is left to the model.
+  - **Hypothesis (what P06 is testing):** at ≤2B capacity, the ReAct result showed the model
+    can't be trusted to *decide* to verify (gemma never did) nor to productively *drive* its
+    own loop (lfm3 degraded as it iterated). If the bottleneck is the *decision*, not the
+    *signal*, then making the execution feedback deterministic + unconditional should convert
+    some first-shot failures into passes where P01's optional tool did not. If P06 ≈ P00 too,
+    the conclusion strengthens to "even a free, forced correctness signal isn't usable at this
+    capacity — the model can't act on an error it's handed."
+  - **One-variable design:** round 0 uses the **exact P00 prompt** (imported, not re-typed),
+    so `MAX_REPAIR_ROUNDS=0` must reproduce P00 at the same seed — a built-in sanity control
+    (`p06nr`). The only added variable vs P00 is the repair loop itself. New env knob
+    `APL_MAX_REPAIR_ROUNDS` mirrors `APL_MAX_TOOL_CALLS`.
+  - **Wiring verified** with a fake provider: cap=0 → 1 generation (P00-equivalent); cap=3 +
+    always-failing → exactly 4 generations (initial + 3 repairs); pass on round 0 → stops at 1
+    (efficient termination); repair prompt carries the prior code + failure feedback.
+  - **Runs queued** (`master.sh`, science-first order): after the decisive **p01nt lfm3**
+    ablation, P06 headline on gemma + lfm3 (cap 3) and the `p06nr` cap-0 sanity on both, then
+    the gemma seed-variance error bars. Results + conclusions to be filled in here when they
+    land.
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.
