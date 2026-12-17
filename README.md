@@ -589,8 +589,34 @@ and that decoy, so it never matters which one you load from.
     (efficient termination); repair prompt carries the prior code + failure feedback.
   - **Runs queued** (`master.sh`, science-first order): after the decisive **p01nt lfm3**
     ablation, P06 headline on gemma + lfm3 (cap 3) and the `p06nr` cap-0 sanity on both, then
-    the gemma seed-variance error bars. Results + conclusions to be filled in here when they
-    land.
+    the gemma seed-variance error bars.
+  - **RESULT — P06 gemma = 42.2% (38/90), seed 0.** Best gemma result to date (P00 21.1%,
+    P01 ReAct 32.2%). Paired on the identical 90 tasks:
+    - **P00 -> P06: net +19, with ZERO regressions** (19 fail->pass, 0 pass->fail). This is
+      **domination, not churn** -- every task P00 passed, P06 still passes, plus 19 more. The
+      ≤4-shot budget means P06 essentially never does worse than P00's single shot.
+    - **P01(ReAct) -> P06: net +9** (12 fail->pass, 3 pass->fail). **Forced, unconditional
+      feedback beats the model-chosen tool loop** -- exactly the P06 hypothesis. In P01 gemma
+      refused to self-invoke the tool (70/90 zero calls); P06 removes the choice and the model
+      acts on the error it's handed.
+    - Repair budget actually used: `rounds_used` {1:26, 2:9, 3:2, 4:53}. 26 pass first shot;
+      repairs rescue +12 more (9+2+1); 53/90 exhaust the cap (mostly the hard tasks) and only
+      1 of those passes at the cap -- so most of the gain is the *first* repair, with
+      diminishing returns after. A smaller cap (1-2) would capture most of the benefit at a
+      fraction of the cost.
+    - **Quality did NOT degrade** (unlike lfm3's P01 loop): P06 is the Pareto winner
+      (quality_index 25 vs P01 28, P00 37), tops coverage (28.7%), and on the
+      survivorship-controlled common subset (12 tasks passed by all) its **assertion strength
+      is 88.9% -- the best of the three** -- so the repair loop does not weaken the tests it
+      shares with P00. Aggregate mutation dips (10.3% vs P00 14.3%) chiefly because P06 admits
+      harder tasks into the passing pool (survivorship), not because shared tests got weaker.
+    - **Cost is the trade:** 301s/task vs 71s P00 / 120s P01 (4.2x P00), driven by the 53/90
+      cap-hits each paying the full 4-generation budget. Pareto-dominant on *quality*, clearly
+      dominated on *speed* -- the cap-size tuning above is the lever.
+  - **Still pending:** P06 lfm3 (does forced feedback also beat lfm3's already-good self-chosen
+    loop at 43.3%?), and the `p06nr` cap-0 sanity (must reproduce P00 at seed 0 -- also tells
+    us whether round-0 generation is seed-deterministic, since P06's first-shot passers (26)
+    exceeded P00's 19, hinting round 0 is not byte-identical to the separate P00 run).
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.
