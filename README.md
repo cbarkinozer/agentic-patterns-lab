@@ -537,11 +537,27 @@ and that decoy, so it never matters which one you load from.
     - Consequence: "agentic machinery adds nothing" is **confirmed for gemma but NOT yet for
       lfm3** -- the effect may be model-specific. Because lfm3 used the loop on every task,
       prompt and loop are fully entangled in this run and cannot be separated from it alone.
-  - **Open question (now the single decisive unknown):** is lfm3's +15pp the prompt or the
-    loop? Resolved by the queued **p01nt lfm3** (ReAct prompt, loop OFF): ~43% => prompt is
-    the lever for lfm3 too (loop dead on both models, strong general claim); ~28% (= P00)
-    => the **loop itself** is load-bearing for lfm3 and the "no orchestration helps" claim
-    is model-specific, not general. Running now (lfm3-first reordered queue).
+  - **RESOLVED (2026-12-17): p01nt lfm3 = 34.4% (31/90)** -- between P00 (27.8%) and full
+    P01 (43.3%), so BOTH the prompt AND the loop contribute for lfm3. Paired on the identical
+    90 tasks, the gain decomposes cleanly and additively:
+    - **prompt effect** (P00 -> p01nt, loop OFF): net **+6** (16 fail->pass, 10 pass->fail).
+    - **loop effect** (p01nt -> P01, prompt held constant): net **+8** (15 fail->pass,
+      7 pass->fail). The tool loop is **load-bearing for lfm3** -- it adds ~+8pp on top of
+      the prompt, roughly as much as the prompt itself.
+    - total P00 -> P01 = +14 ≈ (+6 prompt) + (+8 loop).
+  - **DECISIVE CONCLUSION: "no orchestration helps at this capacity" is REFUTED as a general
+    claim -- the effect is MODEL-SPECIFIC.** gemma never invokes the loop (70/90 zero calls),
+    so for it the loop is dead weight and the whole ReAct gain is prompt. lfm3 invokes the
+    loop on all 90 tasks and genuinely rescues failures by iterating (+8pp net). Whether
+    agentic orchestration helps depends on whether the specific model will *use* the loop
+    productively, not on capacity alone. This refines, rather than confirms, the governing
+    hypothesis.
+  - **Cost/quality caveat on lfm3's loop:** the +8pp pass@1 from the loop costs **2.7x
+    wall-clock** (536.7s vs 198.3s/task) and comes with **worse oracle quality** -- full P01
+    has lower mutation (10.4% vs 18.3%) and lower assertion strength (69.2% vs 77.4%) than
+    prompt-only p01nt, which is the **Pareto winner** (quality_index 24 vs 31). So the loop
+    makes lfm3 pass *more* tests but *weaker* ones -- the "passes but doesn't test" failure
+    mode creeping back in. A pass-rate-only reading would overrate the loop.
   - **Churn, not domination (both models):** P01 vs P00 passing-set Jaccard 0.45 (gemma) /
     0.36 (lfm3) -- net gains ride on a shifted task set from a single draw, so seed-variance
     runs (P00 + p01nt at seeds 0/1/2) are queued to put a band under the deltas.
