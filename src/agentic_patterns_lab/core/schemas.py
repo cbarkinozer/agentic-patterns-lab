@@ -77,7 +77,15 @@ class ModelConfig(BaseModel):
     # (all three local checkpoints support >=32k context).
     context_window: int = 32768
     max_generation_tokens: int = 16384
-    seed: int | None = None
+    # Seeded BY DEFAULT (2026-12-16) so runs are reproducible and a changed
+    # result is attributable to the variable under test, not to a fresh random
+    # draw. Decoding stays stochastic (temperature 0.6) -- the seed only pins
+    # *which* sample we draw, it does not switch to greedy. Before this, seed
+    # was None and every re-run re-sampled, which confounded one-variable
+    # comparisons (e.g. the P00 8k->16k re-run moved pass@1 within the noise
+    # band purely from re-sampling). Set seed=None explicitly for a fresh /
+    # nondeterministic sample, or vary it (0,1,2,...) for multi-sample pass@k.
+    seed: int | None = 0
 
 
 class GenerationResult(BaseModel):

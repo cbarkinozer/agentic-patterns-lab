@@ -52,6 +52,9 @@ def test_model_config_defaults_match_practical_profile():
     assert config.top_k == 20
     assert config.context_window == 32768
     assert config.max_generation_tokens == 16384
+    # Seeded by default so runs are reproducible; guard against silently
+    # reverting to None (which re-samples every run and confounds comparisons).
+    assert config.seed == 0
 
 
 def test_model_config_rejects_unknown_backend():

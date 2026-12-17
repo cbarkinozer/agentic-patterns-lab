@@ -29,7 +29,11 @@ therefore printed with the `n` it was computed over.
 Mutation and coverage are MICRO-averaged (pool the mutants/lines across
 tasks: total killed / total generated), never a mean of per-task percentages
 -- otherwise a lucky 1-killed-of-1 task would count as much as a 20-of-20 one
-(the survivorship/denominator distortion).
+(the survivorship/denominator distortion). Micro-averaging only cures that
+*within* a run, though; across runs the conditional metrics still rest on
+different passing sets, so they are ALSO re-reported on the common subset of
+tasks every run passes (`common_subset_metrics`) -- the true survivorship
+control. That shared set is usually small, and its size is itself a finding.
 
 Reads already-scored *.verdicts.jsonl files (produced by score.py) -- no
 sandbox re-execution needed, just aggregation.
@@ -149,9 +153,46 @@ def _pareto_frontier(indices: list[float], costs: list[float]) -> list[bool]:
     return on
 
 
+def common_subset_metrics(
+    rows_by_name: dict[str, list[dict]],
+) -> tuple[list[str], dict[str, dict]]:
+    """Recompute the conditional metrics on the set of tasks EVERY run passes,
+    so mutation / assertion / coverage are compared on the *same* functions.
+
+    This is the survivorship control. Micro-averaging only fixes the
+    small-denominator distortion *within* a run; it does nothing about the fact
+    that each model passes a different, differently-hard set of tasks, so a
+    stronger model gets graded on a harder passing curve (it can look worse on a
+    conditional metric precisely because it passed more/harder tasks). Fixing
+    that needs a shared task set, not a cleverer average. The shared set is
+    often small (it shrinks as runs diverge), so the count n is the headline --
+    a survivorship-controlled number over 1-2 tasks is not evidence, and the
+    caller is expected to say so."""
+    names = list(rows_by_name)
+    passed_ids = [{r["task_id"] for r in rows_by_name[n] if r["passed"]} for n in names]
+    shared = sorted(set.intersection(*passed_ids)) if passed_ids else []
+    out: dict[str, dict] = {}
+    for n in names:
+        rows = [r for r in rows_by_name[n] if r["task_id"] in shared]
+        mt = sum(r.get("mutants_total") or 0 for r in rows)
+        mk = sum(r.get("mutants_killed") or 0 for r in rows)
+        strengths = [_ORACLE_STRENGTH.get(r.get("oracle_class") or "NONE", 0.0) for r in rows]
+        cov_rows = [r for r in rows if r.get("focal_lines_total")]
+        cov_c = sum(r["focal_lines_covered"] for r in cov_rows)
+        cov_t = sum(r["focal_lines_total"] for r in cov_rows)
+        out[n] = {
+            "mutation_score": (mk / mt) if mt else None,
+            "assertion_strength": (sum(strengths) / len(strengths)) if strengths else None,
+            "coverage": (cov_c / cov_t) if cov_t else None,
+            "n_mutants": mt,
+        }
+    return shared, out
+
+
 def compare(paths: list[Path]) -> None:
     names = [p.name.replace(".verdicts.jsonl", "") for p in paths]
-    aggregates = [aggregate(_load_rows(p)) for p in paths]
+    rows_by_name = {p.name.replace(".verdicts.jsonl", ""): _load_rows(p) for p in paths}
+    aggregates = [aggregate(rows_by_name[n]) for n in names]
 
     ranks: dict[str, list[float]] = {}
     for metric, higher_is_better, _ in _INDEX_METRICS:
@@ -205,6 +246,23 @@ def compare(paths: list[Path]) -> None:
         wall_str = "" if wall is None else f", {wall:.1f}s/task"
         flag = "" if frontier[i] else "  (dominated on quality-vs-cost)"
         print(f"  {place}. {names[i]} (quality_index={indices[i]:.1f}{wall_str}){flag}")
+
+    # Survivorship control: the per-run conditional metrics above each rest on a
+    # different passing set. Re-report them on the set EVERY run passes, so they
+    # sit on identical functions. The shared n is the headline -- it is usually
+    # small, and that smallness is itself the finding (the runs barely overlap).
+    shared, csm = common_subset_metrics(rows_by_name)
+    print(f"\nCommon-subset (survivorship-controlled): {len(shared)} task(s) passed by ALL runs")
+    if len(shared) < 5:
+        print("  !! n is small -- these numbers are directional only, not evidence. "
+              "They say more about how little the runs overlap than about quality.")
+    if shared:
+        for name in names:
+            c = csm[name]
+            def _p(v):
+                return "n/a" if v is None else f"{v:.1%}"
+            print(f"  {name}: coverage {_p(c['coverage'])}  mutation {_p(c['mutation_score'])} "
+                  f"({c['n_mutants']} mutants)  assertion {_p(c['assertion_strength'])}")
 
 
 def main() -> None:

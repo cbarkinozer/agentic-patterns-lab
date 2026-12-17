@@ -77,9 +77,13 @@ class ReActState(TypedDict):
     cumulative_wall_clock_seconds: float
 
 
-def build_react_graph(provider: InferenceProvider):
+def build_react_graph(provider: InferenceProvider, max_tool_calls: int = MAX_TOOL_CALLS):
+    # max_tool_calls is a harness knob, not part of the pattern. Set it to 0 for
+    # the ablation condition "ReAct *prompt* with the tool loop disabled": the
+    # agent finalizes on turn 1 (0 >= 0) and no tool is ever executed, isolating
+    # the prompt's chain-of-thought / correctness-priming effect from tool use.
     def agent_node(state: ReActState) -> dict:
-        force_final = state["tool_calls_used"] >= MAX_TOOL_CALLS
+        force_final = state["tool_calls_used"] >= max_tool_calls
         prompt = SYSTEM_PROMPT_HEADER.format(context=state["context"]) + state["transcript"]
         result = provider.generate(prompt, state["config"])
 
@@ -119,8 +123,8 @@ def build_react_graph(provider: InferenceProvider):
             )
 
         new_tool_calls = state["tool_calls_used"] + 1
-        if new_tool_calls >= MAX_TOOL_CALLS:
-            observation = FORCE_FINAL_NOTE.format(max_calls=MAX_TOOL_CALLS)
+        if new_tool_calls >= max_tool_calls:
+            observation = FORCE_FINAL_NOTE.format(max_calls=max_tool_calls)
 
         return {
             "transcript": state["transcript"] + observation,

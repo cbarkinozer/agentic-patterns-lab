@@ -4,6 +4,7 @@ from agentic_patterns_lab.evaluation.compare import (
     _quality_index,
     _rank,
     aggregate,
+    common_subset_metrics,
 )
 
 
@@ -86,6 +87,43 @@ def test_quality_index_respects_priority_weights():
     assert idx_a == 5 * 1 + (weights["coverage"] + weights["mutation_score"]
                              + weights["assertion_strength"] + weights["mean_smells"]) * 2
     assert idx_b < idx_a  # losing only pass_at_1 but winning 4 axes still wins
+
+
+def test_common_subset_only_uses_tasks_every_run_passes():
+    # run A passes t1,t2; run B passes t2,t3. Only t2 is shared, so the
+    # survivorship-controlled metrics must be computed over t2 alone -- A's
+    # strong t1 result and B's strong t3 result are both excluded.
+    def row(tid, passed, oracle, mt, mk):
+        return {"task_id": tid, "passed": passed, "oracle_class": oracle,
+                "mutants_total": mt, "mutants_killed": mk,
+                "focal_lines_covered": None, "focal_lines_total": None}
+    rows_by_name = {
+        "A": [row("t1", True, "STRONG", 10, 10), row("t2", True, "WEAK", 4, 1)],
+        "B": [row("t2", True, "STRONG", 4, 4), row("t3", True, "STRONG", 10, 10)],
+    }
+    shared, csm = common_subset_metrics(rows_by_name)
+    assert shared == ["t2"]
+    # A on t2 only: 1/4 killed, WEAK -> 0.5 ; the lucky t1 10/10 is gone
+    assert csm["A"]["mutation_score"] == 1 / 4
+    assert csm["A"]["assertion_strength"] == 0.5
+    # B on t2 only: 4/4 killed, STRONG -> 1.0 ; its t3 10/10 is gone
+    assert csm["B"]["mutation_score"] == 1.0
+    assert csm["B"]["assertion_strength"] == 1.0
+
+
+def test_common_subset_empty_when_no_task_passed_by_all():
+    rows_by_name = {
+        "A": [{"task_id": "t1", "passed": True, "oracle_class": "STRONG",
+               "mutants_total": 1, "mutants_killed": 1,
+               "focal_lines_covered": None, "focal_lines_total": None}],
+        "B": [{"task_id": "t2", "passed": True, "oracle_class": "STRONG",
+               "mutants_total": 1, "mutants_killed": 1,
+               "focal_lines_covered": None, "focal_lines_total": None}],
+    }
+    shared, csm = common_subset_metrics(rows_by_name)
+    assert shared == []
+    assert csm["A"]["mutation_score"] is None  # nothing shared -> no basis
+    assert csm["A"]["assertion_strength"] is None
 
 
 def test_pareto_frontier_flags_dominated_run():

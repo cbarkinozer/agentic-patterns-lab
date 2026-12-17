@@ -45,7 +45,14 @@ def main() -> None:
     ids_path = SAMPLES[sample_name]
     langfuse_callbacks = build_langfuse_callbacks()
 
-    output_path = Path(f"experiments/p00_{model_name}_{sample_name}.jsonl")
+    # Optional knobs (defaults reproduce the canonical p00 run):
+    #   APL_LABEL -> output-file prefix so a variant (e.g. a different seed)
+    #                writes to its own file instead of being skipped by the
+    #                resumable (task_id, tier) skip-set of the canonical run.
+    #   APL_SEED  -> override ModelConfig.seed for multi-seed variance estimates.
+    label = os.environ.get("APL_LABEL", "p00")
+
+    output_path = Path(f"experiments/{label}_{model_name}_{sample_name}.jsonl")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     tasks = load_tasks(DATASET_PATH)
@@ -69,6 +76,8 @@ def main() -> None:
         checkpoint=checkpoint, backend=profile["backend"], precision=profile["precision"],
         **profile["kwargs"]
     )
+    if "APL_SEED" in os.environ:
+        config = config.model_copy(update={"seed": int(os.environ["APL_SEED"])})
     graph = build_single_shot_graph(provider)
 
     completed_this_run = 0
@@ -89,7 +98,7 @@ def main() -> None:
                                 "task_id": task.id, "tier": tier,
                                 "model": model_name, "sample": sample_name,
                             },
-                            "run_name": f"P00:{model_name}:{task.id}:{tier}",
+                            "run_name": f"{label}:{model_name}:{task.id}:{tier}",
                         },
                     )
                     result = final_state["result"]

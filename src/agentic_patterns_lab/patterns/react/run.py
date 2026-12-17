@@ -37,7 +37,16 @@ def main() -> None:
     ids_path = SAMPLES[sample_name]
     langfuse_callbacks = build_langfuse_callbacks()
 
-    output_path = Path(f"experiments/p01_{model_name}_{sample_name}.jsonl")
+    # Experiment knobs (all optional; defaults reproduce the plain P01 run):
+    #   APL_LABEL           -> output-file prefix, so a variant writes to its own
+    #                          file instead of colliding with the resumable
+    #                          skip-set of the canonical p01 run (e.g. "p01nt").
+    #   APL_MAX_TOOL_CALLS  -> tool-loop cap; 0 = ReAct prompt, loop disabled.
+    #   APL_SEED            -> override ModelConfig.seed for multi-seed variance.
+    label = os.environ.get("APL_LABEL", "p01")
+    max_tool_calls = int(os.environ.get("APL_MAX_TOOL_CALLS", "3"))
+
+    output_path = Path(f"experiments/{label}_{model_name}_{sample_name}.jsonl")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     tasks = load_tasks(DATASET_PATH)
@@ -61,7 +70,9 @@ def main() -> None:
         checkpoint=checkpoint, backend=profile["backend"], precision=profile["precision"],
         **profile["kwargs"]
     )
-    graph = build_react_graph(provider)
+    if "APL_SEED" in os.environ:
+        config = config.model_copy(update={"seed": int(os.environ["APL_SEED"])})
+    graph = build_react_graph(provider, max_tool_calls=max_tool_calls)
 
     completed_this_run = 0
     with output_path.open("a") as out:
@@ -90,7 +101,7 @@ def main() -> None:
                                 "task_id": task.id, "tier": tier,
                                 "model": model_name, "sample": sample_name,
                             },
-                            "run_name": f"P01:{model_name}:{task.id}:{tier}",
+                            "run_name": f"{label}:{model_name}:{task.id}:{tier}",
                             # ReAct's loop can run several real generations per
                             # task; LangGraph's own default (25) is plenty of
                             # headroom above MAX_TOOL_CALLS, set explicitly so a

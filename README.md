@@ -58,6 +58,115 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
   - First controlled experiment once Phase 2 patterns exist: E00 single-shot, E01
     ReAct, E02 reflection, E03 builder-verifier, E04 execution-repair, E05 best-of-3,
     same model/tasks/budget, before combining anything.
+  - **Organizing principle for an SLM budget (2026-12-16):** prefer patterns that
+    substitute a DETERMINISTIC signal (our sandbox pass/fail, coverage, mutation,
+    deterministic retrieval) for the *model's own judgment* -- self-evaluation is the
+    SLM's weakest faculty (what the weak-assertion / NONE-oracle result measures), and
+    "reason/plan before generating" has already regressed (P02). This predicts the order:
+    deterministic-signal patterns (P06, P16, P09-with-sandbox-selector, P08-objective)
+    over self-judgment ones (P04 Reflection, P07 Reflexion -- run those as hypothesis-
+    *confirming* baselines, not hopeful bets).
+  - **Catalog additions from an external architecture review (2026-12-16), with
+    SLM-suitability triage:**
+    - **P16 Retrieval-Augmented Code Generation (RepoCoder, Zhang et al. 2023) -- ADD,
+      high priority.** Attacks the thesis's measured failures (dependency hallucination,
+      missing context) deterministically, no extra LLM call -- ideal shape for a weak SLM.
+      Must be a *separate condition from ReAct*: automatic retrieval BEFORE generation vs
+      model-directed retrieval DURING generation. Benchmark-specific framing: the A/B/C
+      tiers already supply graded oracle context, so the sharp question is "can automatic
+      retrieval approximate the oracle tier context?"
+      **Retrieval design = LEXICAL-FIRST, no embeddings (decided 2026-12-16, backed by
+      months of practitioner experience that semantic similarity on code underperforms
+      even with a reranker and HyDE).** Code retrieval wants exact identifiers, not NL
+      cosine similarity; HyDE additionally burns an LLM call to hallucinate a snippet that
+      a weak SLM often gets wrong, polluting retrieval -- a bad fit for an SLM budget, and
+      non-deterministic. Our task is mostly *symbol resolution* ("fetch what this focal
+      function needs to be tested"), so tier the retriever: (1) exact **AST + import-graph
+      resolution** of the symbols the focal code references (deterministic, no ranking);
+      (2) **BM25 + grep** as the fuzzy fallback (usage examples, similar tested functions,
+      whatever resolution misses); (3) embeddings / reranker / HyDE **not at all** unless a
+      *measured* recall gap later demands it. Reframes the Gemma competition's "hybrid
+      retrieval" win: the lexical half is load-bearing. Fits the deterministic-signal
+      principle -- retrieval runs entirely outside the model (no LLM call, no GPU,
+      reproducible).
+    - **P17 ReWOO (Xu et al. 2023) -- add LATER / optional.** Plan-all-tool-calls-upfront;
+      same "reason before generating" family as the regressed P02, and test-gen is
+      essentially single-artifact, so it buys little here despite a generic "high" rating.
+    - **P18 LLMCompiler (Kim et al. 2024) -- later / optional.** Parallel tool-call DAG;
+      our per-task work has no obvious parallel DAG.
+    - **P19 Swarm/Handoffs, P20 Mixture-of-Agents (Wang et al. 2024), P21 Tree-of-Thoughts
+      (Yao et al. 2023), P22 LATS (Zhou et al. 2024) -- Phase 5 / optional.** All lean on
+      heavy self-evaluation and/or many model calls -- the two things an SLM budget can
+      least afford.
+    - Dedup confirmed: Self-Refine=P04, objective Evaluator-Optimizer=P08, Error-Aware
+      Routing=P14, Hierarchical Teams=P12 extension, Debate=P13. Self-Consistency = a P09
+      variant ONLY if "selection" = our deterministic score (passes + best oracle), since
+      majority-vote over test *files* is ill-defined.
+  - **Revised near-term priority (post-P02-regression):** P06 Execution-Feedback Repair,
+    P16 Retrieval, P09 Best-of-N (deterministic selector), P08 Evaluator-Optimizer
+    (objective), P05 Builder-Verifier, then P04 Reflection / P14 Routing / P17 ReWOO.
+  - **External corroboration -- Gemma-4 developer-agent Kaggle competition (synthesis
+    reviewed 2026-12-16):** an independent body of evidence (61 experiments, 12 LoRA
+    adapters with 0 reliably beating baseline, multiple participant reports) converges on
+    our deterministic-signal principle: simple single-agent + strong base model + targeted
+    retrieval + objective feedback + efficient termination beat orchestration complexity.
+    Their "refined prompt 20%->12%" mirrors our P02 regression; "longer reasoning / more
+    detailed prompts frequently ineffective; multi-agent / forced verification / graph
+    retrieval no reliable gain" all match. Actionable transfers:
+    - **Effect-size + variance bar (the most important one).** In that competition,
+      *identical* configs varied ~3pp between submissions. On our 90-task benchmark 1 task
+      = 1.11pp, so e.g. 26.7%->28.9% is just two tasks -- inside the noise. Therefore: no
+      single-sample, few-point delta establishes a pattern win. Required going forward:
+      (a) repeat the baseline to estimate variance, (b) **paired comparisons on identical
+      tasks** (not just aggregate %), (c) a minimum meaningful effect size of several tasks.
+      This is the external justification for seeding (see the seed decision) and for
+      multi-seed pass@k on any headline number. Their "equal score, different tasks solved"
+      also strengthens **P09 with a deterministic selector** (diverse runs aggregate gains
+      even when no single config wins on average).
+    - **Do NOT transfer their success criterion.** The competition rewarded "patch applies
+      / submit any non-empty patch, ignore assertion failures." For our domain a meaningless
+      passing test IS the failure we measure (weak/NONE oracle). Transfer principles, never
+      that metric.
+    - **Capacity-regime reality check.** Capacity dominated (31B 28.1% vs E4B 9.6-12.6% on
+      their 167-task eval). Our models (gemma-4-e2b ~ E4B, lfm3-1.7b) sit in the weak band
+      where 0/12 adapters beat baseline -- so a legitimate, publishable outcome here is
+      "at this capacity no orchestration reliably helps; only context acquisition, execution
+      feedback and termination move the needle." P00-best / P02-regressed is its opening
+      evidence. (Also: their retrieval win was +recall, an *intermediate* metric -- score
+      P16 on downstream pass@1/oracle, not retrieval recall.)
+    - **Budget-fitting from trajectories (not fixed guesses).** They fit budgets to measured
+      run behavior (e.g. "no source edit by tool-call 12 -> ~87% fail"); our adaptation is to
+      record time-to-first-executable-artifact and termination reasons, then fit per-node /
+      tool-call / wall-clock budgets to observed trajectories. Their specific numbers (28
+      calls, 8 min, 240s timeout) are harness-specific -- transfer the method, not the values.
+  - **Shared-harness checklist (engineering capabilities, cross-cutting -- NOT patterns;
+    from the competition synthesis).** Have: per-node + workflow token budgets; immediate
+    candidate persistence (resumable runners); exact model/prompt/config versioning (+seed).
+    On the roadmap / to add: enforce wall-clock + tool-call + iteration limits; terminate on
+    success criterion (fast exit); keep best *valid* candidate not latest; pin original task
+    during any context compaction; detect repeated tool / reasoning loops; concise targeted
+    tool outputs; record time-to-first-artifact + time-to-first-*executable*-artifact;
+    record termination reasons + incomplete generations; repeat baselines for variance;
+    paired comparisons on identical tasks.
+  - **Future work (after all patterns are done) -- external "mature agent harness"
+    reference, run as a *reference point*, NOT as one of our controlled patterns** (it
+    changes many variables at once -- its own system prompt, tool suite, context
+    management, loop control -- so a difference is not attributable to "the ReAct
+    pattern" the way P01 is). Two candidate harnesses, and a decided split:
+    - **OpenCode CLI -- ruled out for local SLMs.** Its system prompt + tool schemas
+      alone overflow a small model's usable context before the task is even presented,
+      so gemma/lfm3 can't drive it. It stays relevant only as a *frontier-model* ceiling
+      reference (a different, also-useful experiment -- don't conflate with the SLM track).
+    - **Pi / Pilav harness -- the viable SLM vehicle.** Super-lightweight, and already
+      drives local models via LM Studio (see the Pilav project), so its prompt+tool
+      footprint fits an SLM's context. This is the right harness for the
+      minimal-scaffold -> mature-scaffold, *same local brain* comparison.
+    Rules either way: (1) harvest the emitted test file and score it through our **same
+    sandbox + scorer** so output quality stays apples-to-apples even though the process is
+    uninstrumented (no per-node traces, rough wall-clock only, our seed won't apply);
+    (2) **sandbox it for fairness** -- same information our tasks give the model, no peeking
+    at the reference impl, no network. Belongs on an "external reference points" track
+    alongside the frontier-model baseline, after the controlled Phase 1-2 patterns.
 - **Context tier scope:** For the first experiment, use the full **A/B/C factorial**,
   as in the paper (300 tasks × 2 pipelines × 3 tiers = 1800 generations). We will change
   one variable at a time to isolate the effect of context enrichment across tiers.
@@ -146,8 +255,38 @@ That's why we moved to a smaller/faster model (LFM3-1.7B) and a small balanced s
   regression finding still holds (now even starker: 26.7% -> 4.4%) -- but the absolute
   numbers for gemma specifically were significantly inflated before the fix, since it
   tends to write especially thorough (and thus more often self-consistent) local mocks.
+
+- **Survivorship bias in the conditional metrics (2026-12-15):** mutation / assertion /
+  coverage are only measured where a generation passes (or is measurable), so each model
+  is scored on its *own* passing set -- a different, differently-hard set of tasks. A
+  stronger model passes more (and harder) tasks and so gets graded on a harder curve,
+  which can make it look *worse* on a conditional metric precisely because it is better.
+  Micro-averaging does not fix this (it only fixes small-denominator distortion within a
+  run). `compare.py` now also reports every conditional metric on the **common subset of
+  tasks every run passes** (`common_subset_metrics`). On the P00 smoke runs this flipped
+  the reading: per-run, LFM3 "beat" gemma on mutation (22.7% vs 21.2%) and the quality
+  index ranked gemma last on it; on the 6 shared tasks the two are **tied** (32.9% vs
+  32.5%) and the coverage gap nearly vanishes -- both were survivorship artifacts. Only
+  **assertion strength** survives the control (gemma 83.3% > LFM3 61.1% > qwen 38.9%),
+  which -- with gemma's highest pass@1 and 3.3x speed -- makes gemma the real winner once
+  survivorship is removed, not the index's nominal winner LFM3. Shared n is small (6), so
+  this is directional. Takeaway: read the quality index with the common-subset block, not
+  alone.
   Treat every Execution Pass@1 number reported in this repo as suspect unless it postdates
   this fix; all four completed runs were re-scored against the corrected sandbox.
+- **Seeded decoding by default (2026-12-16), `ModelConfig.seed` None -> 0:** decoding is
+  stochastic (temperature 0.6), and the seed was previously unset, so every run drew a
+  fresh sample and no two runs were comparable. This surfaced concretely when the P00 8k
+  -> 16k re-run moved gemma's pass@1 26.7% -> 21.1% *while never truncating at 16k* -- a
+  change fully inside the re-sampling noise band, not attributable to the cap. Fix: seed
+  defaults to 0 so a re-run reproduces exactly and any difference is attributable to the
+  variable under test. Temperature is left at 0.6 (pinning the seed chooses which sample
+  we draw; it does not switch to greedy, which would be a different confound and risks the
+  repetition failure mode). Single-sample pass@1 therefore still has a noise band -- set
+  `seed=None` for a fresh draw, or vary the seed (0,1,2,...) for multi-sample pass@k, which
+  is the planned path for any *headline* (vs iteration) number. Corollary: the P00 8k/16k
+  and P02 numbers predating this are single unseeded draws; only margins well outside the
+  noise band (e.g. the P02-vs-P00 regression) are safe to assert.
 - **Evaluation:** **Execution Pass@1** (did the generated test run and pass against the
   real reference module) plus two static-only quality signals ported from this project's
   own paper -- same author's prior work, not the paper's execution harness --
@@ -338,6 +477,78 @@ and that decoy, so it never matters which one you load from.
   framing differs meaningfully from the paper's per-target-line condition generation,
   or the effect doesn't transfer to a 5B model. Worth a closer look (e.g. does the
   plan step crowd out budget, or actively mislead step 2?) before building P01/P04+.
+- [~] Task 9 (2026-12-16): budget/metrics/seed pass + standing-pair runs. Done:
+  - **Standing model pair = gemma-4-e2b-it + lfm3-1.7b** going forward (two models to
+    separate model-specific from general effects); qwen3.5-4b deprioritized (slowest,
+    Pareto-dominated, still truncates 14/90 at 16k).
+  - **P02 per-node budget fix** (plan step hard-capped at 1024 tokens, generate keeps full
+    budget; both told their budget in-prompt). Re-ran **P02 LFM3 @16k: Execution Pass@1
+    12.2% (11/90)**, only 2/90 truncations (~2.2%). Verdict: the fix *eliminated plan-
+    starvation* (was the mechanism), but **P02 is still a regression vs P00** (lfm3 P00 =
+    21.1%) -- so plan-then-generate genuinely hurts, it is not a budget artifact. P02 now
+    regresses on BOTH models (gemma 4.4%, lfm3 12.2%) -> a *general* effect, not model-
+    specific. Silver lining: when LFM3 P02 passes, oracle is STRONG 9/11 (plan may sharpen
+    assertions on the survivors even as it sinks pass rate).
+  - **P00 re-run @16k** (archived the stale 8k runs first): gemma 21.1% (19/90, zero
+    truncations), lfm3 running. 16k did NOT help the pair -- gemma never truncates at 16k
+    yet pass@1 is <= its 8k (26.7%); the apparent drop is within the re-sampling noise band
+    (-> motivated the seed fix). So **8k was never the bottleneck for gemma/lfm3**; the cap
+    only ever mattered for the verbose qwen.
+  - **Evaluation redesign** (see decisions): micro-averaged mutation/coverage + ordinal
+    quality index + speed on a Pareto axis + survivorship-controlled common-subset metrics.
+    Survivorship control flipped a reading: LFM3's per-run mutation "win" over gemma
+    (22.7 vs 21.2) vanished on shared tasks (32.9 vs 32.5, tied); only assertion strength
+    survived the control (gemma 83.3% best).
+  - **P01 ReAct gemma @16k, seed=0: Execution Pass@1 32.2% (29/90)** -- best gemma result,
+    above P00 gemma (21.1%) and P00 lfm3 (27.8%). BUT the win is MISATTRIBUTED if read as
+    agentic tool use. Mechanism, traced from the per-row join (tool_calls_used x passed):
+    - **70/90 generations made ZERO tool calls** (said `Action: Final Answer` on turn 1), so
+      their only diff from P00 is the ReAct *prompt* (forced `Thought:` + "check your test
+      actually passes before finalizing"). Paired vs P00 on those 70 identical tasks:
+      13 fail->pass, 2 pass->fail = **net +11 from the prompt alone**.
+    - On the 20 tool-using tasks: pass rate 30% and **paired net -1** (1 fail->pass, 2
+      pass->fail). The loop added nothing -- slightly negative. Of tasks that hit the loop
+      cap (MAX_TOOL_CALLS=3), **8/8 FAILED** -> reaching the cap is a reliable *failure*
+      signal, not an accomplishment mechanism; passers used only 1-2 calls.
+    - **Not domination, churn**: P01 vs P00 passing sets overlap Jaccard 0.45 (+14 new, -4
+      lost, 15 shared). The +10 net is a single-draw trade, not a superset; multi-seed needed
+      to separate durable gain from sampling churn.
+    - **Conclusion (gemma, provisional on lfm3):** across P00/P01/P02 all signal came from
+      deterministic *prompt* instructions; every agentic mechanism (chaining, tool loop,
+      self-correction) added zero or negative value. A ~2B model cannot productively *drive*
+      a scaffold -- can't judge when to call a tool, can't recover by iterating, loses
+      coherence when the task is fragmented. Mechanism-level confirmation of the governing
+      hypothesis. **P01 was also NOT budget-aware** (only P02 had the in-prompt budget note),
+      so budget is not a confound here.
+  - **gemma ablation CONFIRMED (p01nt, 2026-12-17): ReAct prompt + tool loop DISABLED
+    (MAX_TOOL_CALLS=0) = 33.3% (30/90)** -- i.e. *removing* the loop did not lower the
+    score (32.2% -> 33.3%, within noise), paired prompt effect still +11 (14 fail->pass,
+    3 pass->fail). So for gemma the loop is **dead weight**; 100% of the ReAct gain is the
+    prompt (forced `Thought:` + "make sure the test passes"). Wired via a new env knob
+    `APL_MAX_TOOL_CALLS` (+ `APL_SEED`, `APL_LABEL`) on the runners, one variable isolated.
+  - **P01 ReAct lfm3 @16k, seed=0: 43.3% (39/90)** -- big jump from P00 lfm3 (27.8%),
+    paired net +14 (22 fail->pass, 8 pass->fail). **BUT the two models DIVERGE in HOW they
+    get there, and that revises the headline claim:**
+    - gemma: **70/90 made zero tool calls** -> loop inert, win is prompt (see above).
+    - lfm3: **0/90 zero-tool; all 90 used the loop** (16x1, 21x2, 53x3=hit cap). Pass rate
+      *falls* with more calls (1 call 75%, 2 calls 38%, cap-3 36%) -- yet at the cap lfm3
+      still passes **19/53**, where gemma passed **0/8**. So lfm3 *does* rescue tasks by
+      iterating; the loop is NOT obviously dead weight for it.
+    - Consequence: "agentic machinery adds nothing" is **confirmed for gemma but NOT yet for
+      lfm3** -- the effect may be model-specific. Because lfm3 used the loop on every task,
+      prompt and loop are fully entangled in this run and cannot be separated from it alone.
+  - **Open question (now the single decisive unknown):** is lfm3's +15pp the prompt or the
+    loop? Resolved by the queued **p01nt lfm3** (ReAct prompt, loop OFF): ~43% => prompt is
+    the lever for lfm3 too (loop dead on both models, strong general claim); ~28% (= P00)
+    => the **loop itself** is load-bearing for lfm3 and the "no orchestration helps" claim
+    is model-specific, not general. Running now (lfm3-first reordered queue).
+  - **Churn, not domination (both models):** P01 vs P00 passing-set Jaccard 0.45 (gemma) /
+    0.36 (lfm3) -- net gains ride on a shifted task set from a single draw, so seed-variance
+    runs (P00 + p01nt at seeds 0/1/2) are queued to put a band under the deltas.
+  - **Corollary for P06 (next pattern):** feed execution results back *unconditionally*,
+    never via a model-chosen tool call. Rationale now evidenced: gemma won't call the tool
+    (so optional feedback never fires) and even lfm3's self-chosen loop degrades as it
+    iterates; a forced, deterministic repair signal is the design that could actually help.
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.
