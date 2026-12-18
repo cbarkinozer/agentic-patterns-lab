@@ -613,6 +613,17 @@ and that decoy, so it never matters which one you load from.
     - **Cost is the trade:** 301s/task vs 71s P00 / 120s P01 (4.2x P00), driven by the 53/90
       cap-hits each paying the full 4-generation budget. Pareto-dominant on *quality*, clearly
       dominated on *speed* -- the cap-size tuning above is the lever.
+  - **DECISION 2026-12-18: P06 cap 3 -> 2** (`MAX_REPAIR_ROUNDS` default now 2). Why: on gemma
+    the cap=3 run's 4th generation almost never helped (53/90 tasks used it, 1 passed there),
+    and on lfm3 each cap-hitting task cost ~25 min / ~40k tokens. Estimate from the cap=3
+    trajectories (rounds up to 3 are the same trajectory at cap 2): gemma 38 -> **37/90**,
+    lfm3 partial (49 tasks) 36 -> 35. So cap 2 costs about 1 pass and saves a large share of the
+    compute. The cap=3 data is kept as `p06c3_*` (gemma complete, lfm3 partial 49/90); the
+    canonical `p06` label means cap 2 from here on. gemma is being re-run at cap 2 so both models
+    are compared at the same cap (one variable).
+  - **Queue (scripts/sweep_2026-12-18.sh, resumable, survives session end):** P06 lfm3 cap2 ->
+    P09 -> P08 -> P05 -> P04 (each on gemma + lfm3, compare vs P00 after each) -> P06 gemma cap2
+    -> p06nr cap0 sanity -> seed-variance runs. Observations get written here after each round.
   - **Still pending:** P06 lfm3 (does forced feedback also beat lfm3's already-good self-chosen
     loop at 43.3%?), and the `p06nr` cap-0 sanity (must reproduce P00 at seed 0 -- also tells
     us whether round-0 generation is seed-deterministic, since P06's first-shot passers (26)

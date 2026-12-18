@@ -36,7 +36,7 @@ from agentic_patterns_lab.core.schemas import GenerationResult, ModelConfig
 from agentic_patterns_lab.evaluation.sandbox import extract_code_block, run_generated_test
 from agentic_patterns_lab.providers.base import InferenceProvider
 
-MAX_REPAIR_ROUNDS = 3
+MAX_REPAIR_ROUNDS = 2
 
 # Round 0 is deliberately identical to P00's prompt (see single_shot/run.py:
 # PROMPT_PREFIX). The runner passes that same base_prompt in, so this file does

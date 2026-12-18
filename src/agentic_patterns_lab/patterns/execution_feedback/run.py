@@ -53,7 +53,7 @@ def main() -> None:
     #                            0 = no repair (must reproduce P00 at same seed).
     #   APL_SEED              -> override ModelConfig.seed for multi-seed variance.
     label = os.environ.get("APL_LABEL", "p06")
-    max_repair_rounds = int(os.environ.get("APL_MAX_REPAIR_ROUNDS", "3"))
+    max_repair_rounds = int(os.environ.get("APL_MAX_REPAIR_ROUNDS", "2"))
 
     output_path = Path(f"experiments/{label}_{model_name}_{sample_name}.jsonl")
     output_path.parent.mkdir(parents=True, exist_ok=True)
