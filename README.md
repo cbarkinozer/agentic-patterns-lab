@@ -617,6 +617,36 @@ and that decoy, so it never matters which one you load from.
     loop at 43.3%?), and the `p06nr` cap-0 sanity (must reproduce P00 at seed 0 -- also tells
     us whether round-0 generation is seed-deterministic, since P06's first-shot passers (26)
     exceeded P00's 19, hinting round 0 is not byte-identical to the separate P00 run).
+- [~] Task 11 (2026-12-17): **breadth-first pattern build-out** — code ALL near-term patterns
+  now (in parallel with the running inference), then run both standing models through every
+  one to get the whole map before deep-diving any single lever. Decided with the user.
+  - **Coded + wiring-verified (fake provider: routing, termination, state, prompt wiring):**
+    - **P09 Best-of-N** (`best_of_n/`): N draws at seed+i, DETERMINISTIC selector (passes >
+      coverage > lowest index); selection is pass+coverage only, never mutation/assertion, so
+      those stay an honest readout. `APL_BEST_OF_N=1` = P00. Knob `APL_BEST_OF_N` (default 3).
+    - **P04 Reflection** (`reflection/`): self-critique → self-refine loop, NO external signal
+      — isolates pure self-evaluation (SLM's weakest faculty); a hypothesis-CONFIRMING baseline
+      and the self-judgment contrast to P06's deterministic signal. `APL_MAX_REFLECT_ROUNDS`
+      (default 2); 0 = P00.
+    - **P05 Builder-Verifier** (`builder_verifier/`): independent FRESH-CONTEXT verifier (sees
+      only function + test, no builder reasoning) approves or returns concrete fixes; early-
+      terminates on approval. `APL_MAX_VERIFY_ROUNDS` (default 2); 0 = P00 with no wasted call.
+    - **P08 Evaluator-Optimizer** (`evaluator_optimizer/`): OBJECTIVE evaluator = sandbox +
+      bounded mutation each round; feeds surviving-mutant + coverage gaps back to strengthen
+      assertions (targets the weak-assertion failure directly). `APL_MAX_EVAL_ROUNDS`
+      (default 2); 0 = P00. Note: mutation-in-the-loop is costly — cap mutants (default 6).
+  - All reuse the exact P00 prompt at round 0 (imported, not re-typed) and are resumable; they
+    do NOT include a budget note yet (budget is a later-stage ablation on winners — see memory).
+  - **Not yet coded (deliberate):** **P16 Retrieval** is next-priority but needs a decided
+    retrieval CORPUS source (the dataset ships only per-tier context cards, no browsable repo) —
+    flag for a design call before coding, don't invent it. Phase 4–5 multi-agent patterns
+    (P03/P10/P11/P12/P13/P14/P17) deferred until the Phase 2–3 map is read.
+  - **Run plan:** once P06 lfm3 + trailing runs clear, sweep P04/P05/P08/P09 on gemma + lfm3
+    (smoke), score + paired-compare vs P00/P01/P06, update findings here.
+- [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
+      `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
+      absolute scale — "where do SLMs stand vs a frontier LLM, per pattern." Calibration point,
+      not part of the SLM-vs-SLM comparison proper. Needs an Anthropic API key in the env.
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.
