@@ -731,7 +731,9 @@ and that decoy, so it never matters which one you load from.
     - Remaining bottleneck looks like missing context at L2-L3 rather than orchestration ->
       motivates P16 Retrieval.
   - **Staged plan (agreed with user):** (1) finish the breadth map (P08/P05/P04 on both
-    models); (2) maximize pass@1, then once it plateaus target the other metrics one by one
+    models); (1b) try CUSTOM patterns built from what the map shows works (e.g. ReAct ∪ repair
+    hybrid, routing by tier/model, repair + assertion-required rule, retrieval for L2-L3);
+    (2) maximize pass@1, then once it plateaus target the other metrics one by one
     (coverage, mutation, assertion strength, smells); (3) efficiency last (tokens, wall-clock,
     model calls) -> pick the optimal quality/cost structure; (4) validate the winner across
     seeds and run it on the full 300-task set; (5) frontier calibration with claude-sonnet
