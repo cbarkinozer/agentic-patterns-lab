@@ -630,7 +630,7 @@ and that decoy, so it never matters which one you load from.
     - Paired: vs P00 **+21 / -1 (net +20)**; vs P01 +15 / -9 (net +6); vs P01nt +21 / -7 (net +14).
       Near-zero regressions vs P00 again (same as gemma's 0), so repair is "safe" given the
       round-0 prompt is P00's.
-    - Per tier A/B/C = 14/14/17 -- tier C (full context) helps most.
+    - Per tier A/B/C = 14/14/17 -- tier C (B + mock-hint comments; NOT "full context") helps most.
     - `rounds_used` {1:21, 2:18, 3:51}: 21 first-shot, 18 rescued by the 1st repair, then
       45-21-18 = 6 rescued by the 2nd repair; 45 tasks exhaust the cap. On lfm3 the 2nd repair
       still pays (+6), unlike gemma where the late rounds barely helped.
@@ -683,14 +683,59 @@ and that decoy, so it never matters which one you load from.
       ~nothing over resampling on this model. Candidate count: 52/90 tasks had 0/3 passing
       candidates, 14 had 1, 19 had 2, 5 had 3 -- the 38 solved need only one lucky draw.
       Check on lfm3 (whose P01 loop DID use feedback productively) before generalizing.
-    - Tier split A/B/C = 15/15/**8** (P06c3: 13/14/11): resampling helps less on tier C (full
-      context, longer prompts), where repair with feedback does better.
+    - Tier split A/B/C = 15/15/**8** (P06c3: 13/14/11): resampling helps less on tier C
+      (B + mock-hint comments), where repair with feedback does better.
     - Quality: **Pareto winner on gemma, quality_index 26** (P06c3 37.5, P01 39, P00 47.5);
       best coverage (29.4%), assertion strength 89.5% (= P00, best). Mutation 10.5% ~= P06c3,
       survivorship again (common subset of 12: 12.7% vs P00 14.3%).
     - Cost: 212s/task vs P06c3 301s -- cheaper for the same pass@1, so P09 dominates P06c3 on
       gemma (P06 gemma cap2 re-run still queued; cap2 is expected ~37/90 and cheaper).
     - Selected index: 0 for 64/90 (includes all-fail tasks, which default to index 0).
+  - **Tier definitions (correction 2026-12-19, from the paper):** A = signature + docstring;
+    B = A + same-file dependency stubs; C = B + explicit mock-hint comments. Earlier notes and
+    chat summaries called tier C "full/long context" -- wrong; it is the *mock-hint* tier.
+  - **Cross-model: P09 gemma vs P06 lfm3 (each model's best so far), 2026-12-19:**
+    - Pass@1 38 vs **45**; both 32, only-gemma 6, only-lfm3 13, union 51, neither 39.
+    - **Oracle strength reverses the ranking:** passing tests with STRONG oracle gemma **34**
+      vs lfm3 30. lfm3 passing = 30 STRONG / 5 WEAK / 10 NONE (NONE kill 2/50 mutants);
+      gemma = 34 STRONG / 4 NONE. Only 2 of lfm3's NONE tests are among its 13 exclusive
+      wins -- the other 8 are on tasks gemma also passes with a proper test. So lfm3's extra
+      pass@1 is mostly real, but it writes "runs but doesn't test" tests far more often.
+    - **Survivorship check on mutation:** aggregate 10.5% (gemma) vs 20.2% (lfm3) is NOT a
+      like-for-like comparison. On the 32 common passes: 12.6% vs 12.1%; on the 18 common
+      passes where both oracles are STRONG: 19.6% vs 18.8% -- a tie. lfm3's aggregate edge
+      comes from its 13 exclusive wins (35.4% mutation), 11 of which are tier C.
+    - Tier A/B/C: 15/15/8 vs 14/14/**17** -- tied on A/B; lfm3's advantage is entirely tier C.
+      Dependency level L0/L1/L2/L3 (n=24/24/21/21): gemma 16/16/4/2, lfm3 16/19/7/3 -- both
+      collapse at L2-L3, consistent with the paper's dependency ordering.
+    - Failure modes: gemma 50 test_failed / 2 import_error; lfm3 34 test_failed /
+      **8 no_code_block** (hit the 16K generation cap mid-reasoning -> no code; lfm3 is trained
+      to think very long, ~21K tokens/task vs gemma ~4K) / 3 import_error. lfm3 P06 is likely a
+      slight underestimate; raising the cap would break comparability (one-variable), so left
+      as a user decision.
+    - Cost: 5.3h vs 19.1h total; 212 vs 765 s/task; ~4.3K vs ~20.7K tokens/task.
+    - Caveat: cross-pattern AND cross-model, single seed -- descriptive, not a controlled test.
+  - **CONSOLIDATED CONCLUSIONS (2026-12-19; smoke n=90, single seed, 2 SLMs -- directional):**
+    - Execution-grounded patterns (sandbox signal) roughly doubled pass@1 on both models with
+      ~0 regressions vs P00. **Best per model differs:** gemma -> Best-of-N (ties repair on
+      pass@1, cheaper, stronger oracles); lfm3 -> Execution-Feedback Repair (50%; lfm3 P09
+      pending).
+    - Plan-then-generate (P02) hurt both. A model-chosen tool loop (ReAct) helps only if the
+      model acts on feedback (lfm3 yes, gemma no); forcing the feedback beat leaving it to the
+      model on both. "Orchestration doesn't help SLMs" is not supported as a general claim.
+    - On gemma, repair ~= resampling (same tasks) -> gain likely from extra draws + a
+      deterministic filter rather than from the error message itself (lfm3 check pending).
+    - Pass@1 overstates quality: lfm3's NONE/WEAK-oracle rate is ~1/3 of passes; coverage is
+      flat at 27-29% for every pattern/model; mutation differences mostly vanish under
+      survivorship control (exception: lfm3 ReAct genuinely weakens tests).
+    - Remaining bottleneck looks like missing context at L2-L3 rather than orchestration ->
+      motivates P16 Retrieval.
+  - **Staged plan (agreed with user):** (1) finish the breadth map (P08/P05/P04 on both
+    models); (2) maximize pass@1, then once it plateaus target the other metrics one by one
+    (coverage, mutation, assertion strength, smells); (3) efficiency last (tokens, wall-clock,
+    model calls) -> pick the optimal quality/cost structure; (4) validate the winner across
+    seeds and run it on the full 300-task set; (5) frontier calibration with claude-sonnet
+    (Task 12).
 - [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
       `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
       absolute scale — "where do SLMs stand vs a frontier LLM, per pattern." Calibration point,
