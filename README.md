@@ -674,6 +674,23 @@ and that decoy, so it never matters which one you load from.
     (P03/P10/P11/P12/P13/P14/P17) deferred until the Phase 2–3 map is read.
   - **Run plan:** once P06 lfm3 + trailing runs clear, sweep P04/P05/P08/P09 on gemma + lfm3
     (smoke), score + paired-compare vs P00/P01/P06, update findings here.
+  - **RESULT P09 Best-of-3 gemma (2026-12-19): 42.2% (38/90) -- ties P06c3 exactly**, with
+    no feedback at all, just 3 independent draws + deterministic pass>coverage selection.
+    - Paired: vs P00 **+19 / -0** (same domination shape as P06); vs P01 +13/-4 (net +9);
+      vs P06c3 **+3/-3 (net 0), union only 41** -- P09 and P06 solve almost the SAME tasks.
+    - Interpretation (hypothesis): for gemma, most of P06's gain is NOT "using the error
+      message" but simply "getting more draws + a pass/fail filter". The repair feedback adds
+      ~nothing over resampling on this model. Candidate count: 52/90 tasks had 0/3 passing
+      candidates, 14 had 1, 19 had 2, 5 had 3 -- the 38 solved need only one lucky draw.
+      Check on lfm3 (whose P01 loop DID use feedback productively) before generalizing.
+    - Tier split A/B/C = 15/15/**8** (P06c3: 13/14/11): resampling helps less on tier C (full
+      context, longer prompts), where repair with feedback does better.
+    - Quality: **Pareto winner on gemma, quality_index 26** (P06c3 37.5, P01 39, P00 47.5);
+      best coverage (29.4%), assertion strength 89.5% (= P00, best). Mutation 10.5% ~= P06c3,
+      survivorship again (common subset of 12: 12.7% vs P00 14.3%).
+    - Cost: 212s/task vs P06c3 301s -- cheaper for the same pass@1, so P09 dominates P06c3 on
+      gemma (P06 gemma cap2 re-run still queued; cap2 is expected ~37/90 and cheaper).
+    - Selected index: 0 for 64/90 (includes all-fail tasks, which default to index 0).
 - [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
       `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
       absolute scale — "where do SLMs stand vs a frontier LLM, per pattern." Calibration point,
