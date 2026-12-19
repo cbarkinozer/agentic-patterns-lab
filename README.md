@@ -624,8 +624,28 @@ and that decoy, so it never matters which one you load from.
   - **Queue (scripts/sweep_2026-12-18.sh, resumable, survives session end):** P06 lfm3 cap2 ->
     P09 -> P08 -> P05 -> P04 (each on gemma + lfm3, compare vs P00 after each) -> P06 gemma cap2
     -> p06nr cap0 sanity -> seed-variance runs. Observations get written here after each round.
-  - **Still pending:** P06 lfm3 (does forced feedback also beat lfm3's already-good self-chosen
-    loop at 43.3%?), and the `p06nr` cap-0 sanity (must reproduce P00 at seed 0 -- also tells
+  - **RESULT P06 lfm3 (cap 2, 2026-12-19): 50.0% (45/90) -- new overall top**, beats lfm3's
+    self-chosen loop P01 (43.3%). Answers the open question: forced feedback beats the model
+    choosing when to call the tool, on BOTH models.
+    - Paired: vs P00 **+21 / -1 (net +20)**; vs P01 +15 / -9 (net +6); vs P01nt +21 / -7 (net +14).
+      Near-zero regressions vs P00 again (same as gemma's 0), so repair is "safe" given the
+      round-0 prompt is P00's.
+    - Per tier A/B/C = 14/14/17 -- tier C (full context) helps most.
+    - `rounds_used` {1:21, 2:18, 3:51}: 21 first-shot, 18 rescued by the 1st repair, then
+      45-21-18 = 6 rescued by the 2nd repair; 45 tasks exhaust the cap. On lfm3 the 2nd repair
+      still pays (+6), unlike gemma where the late rounds barely helped.
+    - Quality: Pareto winner, quality_index **19** (P00 35, P01 36); tops coverage (28.3%) and
+      assertion strength (72.2%); aggregate mutation 20.2% ~= P00 21.4% and **2x P01's 10.4%**
+      -- the lfm3 P01 loop's quality degradation does NOT happen with forced feedback.
+      Common subset (11 passed by all): P06 coverage 21.8 / mutation 13.3 / assertion 63.6 vs
+      P00 22.3 / 17.5 / 68.2 -- slightly weaker on shared tasks, so some of P06's aggregate
+      quality comes from survivorship (harder tasks admitted), not stronger shared tests.
+    - Cost: 765s/task (3.0x P00 259s, 1.4x P01 537s), driven by the 51 cap-hitters.
+    - **Union idea (P01 ∪ P06), oracle upper bound:** lfm3 54/90 (60%) vs P06 alone 45;
+      gemma P01 ∪ P06c3 = 41 vs P06c3 alone 38. The P01 and P06 solved-sets overlap only
+      partly on lfm3 (9 tasks only P01 solves), so a hybrid has real headroom on lfm3, less on
+      gemma. Oracle = "pick whichever passed", so it is a ceiling, not a pattern score.
+  - **Still pending:** the `p06nr` cap-0 sanity (must reproduce P00 at seed 0 -- also tells
     us whether round-0 generation is seed-deterministic, since P06's first-shot passers (26)
     exceeded P00's 19, hinting round 0 is not byte-identical to the separate P00 run).
 - [~] Task 11 (2026-12-17): **breadth-first pattern build-out** — code ALL near-term patterns
