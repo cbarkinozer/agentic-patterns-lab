@@ -115,7 +115,7 @@ _CODE_FENCE_RE = re.compile(r"```(?:python)?\s*\n(.*?)```", re.DOTALL)
 @dataclass
 class SandboxResult:
     passed: bool
-    reason: str  # "pass" | "no_code_block" | "import_error" | "test_failed" | "timeout" | "crash" | "focal_not_executed"
+    reason: str  # "pass" | "no_code_block" | "import_error" | "test_failed" | "timeout" | "crash" | "focal_not_executed" | "no_real_pass"
     returncode: int | None
     stdout_tail: str
     # Line coverage of the focal function specifically (not the whole
@@ -293,6 +293,27 @@ def _measure_focal_coverage(
     return len(covered_in_range), len(statements_in_range)
 
 
+_SUMMARY_RE = re.compile(r"(\d+) (passed|failed|skipped|xfailed|xpassed|errors?|deselected)")
+
+
+def _no_real_pass(stdout: str) -> bool:
+    """True when pytest exited 0 but no test genuinely passed.
+
+    pytest exits 0 for runs made only of skipped / xfailed / xpassed tests, so
+    a module whose every test is `@pytest.mark.xfail` or `pytest.skip(...)`
+    "passes" without asserting anything that holds. Mutation-testing tools are
+    known to see these; LLM-written tests rarely contain them (0 markers in the
+    110 strict passes at 2026-12-20), so this is a cheap guard, not a fix for an
+    observed failure. Partial use (some real passes + some xfail) is allowed.
+    """
+    counts: dict[str, int] = {}
+    for n, kind in _SUMMARY_RE.findall(stdout):
+        counts[kind] = counts.get(kind, 0) + int(n)
+    if not counts:  # no summary line found: do not guess, leave verdict alone
+        return False
+    return counts.get("passed", 0) == 0
+
+
 def run_generated_test(
     raw_generation_text: str, reference_module_source: str, func_name: str,
     require_focal_execution: bool = False,
@@ -343,6 +364,11 @@ def run_generated_test(
         covered, total = _measure_focal_coverage(tmp_path, reference_source)
 
         if proc.returncode == 0:
+            if require_focal_execution and _no_real_pass(proc.stdout or ""):
+                return SandboxResult(
+                    passed=False, reason="no_real_pass", returncode=0,
+                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total,
+                )
             if require_focal_execution and covered is not None and covered <= 1:
                 return SandboxResult(
                     passed=False, reason="focal_not_executed", returncode=0,

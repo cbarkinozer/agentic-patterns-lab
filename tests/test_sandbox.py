@@ -186,3 +186,36 @@ def test_strict_scoring_keeps_tests_that_execute_the_real_function():
     for source in (BARE_FUNCTION_SOURCE, SOLUTION_WRAPPED_SOURCE):
         result = run_generated_test(PASSING_TEST, source, "add", require_focal_execution=True)
         assert result.passed, source
+
+
+ALL_XFAIL_TEST = '''```python
+import pytest
+
+@pytest.mark.xfail
+def test_add():
+    assert add(1, 2) == 999
+```'''
+
+MIXED_XFAIL_TEST = '''```python
+import pytest
+
+def test_add():
+    assert add(1, 2) == 3
+
+@pytest.mark.xfail
+def test_add_wrong():
+    assert add(1, 2) == 999
+```'''
+
+
+def test_all_xfail_module_fails_strict_scoring_as_no_real_pass():
+    # pytest exits 0 for an all-xfail module even though the focal body ran.
+    assert run_generated_test(ALL_XFAIL_TEST, BARE_FUNCTION_SOURCE, "add").passed
+    strict = run_generated_test(ALL_XFAIL_TEST, BARE_FUNCTION_SOURCE, "add", require_focal_execution=True)
+    assert not strict.passed
+    assert strict.reason == "no_real_pass"
+
+
+def test_partial_xfail_still_passes_strict_scoring():
+    strict = run_generated_test(MIXED_XFAIL_TEST, BARE_FUNCTION_SOURCE, "add", require_focal_execution=True)
+    assert strict.passed

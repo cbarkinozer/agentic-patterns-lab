@@ -32,9 +32,25 @@ from agentic_patterns_lab.domains.unit_test_generation.experiment_config import 
 )
 from agentic_patterns_lab.patterns.single_shot.graph import build_single_shot_graph
 
+# Call contract (2026-12-20, OFF by default). Most strict-scoring failures are
+# tests that never call the real function: the model invents its own class /
+# copy of the focal function and tests that copy (reason "focal_not_executed").
+# The paper's TestEval prompt avoided much of this by fixing `solution=Solution()`;
+# ours never said how to reach the function. APL_CALL_CONTRACT=1 adds one line
+# telling the model the real function is importable and must be called, not
+# reimplemented. Kept OFF so in-flight/queued runs stay comparable with the
+# existing smoke results; the planned re-run batch turns it on for every
+# pattern at once (use a distinct APL_LABEL, e.g. "p00cc"). Because every
+# pattern imports PROMPT_PREFIX from here, the toggle reaches all of them.
+CALL_CONTRACT_LINE = (
+    "The function under test is already implemented and importable; call the "
+    "real function in your tests and do not reimplement or redefine it (or a "
+    "class wrapping it). "
+)
 PROMPT_PREFIX = (
     "Write a pytest test module for the following Python function. "
-    "Only output the final code in a single fenced python block.\n\n"
+    + (CALL_CONTRACT_LINE if os.environ.get("APL_CALL_CONTRACT") == "1" else "")
+    + "Only output the final code in a single fenced python block.\n\n"
 )
 
 

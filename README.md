@@ -117,6 +117,12 @@ over all generations, passing or not, so the correction leaves it unchanged.
 
 0. ✅ Vacuous-pass fix applied; all runs rescored (2026-12-20).
 1. Finish the breadth map: P08, P05 and P04 on both models.
+   - **Prompt call contract** ("call the real function, don't reimplement it") is ready
+     behind `APL_CALL_CONTRACT=1` but is not used yet. All patterns will be re-run with it
+     in one later batch. Until then we assume it shifts every pattern by about the same
+     amount, so the current ranking holds. That re-run will test this assumption.
+   - Strict scoring also rejects modules where nothing really passed (all
+     `xfail`/`skip`, reason `no_real_pass`).
 2. Design and test **custom patterns** from what works. First up: coverage-based "you never
    called the real function" feedback. Other candidates: a ReAct ∪ repair hybrid, routing by
    tier/model (e.g. Best-of-N on tiers A/B, repair on tier C), repair that rejects

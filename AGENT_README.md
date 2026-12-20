@@ -885,6 +885,31 @@ and that decoy, so it never matters which one you load from.
     passes there are 0 xfail/skip markers, and strict focal-execution scoring covers
     all-skipped suites, so no action is needed. The harness-broken-task manifest is a possible
     later addition.
+  - **USER DECISIONS ON THE CROSS-CHECK (2026-12-20).**
+    (1) Call contract: ADDED as a toggle, NOT re-run now. `APL_CALL_CONTRACT=1` appends
+    `CALL_CONTRACT_LINE` to `PROMPT_PREFIX` (single_shot/run.py). Every pattern imports that
+    prefix, so the toggle reaches all of them. Default OFF, and the default prompt is
+    byte-identical to before, so the running P08 lfm3 and the queued P05/P04/P06/p06nr runs
+    stay comparable with the existing smoke results. Re-run plan: one later batch with the
+    contract ON for every pattern (distinct APL_LABEL, e.g. `p00cc`, `p09cc`).
+    **Working assumption until then (user):** the contract shifts all patterns by roughly the
+    same amount, so the pattern ranking from the strict no-contract runs is assumed to carry
+    over. This assumption is UNTESTED. Check it in the re-run with paired comparisons: does
+    the pattern order hold, and does the focal_not_executed share fall evenly across
+    patterns? Gemma should move most, since it is the heavier self-copier.
+    (2) Assertion-free tests: already handled (oracle NONE category plus strict focal
+    execution).
+    (3) xfail / skip awareness. User's note: humans rarely write these, so LLMs rarely
+    reproduce them, but mutation-testing tooling meets them often. Gap found while checking:
+    focal-execution scoring catches all-skipped modules (the body never runs), but NOT an
+    all-xfail module whose tests do call the real function. pytest exits 0 with "N xfailed",
+    so that module would have scored as a pass. Added strict-only reason `no_real_pass`:
+    returncode 0 but the pytest summary shows 0 "passed" (only skipped/xfailed/xpassed). Modules
+    with some real passes plus some xfail are still allowed. If no summary line is found, the
+    verdict is left unchanged. Two tests were added (56 pass). Effect on existing verdicts: none
+    expected, since there are 0 xfail/skip markers in the 110 strict passes and the guard only
+    fires at 0 real passes. In the mutation engine an xfail test can never kill a mutant (exit
+    0 either way), so xfail can only deflate mutation score, never inflate it.
 
 - [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
       `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
