@@ -105,8 +105,11 @@ this block, this block wins.
   - fix the leaky mock finder;
   - add a per-test or pruned-suite metric;
   - make the resolver prefer `Solution` and add an excluded-task manifest.
-- **Was running:** P08 lfm3 (about 20 min per task). Queued next: P05, P04, P06 gemma cap 2, p06nr,
-  variance runs.
+- **P05 Builder-Verifier gemma (strict, smoke):** 5/90 = 5.6% (P00 gemma 4/90). Reasons:
+  test_failed 57, focal_not_executed 23, import_error 5. All 5 passes STRONG; mutation 65.6%
+  (21/32). The fresh-context verifier barely moves gemma, and focal_not_executed is high:
+  the verifier approves self-copies too, because it only sees the test, not execution.
+- **Running:** P05 lfm3. Queued next: P04 both, P06 gemma cap 2, p06nr, variance runs.
 - **Paper repo cross-check:** the paper's harness has the same shadowing hole (gemma-4-E4B
   133/248 self-copies). See the CROSS-CHECK section. Nothing in the paper repo was modified.
 

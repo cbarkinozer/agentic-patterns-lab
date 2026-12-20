@@ -35,7 +35,7 @@ frontier calibration run, which sends benchmark prompts to the Anthropic API.
 | P06 | Execution-Feedback Repair | Harness always runs the test and feeds failures back for repair (cap 2) | ✅ results |
 | P09 | Best-of-N | N=3 independent draws; deterministic selector (passes > coverage) | ✅ results |
 | P08 | Evaluator-Optimizer | Objective evaluator (sandbox + mutation) feeds missed bugs / coverage gaps back | ✅ gemma, 🔄 lfm3 |
-| P05 | Builder-Verifier | Fresh-context verifier approves or requests fixes | 🧩 coded, queued |
+| P05 | Builder-Verifier | Fresh-context verifier approves or requests fixes | ✅ gemma (5.6%), 🔄 lfm3 |
 | P04 | Reflection | Self-critique and refine, no external signal | 🧩 coded, queued |
 | P16 | Retrieval (lexical: AST/import graph + BM25) | Fetch needed code before generation | 📝 planned |
 | … | Routing, Reflexion, multi-agent (P03/P10–P13), hybrids | | 📝 later |
