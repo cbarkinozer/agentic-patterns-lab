@@ -6,6 +6,42 @@ Initial and current sole focus: **Python unit test generation with SLMs**. Other
 This is the AGENT working-notes file (the human-facing overview is README.md). It is a "note to self" kept so we can pick up where we left off even if the chat
 history resets. Decisions live here; rationale and details live in the chat.
 
+## CURRENT STATE (2026-12-20) — read this first; it overrides older entries below
+
+The task log below is chronological and is kept as history. When an older entry contradicts
+this block, this block wins.
+
+- **Scoring:** strict. A pass must also execute the real focal function's body
+  (`focal_not_executed`). Strict scoring also rejects modules where nothing really passed (all
+  xfail/skip, `no_real_pass`). All smoke runs have been rescored. Every Pass@1 number and
+  conclusion from before 2026-12-20 that used lenient scoring is SUPERSEDED. That includes the
+  tier split between repair and resampling, oracle-strength comparisons and the lenient quality
+  indices; re-derive them on strict verdicts before using them.
+- **Strict Pass@1, smoke (/90), gemma / lfm3:**
+  - P00: 4 / 9
+  - P01: 7 / 11
+  - P01nt: 7 / 13
+  - P02: 1 / 5
+  - P06: 6 (cap 3) / 13 (cap 2)
+  - P09: 6 / 15
+  - P08: 2 / running
+  - Only signal near significance: lfm3 P09 vs P00, +6/−0 (p 0.031, uncorrected).
+- **Main bottleneck:** the prompt has no call contract, so the model writes its own copy of the
+  function and tests that copy. The fix exists behind `APL_CALL_CONTRACT=1` (default OFF). The
+  user decided on a later re-run batch with it ON; until then we assume the ranking carries over.
+  This assumption is untested.
+- **Frontier calibration moved EARLIER (user, 2026-12-20).** It is now a sanity check of the
+  harness, not a last step. Reasoning: if Claude Opus 5.5 also scores only ~30% under strict
+  scoring, the harness or prompt is suspect, not model size. Profile: `claude-opus-5-5`
+  (adaptive thinking, effort high, no sampling params, no refusal fallback). Plan: P00 smoke
+  with the call contract OFF and with it ON. Needs Anthropic credentials (none on this machine
+  as of 2026-12-20). The Sonnet-5 profile was replaced.
+- **Local models are bf16 MLX** (not 4-bit).
+- **Running:** P08 lfm3 (about 20 min per task). Queued next: P05, P04, P06 gemma cap 2, p06nr,
+  variance runs.
+- **Paper repo cross-check:** the paper's harness has the same shadowing hole (gemma-4-E4B
+  133/248 self-copies). See the CROSS-CHECK section. Nothing in the paper repo was modified.
+
 ## Research context (external sources, outside this repo)
 
 - Paper: `/Users/cbarkinozer/Downloads/tests-that-run-but-do-not-test-paper.tex`
@@ -764,7 +800,7 @@ and that decoy, so it never matters which one you load from.
     (2) maximize pass@1, then once it plateaus target the other metrics one by one
     (coverage, mutation, assertion strength, smells); (3) efficiency last (tokens, wall-clock,
     model calls) -> pick the optimal quality/cost structure; (4) validate the winner across
-    seeds and run it on the full 300-task set; (5) frontier calibration with claude-sonnet
+    seeds and run it on the full 300-task set; (5) frontier calibration with claude-sonnet [now claude-opus-5-5, moved earlier — see CURRENT STATE]
     (Task 12).
   - **RESULT P08 Evaluator-Optimizer gemma (2026-12-20, APL_MAX_EVAL_ROUNDS=2, 6 mutants/round):
     31.1% (28/90)** -- WORSE than P06c3/P09 (42.2%). Paired: vs P00 +13/-4, vs P01 +9/-10,
@@ -911,10 +947,14 @@ and that decoy, so it never matters which one you load from.
     fires at 0 real passes. In the mutation engine an xfail test can never kill a mutant (exit
     0 either way), so xfail can only deflate mutation score, never inflate it.
 
-- [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
-      `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
-      absolute scale — "where do SLMs stand vs a frontier LLM, per pattern." Calibration point,
-      not part of the SLM-vs-SLM comparison proper. Needs an Anthropic API key in the env.
+- [~] Task 12: **Frontier LLM calibration — MOVED EARLIER (2026-12-20, was "do LAST").**
+      Now a harness sanity check: does `claude-opus-5-5` score high under strict scoring? If
+      it lands near ~30%, the harness or prompt is the bottleneck. Provider updated to the
+      current API (adaptive thinking, `output_config.effort`, no temperature/top_p, streaming).
+      The `claude-sonnet-5` profile was replaced by `claude-opus-5-5`. First run: P00 smoke,
+      with the call contract OFF (`p00`) and ON (`APL_CALL_CONTRACT=1 APL_LABEL=p00cc`). The
+      full per-pattern sweep stays for later. Blocked on credentials (`ant auth login` or
+      ANTHROPIC_API_KEY).
 - [ ] Task 8: Full run — 300 tasks × 2 pipelines × 3 tiers (paper-cohort model), once the
       smoke-scale loop has produced enough one-variable-at-a-time hypotheses to be worth
       scaling up.

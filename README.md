@@ -7,7 +7,8 @@ This project follows up on the paper *"Tests that run but don't test"*. That pap
 that SLM-generated tests often execute and pass but assert nothing meaningful. Here we ask
 whether wrapping the same small models in agentic workflows (reflection, execution-feedback
 repair, best-of-N, ReAct, …) produces tests that actually test. Everything runs on-device
-(Mac Mini M4, MLX), so no source code leaves the machine.
+(Mac Mini M4, MLX), so no source code leaves the machine. The one exception is the optional
+frontier calibration run, which sends benchmark prompts to the Anthropic API.
 
 > Working notes, decisions and the full experiment log live in
 > [`AGENT_README.md`](AGENT_README.md). This file is the short human-facing overview.
@@ -19,7 +20,7 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 | **Benchmark** | TestContextBench-Py (from the paper): 300 real-world Python functions from GitHub, stratified by dependency level, 75 each. **L0** built-ins only, **L1** standard library, **L2** third-party packages, **L3** same-file/same-class references (hardest). |
 | **Context tiers** | Every task is posed at three context levels. **A** = signature + docstring. **B** = A + same-file dependency stubs. **C** = B + explicit mock-hint comments. |
 | **Working sample** | `smoke`: 30 tasks, stratified 8/8/7/7 across L0–L3, seed 42, × 3 tiers = **90 generations** per run. A lightweight subset for finding promising directions quickly. Winners are re-validated on the full 300 later. |
-| **Models** | `gemma-4-e2b-it` and `lfm3-1.7b` (bf16, MLX). A frontier model (Claude Sonnet) is wired as an API backend for a final calibration run. |
+| **Models** | `gemma-4-e2b-it` and `lfm3-1.7b` (bf16, MLX). A frontier model (**Claude Opus 5.5**, API) serves as a calibration point. It checks whether the harness itself caps scores. |
 | **Primary metric** | **Execution Pass@1**: the first generated test module runs and passes against the reference implementation in a sandbox, **and actually executes the function under test**. Since 2026-12-20, a test that passes without running the real function counts as a failure. |
 | **Quality metrics** | Focal-function line **coverage**, **mutation score** (share of injected bugs the test catches), **oracle/assertion strength** (STRONG / WEAK / NONE, from the paper's taxonomy), **test smells**. A priority-weighted **quality index** and a Pareto view vs. wall-clock are reported. Metrics are also reported on the **common subset** of tasks passed by every compared run, to control for survivorship. |
 | **Fairness** | Every pattern starts from the *exact same* base prompt at round 0, so setting a pattern's loop/cap to 0 reproduces the single-shot baseline. Later-round prompts necessarily differ by architecture. Paired, per-task comparisons are used rather than raw rates alone. |
@@ -105,8 +106,8 @@ over all generations, passing or not, so the correction leaves it unchanged.
   the function will be imported, so they invent a container for it. The obvious next
   experiments:
   - Feed back "your test never executed the real function", using coverage as the signal.
-  - Make the base prompt explicit about how the function is importable. This changes the
-    baseline, so it needs a decision.
+  - Make the base prompt explicit about how the function is importable. **Decided:** ready
+    behind `APL_CALL_CONTRACT=1`, re-run of all patterns deferred (see Roadmap).
 - lfm3 is trained to reason at length. Some of its generations hit the 16K output cap and
   produced no code, so its scores are likely slight underestimates.
 - Findings from the lenient scoring (tier split between repair and resampling, oracle-strength
@@ -134,7 +135,10 @@ over all generations, passing or not, so the correction leaves it unchanged.
 5. Move from the 30-task smoke sample to the 100-task light sample sooner. Corrected pass
    counts are too small for the smoke sample to separate patterns. Then validate the winner
    across seeds and run it on the **full 300-task** benchmark.
-6. Calibrate against a frontier LLM (Claude Sonnet) to see where SLMs stand.
+6. **Frontier calibration (moved earlier, harness sanity check):** run Claude Opus 5.5 on the
+   same smoke sample, with and without the call contract. A frontier model scoring only ~30%
+   under strict scoring would point to a harness or prompt problem, not model size. A full
+   per-pattern frontier sweep comes later.
 
 ## Running
 
