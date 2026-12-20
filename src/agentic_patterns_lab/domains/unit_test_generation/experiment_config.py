@@ -60,9 +60,10 @@ MODEL_PROFILES = {
         "precision": "api",  # not a meaningful axis for a remote-weights model
         # Frontier calibration point (2026-12-20), not part of the SLM
         # comparison proper. Adaptive thinking (always on for this model);
-        # effort pinned to "high" because the model default is "medium".
-        # Sampling params are not sent (the API rejects them).
-        "kwargs": {"effort": "high"},
+        # effort "medium" (= this model's default), pinned explicitly so the
+        # run record is unambiguous; chosen for the user's small budget
+        # ($5-20). Sampling params are not sent (the API rejects them).
+        "kwargs": {"effort": "medium"},
     },
 }
 

@@ -33,7 +33,7 @@ this block, this block wins.
 - **Frontier calibration moved EARLIER (user, 2026-12-20).** It is now a sanity check of the
   harness, not a last step. Reasoning: if Claude Opus 5.5 also scores only ~30% under strict
   scoring, the harness or prompt is suspect, not model size. Profile: `claude-opus-5-5`
-  (adaptive thinking, effort high, no sampling params, no refusal fallback). Plan: P00 smoke
+  (adaptive thinking, effort medium, no sampling params, no refusal fallback; APL_API_BUDGET_USD hard cap — user budget $5–20). Plan: P00 smoke
   with the call contract OFF and with it ON. Needs Anthropic credentials (none on this machine
   as of 2026-12-20). The Sonnet-5 profile was replaced.
 - **Local models are bf16 MLX** (not 4-bit).
