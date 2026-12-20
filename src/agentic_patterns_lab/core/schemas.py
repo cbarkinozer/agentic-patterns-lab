@@ -86,6 +86,9 @@ class ModelConfig(BaseModel):
     # band purely from re-sampling). Set seed=None explicitly for a fresh /
     # nondeterministic sample, or vary it (0,1,2,...) for multi-sample pass@k.
     seed: int | None = 0
+    # API backend only (ignored by local providers): Claude reasoning effort,
+    # "low" | "medium" | "high" | "xhigh" | "max". None = model default.
+    effort: str | None = None
 
 
 class GenerationResult(BaseModel):

@@ -1,15 +1,24 @@
 """Calls the real Anthropic API -- a frontier-model calibration point, not
-a local/offline backend like the others. Added specifically to answer a
-validity question the paper never closed: is this project's benchmark
-(realworld-py-v2 + context tiers + mocked-dependency sandbox) actually
-solvable at a high rate by *any* model, or does the harness itself impose
-an unfair ceiling regardless of model size?
+a local/offline backend like the others. Answers a validity question: is this
+benchmark (realworld-py-v2 + context tiers + mocked-dependency sandbox) solvable
+at a high rate by *any* model, or does the harness/prompt impose a ceiling
+regardless of model size? If a frontier model also lands near the SLMs, the
+harness or the prompt is the bottleneck, not model size.
 
-Requires ANTHROPIC_API_KEY in the environment. top_k/min_p/repetition_penalty
-/presence_penalty aren't exposed by this API and are silently ignored --
-not approximated -- since the point of this provider is a frontier
-reference point, not a controlled sampling-parameter comparison with the
-local providers.
+Credentials: the zero-arg client resolves ANTHROPIC_API_KEY, or an
+`ant auth login` profile.
+
+Request surface (updated 2026-12-20 for Claude Opus 5.5 and other current
+models): thinking is adaptive (`budget_tokens` and `{type: "disabled"}` are
+rejected with a 400), depth is set by `output_config.effort`, and sampling
+params (temperature/top_p/top_k) are rejected -- so none of the local sampling
+knobs are sent. Not a controlled sampling comparison with the local models:
+the point is a frontier reference point. Streams the response (large
+max_tokens would otherwise risk HTTP timeouts).
+
+No server-side refusal fallback on purpose: a fallback would silently swap in
+a different model and contaminate the calibration point. A refusal is
+recorded as finish_reason "refusal" (and scores as a failure).
 """
 
 from __future__ import annotations
@@ -21,23 +30,21 @@ import anthropic
 from agentic_patterns_lab.core.schemas import GenerationResult, ModelConfig
 from agentic_patterns_lab.providers.base import InferenceProvider
 
-# Anthropic's extended thinking takes a numeric token budget, not a named
-# low/medium/high tier (unlike e.g. OpenAI's reasoning_effort) -- "high" is
-# mapped to this fixed budget, matching the project's own 8192-token output
-# convention used elsewhere, since there's no official tier to defer to.
-THINKING_BUDGET_HIGH = 8192
+# Room for adaptive thinking on top of the project's 16k answer cap.
+API_MAX_TOKENS = 64000
 
 _FINISH_REASON_MAP = {
     "end_turn": "stop",
     "stop_sequence": "stop",
     "max_tokens": "length",
+    "refusal": "refusal",
 }
 
 
 class AnthropicProvider(InferenceProvider):
     def __init__(self, model: str, client: anthropic.Anthropic | None = None) -> None:
         self.model = model
-        self.client = client or anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from env
+        self.client = client or anthropic.Anthropic()
 
     def generate(self, prompt: str, config: ModelConfig) -> GenerationResult:
         if config.backend != "api":
@@ -45,25 +52,19 @@ class AnthropicProvider(InferenceProvider):
 
         kwargs: dict = {
             "model": self.model,
-            "max_tokens": config.max_generation_tokens,
-            "temperature": config.temperature,
-            "top_p": config.top_p,
+            "max_tokens": max(API_MAX_TOKENS, config.max_generation_tokens),
             "messages": [{"role": "user", "content": prompt}],
+            "thinking": {"type": "adaptive", "display": "summarized"},
         }
-        if config.thinking:
-            # Extended thinking requires temperature=1 and forbids top_p
-            # being set alongside it; max_tokens must exceed the thinking
-            # budget since it covers both thinking and the final answer.
-            kwargs["temperature"] = 1.0
-            del kwargs["top_p"]
-            kwargs["max_tokens"] = config.max_generation_tokens + THINKING_BUDGET_HIGH
-            kwargs["thinking"] = {"type": "enabled", "budget_tokens": THINKING_BUDGET_HIGH}
+        if config.effort:
+            kwargs["output_config"] = {"effort": config.effort}
 
         start = time.perf_counter()
-        response = self.client.messages.create(**kwargs)
+        with self.client.messages.stream(**kwargs) as stream:
+            response = stream.get_final_message()
         wall_clock_seconds = time.perf_counter() - start
 
-        reasoning_parts = [b.thinking for b in response.content if b.type == "thinking"]
+        reasoning_parts = [b.thinking for b in response.content if b.type == "thinking" and b.thinking]
         text_parts = [b.text for b in response.content if b.type == "text"]
 
         prompt_tokens = response.usage.input_tokens
@@ -74,9 +75,8 @@ class AnthropicProvider(InferenceProvider):
             reasoning_text="\n".join(reasoning_parts) or None,
             prompt_tokens=prompt_tokens,
             generation_tokens=generation_tokens,
-            # Wall-clock-derived, includes network latency -- not a true
-            # decode-speed number, not directly comparable to the local
-            # providers' mlx-lm-reported TPS. Kept as a rough cost signal.
+            # Wall-clock-derived, includes network latency -- a rough cost
+            # signal, not comparable to the local providers' decode TPS.
             prompt_tps=prompt_tokens / wall_clock_seconds if wall_clock_seconds else None,
             generation_tps=generation_tokens / wall_clock_seconds if wall_clock_seconds else None,
             peak_memory_bytes=None,

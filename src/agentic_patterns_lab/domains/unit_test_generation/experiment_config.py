@@ -54,14 +54,15 @@ MODEL_PROFILES = {
             "thinking": True,
         },
     },
-    "claude-sonnet-5": {
-        "checkpoint": "claude-sonnet-5",
+    "claude-opus-5-5": {
+        "checkpoint": "claude-opus-5-5",
         "backend": "api",
         "precision": "api",  # not a meaningful axis for a remote-weights model
-        # Frontier-model calibration point, not part of the model comparison
-        # proper -- see README for why. "high" thinking maps to a fixed
-        # token budget; see AnthropicProvider.THINKING_BUDGET_HIGH.
-        "kwargs": {"thinking": True},
+        # Frontier calibration point (2026-12-20), not part of the SLM
+        # comparison proper. Adaptive thinking (always on for this model);
+        # effort pinned to "high" because the model default is "medium".
+        # Sampling params are not sent (the API rejects them).
+        "kwargs": {"effort": "high"},
     },
 }
 
