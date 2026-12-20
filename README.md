@@ -64,6 +64,12 @@ number is in brackets.
 | P09 Best-of-3 | 6.7% [42.2%] | **16.7%** [46.7%] |
 | P08 Evaluator-Optimizer | 2.2% [31.1%] | stopped at 14/90 (dropped) |
 
+**Frontier calibration (Claude Sonnet 5.5, same smoke sample, strict):** P00 12.2%, P00 +
+call contract 13.3%, P06 repair **31.1%** (+18/−1 vs its P00). The frontier model is barely
+above the small models without execution feedback. That points to benchmark/harness limits:
+11 of 30 smoke tasks are methods that need object state the prompt never shows, and every
+model scores 0 on them. See `AGENT_README.md` for the diagnosis.
+
 **Paired against single-shot** (tasks a pattern gained / lost vs P00; exact McNemar p):
 
 | Pattern | gemma | lfm3 |

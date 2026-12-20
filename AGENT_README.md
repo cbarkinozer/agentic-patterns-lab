@@ -90,6 +90,21 @@ this block, this block wins.
       (17%), lfm3 P09 15 (28%), gemma P00 4 (7%). So even on well-posed tasks the frontier
       model is not ahead. The remaining gap is (a)+(b)+(c): black-box guessing,
       all-or-nothing scoring, leaky mocks.
+  **Sonnet P06 (repair cap 2) = 28/90 (31.1%), paired vs Sonnet P00 +18/−1.** Stateful
+  methods 4/33 (error messages leak attribute names); other tasks 24/54 (44%). Mutation score
+  on passes is 55.8%. BUT focal_not_executed rose to 22: in-loop feedback uses LENIENT
+  sandbox checks, so when Sonnet can't make real tests pass, it "repairs" by switching to a
+  self-copy that passes in-loop. A strict in-loop check (the custom-pattern idea) would close
+  this. Cost: P06 is about 2.5× P00 (repair rounds).
+  Total Sonnet spend: about $7.6 of the user's $10 (P00 $1.2, p00cc $1.24, P06 $5.1).
+  **Calibration conclusion:** a frontier model is NOT far above the SLMs at P00 (12% vs 10%).
+  Execution feedback is where it separates (31% vs lfm3 P06 14%). The harness/benchmark
+  ceiling is real. Open decisions for the user:
+  - handle the stateful-method tasks (exclude them, or add class context);
+  - make the call contract precise;
+  - fix the leaky mock finder;
+  - add a per-test or pruned-suite metric;
+  - make the resolver prefer `Solution` and add an excluded-task manifest.
 - **Was running:** P08 lfm3 (about 20 min per task). Queued next: P05, P04, P06 gemma cap 2, p06nr,
   variance runs.
 - **Paper repo cross-check:** the paper's harness has the same shadowing hole (gemma-4-E4B
