@@ -78,6 +78,18 @@ this block, this block wins.
     tools) with coverage/mutation;
   - showing the body (white-box tier).
   p00cc (call contract ON) result pending.
+  **p00cc (contract ON) = 12/90 (13.3%).** The contract cut focal_not_executed from 10 to 2,
+  but the passes barely moved. Sonnet now searches for "the class exposing f" and
+  `pytest.skip`s when it can't find one (no_real_pass rose from 2 to 7). The contract
+  wording is too vague: it never says the name is already a bound global.
+  (e) **ROOT CAUSE, stateful methods.** 11/30 smoke tasks (87/300 full) are methods whose
+      card shows `def f(self, ...)` while the body uses `self.<attr>`. The card hides the
+      class name, `__init__` and the attributes, so no model can build the needed state.
+      **Every run scores 0/33 on these generations** (SLMs and Sonnet alike; 1/33 for p00cc).
+      Excluding them and the 2 broken tasks (54 generations): Sonnet 11/54 (20%), lfm3 P00 9
+      (17%), lfm3 P09 15 (28%), gemma P00 4 (7%). So even on well-posed tasks the frontier
+      model is not ahead. The remaining gap is (a)+(b)+(c): black-box guessing,
+      all-or-nothing scoring, leaky mocks.
 - **Was running:** P08 lfm3 (about 20 min per task). Queued next: P05, P04, P06 gemma cap 2, p06nr,
   variance runs.
 - **Paper repo cross-check:** the paper's harness has the same shadowing hole (gemma-4-E4B
