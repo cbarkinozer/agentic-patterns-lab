@@ -33,7 +33,7 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 | P02 | Prompt Chaining | Plan first, then generate | ✅ results |
 | P06 | Execution-Feedback Repair | Harness always runs the test and feeds failures back for repair (cap 2) | ✅ results |
 | P09 | Best-of-N | N=3 independent draws; deterministic selector (passes > coverage) | ✅ results |
-| P08 | Evaluator-Optimizer | Objective evaluator (sandbox + mutation) feeds missed bugs / coverage gaps back | 🔄 running |
+| P08 | Evaluator-Optimizer | Objective evaluator (sandbox + mutation) feeds missed bugs / coverage gaps back | ✅ gemma, 🔄 lfm3 |
 | P05 | Builder-Verifier | Fresh-context verifier approves or requests fixes | 🧩 coded, queued |
 | P04 | Reflection | Self-critique and refine, no external signal | 🧩 coded, queued |
 | P16 | Retrieval (lexical: AST/import graph + BM25) | Fetch needed code before generation | 📝 planned |
@@ -41,16 +41,24 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 
 ## Results so far (smoke, single seed: directional, not conclusive)
 
-**Execution Pass@1** (90 generations each)
+> ⚠️ **Validity caveat (found 2026-12-20).** Most passing tests never call the real function.
+> The model invents its own wrapper class with a copy of the method and tests that copy, so the
+> test passes vacuously. Every such pass kills 0 mutants; the tests that do run the real
+> function kill ~53%. The second column below counts only passes that actually execute the
+> function under test. Treat it as the more honest number. Counts are small, so read it as
+> directional.
+
+**Execution Pass@1** (90 generations each; in brackets: passes that actually execute the real function)
 
 | Pattern | gemma-4-e2b-it | lfm3-1.7b |
 |---|---|---|
-| P00 Single-Shot | 21.1% | 27.8% |
-| P02 Prompt Chaining | 4.4% | 12.2% |
-| P01 ReAct | 32.2% | 43.3% |
-| P01nt (ReAct prompt, loop off) | 33.3% | 34.4% |
-| P06 Execution-Feedback Repair | 42.2% (cap 3) | **50.0%** (cap 2) |
-| P09 Best-of-3 | **42.2%** | 46.7% |
+| P00 Single-Shot | 21.1% [4.4%] | 27.8% [10.0%] |
+| P02 Prompt Chaining | 4.4% [1.1%] | 12.2% [5.6%] |
+| P01 ReAct | 32.2% [7.8%] | 43.3% [12.2%] |
+| P01nt (ReAct prompt, loop off) | 33.3% [7.8%] | 34.4% [14.4%] |
+| P06 Execution-Feedback Repair | 42.2% [6.7%] (cap 3) | **50.0%** [14.4%] (cap 2) |
+| P09 Best-of-3 | **42.2%** [6.7%] | 46.7% [**16.7%**] |
+| P08 Evaluator-Optimizer | 31.1% [2.2%] | running |
 
 **Each model's best run, side by side** (P09 gemma vs P06 lfm3)
 
@@ -66,6 +74,25 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 | Tier A / B / C passes | 15 / 15 / 8 | 14 / 14 / **17** |
 
 ## Key findings so far
+
+- **Most "passing" tests don't test the real code (biggest finding so far).** 60–95% of passes,
+  depending on run, never execute the function under test. The model wraps its own
+  reimplementation in a made-up class and tests that. The earlier sandbox fix only caught
+  top-level redefinitions. Counting only tests that run the real function:
+  - Gains from the patterns shrink sharply: gemma goes from 4 to 6–7 real passes, lfm3 from
+    9 to 13–15.
+  - lfm3 is clearly ahead of gemma (gemma's mock classes are more self-consistent, so it was
+    inflated more).
+  - Real tests kill ~53% of mutants. The low mutation scores reported earlier were diluted by
+    vacuous passes.
+  - This is the paper's "tests that run but don't test" effect, in a stronger form than weak
+    assertions. A sandbox fix plus a rescore is pending a decision; generations don't need
+    rerunning.
+- **The Evaluator-Optimizer (mutation feedback) backfired on gemma:** 31.1% vs 42.2% for
+  repair and Best-of-N. Its "0 of 6 injected bugs caught" signal was correct (the tests were
+  vacuous), but the model never realized it was testing its own copy. Asking it to "tighten
+  assertions" broke 6 tests that had been passing.
+- *The findings below were measured with raw Pass@1, so read them in light of the caveat above.*
 
 - **Execution-grounded patterns help most.** Using real sandbox results roughly doubled
   Pass@1 on both models, with almost no regressions against single-shot. The best pattern
@@ -95,6 +122,8 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 
 ## Roadmap
 
+0. Decide on the vacuous-pass fix (score focal-exercising passes, and/or neutralize class-nested
+   copies of the function) and rescore every run.
 1. Finish the breadth map: P08, P05 and P04 on both models.
 2. Design and test **custom patterns** from what works: a ReAct ∪ repair hybrid, routing by
    tier/model (e.g. Best-of-N on tiers A/B, repair on tier C), repair that rejects

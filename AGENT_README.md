@@ -766,6 +766,57 @@ and that decoy, so it never matters which one you load from.
     model calls) -> pick the optimal quality/cost structure; (4) validate the winner across
     seeds and run it on the full 300-task set; (5) frontier calibration with claude-sonnet
     (Task 12).
+  - **RESULT P08 Evaluator-Optimizer gemma (2026-12-20, APL_MAX_EVAL_ROUNDS=2, 6 mutants/round):
+    31.1% (28/90)** -- WORSE than P06c3/P09 (42.2%). Paired: vs P00 +13/-4, vs P01 +9/-10,
+    vs P06c3 +0/-10, vs P09 +0/-10. Tiers 11/12/5 (A/B/C), levels 12/13/1/2. Mutation 6.1%
+    (12/196), assertion 89.3%, quality_index 58 (last of 5 gemma runs), 296 s/task.
+    Per-round sandbox trajectory (round0, round1, final): FFF 56, PPP 20, FPP 5, PPF 3, PFF 2,
+    FFP 2, FPF 1, PFP 1 -> ever-passed 34 but final 28: **6 tests that passed were broken by
+    the "tighten assertions" step** (no keep-best guard; final = last round). In-loop kill
+    counts NEVER improved across rounds (0/6 -> 0/6, 5/6 -> 5/6, 3/6 -> 3/6). Root cause below.
+  - **!!! VALIDITY FINDING (2026-12-20): most "passes" never call the real focal function.**
+    The 2026-12-15 `_neutralize_focal_redefinitions` fix only renames TOP-LEVEL `def
+    {func_name}`. Its docstring explicitly leaves methods nested in a class alone. But the
+    dominant pattern now is the model inventing its own wrapper class (`class DeviceIndexer:
+    def _index_device_tokens(self, ...)` "mock class simulating the context") and testing
+    `DeviceIndexer()._index_device_tokens(...)` -- its own reimplementation. The test passes
+    vacuously against the reference. Detection: focal line coverage <= 1 (the def line runs
+    at import, so 1 = body never executed). Validation: ALL such passes kill 0 mutants; the
+    106 passes that do execute the focal body kill 430/810 = 53.1% of mutants (95/106 kill
+    >= 1). Mechanism (4 runs checked): every vacuous pass is the "method in a self-made class"
+    form, ~40% also with patch/MagicMock.
+    | Run | Pass@1 | never-calls-focal | focal-exercising Pass@1 |
+    |---|---|---|---|
+    | P00 gemma | 19 | 15 | 4 (4.4%) |
+    | P01 gemma | 29 | 22 | 7 (7.8%) |
+    | P01nt gemma | 30 | 23 | 7 (7.8%) |
+    | P02 gemma | 4 | 3 | 1 (1.1%) |
+    | P06c3 gemma | 38 | 32 | 6 (6.7%) |
+    | P09 gemma | 38 | 32 | 6 (6.7%) |
+    | P08 gemma | 28 | 26 | 2 (2.2%) |
+    | P00 lfm3 | 25 | 16 | 9 (10.0%) |
+    | P01 lfm3 | 39 | 28 | 11 (12.2%) |
+    | P01nt lfm3 | 31 | 18 | 13 (14.4%) |
+    | P02 lfm3 | 11 | 6 | 5 (5.6%) |
+    | P06 lfm3 | 45 | 32 | 13 (14.4%) |
+    | P09 lfm3 | 42 | 27 | 15 (16.7%) |
+    | P00 qwen3.5-4b | 15 | 8 | 7 (7.8%) |
+    Consequences: (a) every Pass@1 reported so far is inflated, gemma most (gemma writes more
+    self-consistent mock classes -- same as the 12-15 bug); (b) the "repair/Best-of-N doubles
+    Pass@1" headline largely reflects MORE VACUOUS passes, not more real tests -- on the
+    focal-exercising metric gemma's patterns go 4 -> 6-7 and lfm3's 9 -> 13-15 (counts are
+    tiny; n=90, single seed: treat as directional); (c) the low mutation scores (10-20%)
+    were diluted by vacuous passes -- real tests are ~53%; (d) P08 is the clearest victim:
+    26/28 of its passes are vacuous, so "0/6 bugs caught" was a correct signal the model
+    could not act on (it never realized it was testing its own copy). This IS the paper's
+    "tests that run but don't test" phenomenon, in a stronger form than weak assertions.
+    Raw generations are unaffected -> fixing is score-time only (rescore, no regeneration).
+    **Decision for user (not yet applied):** (1) report focal-exercising Pass@1 as the
+    headline metric (non-invasive; added to notes now); and/or (2) sandbox fix: also
+    neutralize class-nested redefinitions (e.g. rebind the method to the real reference, or
+    treat body-not-executed as fail) + rescore everything. Custom-pattern idea: feed
+    "your test never executed the real function" (coverage-based) back to the model.
+
 - [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
       `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
       absolute scale — "where do SLMs stand vs a frontier LLM, per pattern." Calibration point,
