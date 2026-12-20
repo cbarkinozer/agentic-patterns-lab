@@ -822,6 +822,33 @@ and that decoy, so it never matters which one you load from.
     treat body-not-executed as fail) + rescore everything. Custom-pattern idea: feed
     "your test never executed the real function" (coverage-based) back to the model.
 
+  - **FIX APPLIED + FULL RESCORE (2026-12-20, user approved "ikisi birden"):**
+    `run_generated_test(..., require_focal_execution=False)`. When True, a pass whose run left
+    focal coverage <= 1 becomes `passed=False, reason="focal_not_executed"`. Only
+    `evaluation/score.py` passes True, so in-loop pattern feedback (P01/P06/P08/P09) and the
+    mutation engine are UNCHANGED. Running/queued sweep patterns stay comparable with earlier
+    runs; their final scoring is strict automatically. Tests added in tests/test_sandbox.py
+    (54 pass). All 15 completed smoke runs rescored (verdicts overwritten; old ones are in git
+    history before this commit). Corrected Pass@1 (/90): gemma P00 4, P01 7, P01nt 7, P02 1,
+    P06c3 6, P08 2, P09 6, P00s1 4; lfm3 P00 9, P01 11, P01nt 13, P02 5, P06 13, P09 15;
+    qwen3.5-4b P00 7. Paired vs P00 (exact McNemar): gemma P01 +3/-0 (p .25), P01nt +3/-0, P06c3
+    +2/-0, P09 +2/-0, P02 +1/-4, P08 +1/-3; lfm3 P01 +7/-5, P01nt +8/-4, P06 +5/-1 (p .22), P09
+    +6/-0 (p .031, uncorrected), P02 +1/-5. Oracle union across ALL patterns: gemma 7 tasks,
+    lfm3 20 (P06 ∪ P09 = 17). Mutation among strict passes: 34-86% per run (diluted 6-20%
+    before). Quality index ranking: gemma P09 42 < P01nt 48 < P06c3 51.5 < P01 59 < P08 61.5 <
+    P00 78.5 < P02 79.5; lfm3 P09 37 < P06 41.5 < P02 45 < P01nt 51.5 < P00 65 < P01 75. Common
+    subsets are now 1-2 tasks, so survivorship-controlled metrics are meaningless at smoke size.
+    **Revised conclusions:** (1) the dominant failure is not calling the real function at all
+    (stronger than the paper's weak-assertion finding); (2) lfm3 is ~2x gemma on every
+    pattern, and the old "tie" was gemma's more self-consistent fake classes; (3)
+    execution-grounded patterns help modestly and directionally; only lfm3 Best-of-3 reaches
+    p<.05 uncorrected; (4) Prompt Chaining still hurts; (5) the smoke sample is underpowered at
+    these rates, so move to the 100-task light sample earlier than planned; (6) every lenient-era
+    conclusion above (tier split repair-vs-resampling, oracle strength 34 vs 30, ReAct
+    analysis) is SUPERSEDED until re-derived on strict verdicts. Next lever: a custom pattern
+    with coverage-based "you never executed the real function" feedback, and/or an explicit
+    import instruction in the base prompt (changes the baseline; needs the user's decision).
+
 - [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
       `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
       absolute scale — "where do SLMs stand vs a frontier LLM, per pattern." Calibration point,

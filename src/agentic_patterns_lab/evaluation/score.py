@@ -54,7 +54,9 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
 
     for row in rows:
         task = tasks[row["task_id"]]
-        result = run_generated_test(row["text"], task.reference_module, task.func_name)
+        result = run_generated_test(
+            row["text"], task.reference_module, task.func_name, require_focal_execution=True
+        )
 
         passed_count += int(result.passed)
         by_tier[row["tier"]]["total"] += 1

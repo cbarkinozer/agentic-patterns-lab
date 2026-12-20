@@ -115,7 +115,7 @@ _CODE_FENCE_RE = re.compile(r"```(?:python)?\s*\n(.*?)```", re.DOTALL)
 @dataclass
 class SandboxResult:
     passed: bool
-    reason: str  # "pass" | "no_code_block" | "import_error" | "test_failed" | "timeout" | "crash"
+    reason: str  # "pass" | "no_code_block" | "import_error" | "test_failed" | "timeout" | "crash" | "focal_not_executed"
     returncode: int | None
     stdout_tail: str
     # Line coverage of the focal function specifically (not the whole
@@ -294,8 +294,21 @@ def _measure_focal_coverage(
 
 
 def run_generated_test(
-    raw_generation_text: str, reference_module_source: str, func_name: str
+    raw_generation_text: str, reference_module_source: str, func_name: str,
+    require_focal_execution: bool = False,
 ) -> SandboxResult:
+    """Run a generated test module against the real reference code.
+
+    `require_focal_execution=True` (used by final scoring, NOT by in-loop pattern
+    feedback, to keep pattern behavior comparable across runs) additionally
+    fails a passing test whose run never executed the real focal function's
+    body -- reason "focal_not_executed". Found 2026-12-20: most "passes" invent
+    their own wrapper class holding a copy of the focal method and test that
+    copy, which `_neutralize_focal_redefinitions` (top-level defs only) misses.
+    The def line itself runs at import, so covered <= 1 means the body never
+    ran. Validated by a sabotage test (real body replaced by `raise`): every
+    covered<=1 pass still passed, every covered>1 pass failed (79/79 agree).
+    """
     code_block = extract_code_block(raw_generation_text)
     if code_block is None:
         return SandboxResult(passed=False, reason="no_code_block", returncode=None, stdout_tail="")
@@ -330,6 +343,11 @@ def run_generated_test(
         covered, total = _measure_focal_coverage(tmp_path, reference_source)
 
         if proc.returncode == 0:
+            if require_focal_execution and covered is not None and covered <= 1:
+                return SandboxResult(
+                    passed=False, reason="focal_not_executed", returncode=0,
+                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total,
+                )
             return SandboxResult(
                 passed=True, reason="pass", returncode=0, stdout_tail=stdout_tail,
                 focal_lines_covered=covered, focal_lines_total=total,

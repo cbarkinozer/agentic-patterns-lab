@@ -157,3 +157,32 @@ def test_add():
 ```"""
     result = run_generated_test(self_mocking_correct_test, BARE_FUNCTION_SOURCE, "add")
     assert result.passed, result.stdout_tail
+
+
+SELF_MADE_CLASS_COPY_TEST = """```python
+class Calculator:
+    def add(self, a, b):
+        return a + b
+
+def test_add():
+    assert Calculator().add(2, 3) == 5
+```"""
+
+
+def test_self_made_class_copy_passes_leniently_but_fails_strict_scoring():
+    # The test never touches the real `add` -- it tests its own copy inside a
+    # made-up class. In-loop (lenient) mode keeps legacy behavior; strict
+    # scoring must reject it because the real focal body never executed.
+    lenient = run_generated_test(SELF_MADE_CLASS_COPY_TEST, SOLUTION_WRAPPED_SOURCE, "add")
+    assert lenient.passed
+    strict = run_generated_test(
+        SELF_MADE_CLASS_COPY_TEST, SOLUTION_WRAPPED_SOURCE, "add", require_focal_execution=True
+    )
+    assert not strict.passed
+    assert strict.reason == "focal_not_executed"
+
+
+def test_strict_scoring_keeps_tests_that_execute_the_real_function():
+    for source in (BARE_FUNCTION_SOURCE, SOLUTION_WRAPPED_SOURCE):
+        result = run_generated_test(PASSING_TEST, source, "add", require_focal_execution=True)
+        assert result.passed, source

@@ -20,7 +20,7 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 | **Context tiers** | Every task is posed at three context levels. **A** = signature + docstring. **B** = A + same-file dependency stubs. **C** = B + explicit mock-hint comments. |
 | **Working sample** | `smoke`: 30 tasks, stratified 8/8/7/7 across L0–L3, seed 42, × 3 tiers = **90 generations** per run. A lightweight subset for finding promising directions quickly. Winners are re-validated on the full 300 later. |
 | **Models** | `gemma-4-e2b-it` and `lfm3-1.7b` (bf16, MLX). A frontier model (Claude Sonnet) is wired as an API backend for a final calibration run. |
-| **Primary metric** | **Execution Pass@1**: the first generated test module runs and passes against the reference implementation in a sandbox. |
+| **Primary metric** | **Execution Pass@1**: the first generated test module runs and passes against the reference implementation in a sandbox, **and actually executes the function under test**. Since 2026-12-20, a test that passes without running the real function counts as a failure. |
 | **Quality metrics** | Focal-function line **coverage**, **mutation score** (share of injected bugs the test catches), **oracle/assertion strength** (STRONG / WEAK / NONE, from the paper's taxonomy), **test smells**. A priority-weighted **quality index** and a Pareto view vs. wall-clock are reported. Metrics are also reported on the **common subset** of tasks passed by every compared run, to control for survivorship. |
 | **Fairness** | Every pattern starts from the *exact same* base prompt at round 0, so setting a pattern's loop/cap to 0 reproduces the single-shot baseline. Later-round prompts necessarily differ by architecture. Paired, per-task comparisons are used rather than raw rates alone. |
 
@@ -41,98 +41,93 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 
 ## Results so far (smoke, single seed: directional, not conclusive)
 
-> ⚠️ **Validity caveat (found 2026-12-20).** Most passing tests never call the real function.
-> The model invents its own wrapper class with a copy of the method and tests that copy, so the
-> test passes vacuously. Every such pass kills 0 mutants; the tests that do run the real
-> function kill ~53%. The second column below counts only passes that actually execute the
-> function under test. Treat it as the more honest number. Counts are small, so read it as
-> directional.
+> ⚠️ **Scoring corrected on 2026-12-20; all runs rescored.** Most tests that used to count as
+> "passing" never called the real function. The model writes its own wrapper class holding a
+> copy of the method and tests that copy, so the test passes no matter what the real code does.
+> We confirmed this directly: we replaced the real function body with `raise` and re-ran the
+> tests. Every such test still passed. Every test that did run the real code failed.
+> A pass now also requires the real function's body to execute; otherwise the verdict is
+> `focal_not_executed`. The generated tests themselves were fine to keep; only the evaluation
+> changed.
 
-**Execution Pass@1** (90 generations each; in brackets: passes that actually execute the real function)
+**Execution Pass@1** (90 generations each). Corrected numbers come first; the old lenient
+number is in brackets.
 
 | Pattern | gemma-4-e2b-it | lfm3-1.7b |
 |---|---|---|
-| P00 Single-Shot | 21.1% [4.4%] | 27.8% [10.0%] |
-| P02 Prompt Chaining | 4.4% [1.1%] | 12.2% [5.6%] |
-| P01 ReAct | 32.2% [7.8%] | 43.3% [12.2%] |
-| P01nt (ReAct prompt, loop off) | 33.3% [7.8%] | 34.4% [14.4%] |
-| P06 Execution-Feedback Repair | 42.2% [6.7%] (cap 3) | **50.0%** [14.4%] (cap 2) |
-| P09 Best-of-3 | **42.2%** [6.7%] | 46.7% [**16.7%**] |
-| P08 Evaluator-Optimizer | 31.1% [2.2%] | running |
+| P00 Single-Shot | 4.4% [21.1%] | 10.0% [27.8%] |
+| P02 Prompt Chaining | 1.1% [4.4%] | 5.6% [12.2%] |
+| P01 ReAct | **7.8%** [32.2%] | 12.2% [43.3%] |
+| P01nt (ReAct prompt, loop off) | **7.8%** [33.3%] | 14.4% [34.4%] |
+| P06 Execution-Feedback Repair | 6.7% [42.2%] (cap 3) | 14.4% [50.0%] (cap 2) |
+| P09 Best-of-3 | 6.7% [42.2%] | **16.7%** [46.7%] |
+| P08 Evaluator-Optimizer | 2.2% [31.1%] | running |
 
-**Each model's best run, side by side** (P09 gemma vs P06 lfm3)
+**Paired against single-shot** (tasks a pattern gained / lost vs P00; exact McNemar p):
 
-| | gemma + Best-of-3 | lfm3 + Repair |
+| Pattern | gemma | lfm3 |
 |---|---|---|
-| Pass@1 | 38/90 | **45/90** |
-| Passing tests with a **STRONG** oracle | **34** | 30 |
-| Passing tests with **no** assertion (NONE) | 4 | 10 |
-| Mutation score on commonly-passed tasks | 12.6% | 12.1% |
-| Coverage | 29.4% | 28.3% |
-| Wall-clock / task | **212 s** | 765 s |
-| Generated tokens / task | **~4.3K** | ~20.7K |
-| Tier A / B / C passes | 15 / 15 / 8 | 14 / 14 / **17** |
+| ReAct | +3 / −0 (p 0.25) | +7 / −5 (p 0.77) |
+| ReAct prompt, loop off | +3 / −0 (p 0.25) | +8 / −4 (p 0.39) |
+| Repair | +2 / −0 (p 0.50) | +5 / −1 (p 0.22) |
+| Best-of-3 | +2 / −0 (p 0.50) | **+6 / −0 (p 0.03)** |
+| Prompt Chaining | +1 / −4 | +1 / −5 |
+| Evaluator-Optimizer | +1 / −3 | running |
+
+Real tests are good tests. Corrected passes kill **35–85% of injected bugs** depending on the
+run. The 6–20% reported before was diluted by vacuous passes. Coverage (27–30%) is measured
+over all generations, passing or not, so the correction leaves it unchanged.
 
 ## Key findings so far
 
-- **Most "passing" tests don't test the real code (biggest finding so far).** 60–95% of passes,
-  depending on run, never execute the function under test. The model wraps its own
-  reimplementation in a made-up class and tests that. The earlier sandbox fix only caught
-  top-level redefinitions. Counting only tests that run the real function:
-  - Gains from the patterns shrink sharply: gemma goes from 4 to 6–7 real passes, lfm3 from
-    9 to 13–15.
-  - lfm3 is clearly ahead of gemma (gemma's mock classes are more self-consistent, so it was
-    inflated more).
-  - Real tests kill ~53% of mutants. The low mutation scores reported earlier were diluted by
-    vacuous passes.
+- **Most "passing" SLM tests don't test the real code.**
+  - 60–95% of old passes, depending on the run, never executed the function under test. The
+    model wraps its own reimplementation in a made-up class and tests that.
   - This is the paper's "tests that run but don't test" effect, in a stronger form than weak
-    assertions. A sandbox fix plus a rescore is pending a decision; generations don't need
-    rerunning.
-- **The Evaluator-Optimizer (mutation feedback) backfired on gemma:** 31.1% vs 42.2% for
-  repair and Best-of-N. Its "0 of 6 injected bugs caught" signal was correct (the tests were
-  vacuous), but the model never realized it was testing its own copy. Asking it to "tighten
-  assertions" broke 6 tests that had been passing.
-- *The findings below were measured with raw Pass@1, so read them in light of the caveat above.*
-
-- **Execution-grounded patterns help most.** Using real sandbox results roughly doubled
-  Pass@1 on both models, with almost no regressions against single-shot. The best pattern
-  differs by model:
-  - gemma: **Best-of-N**. It ties repair on Pass@1, is cheaper, and produces stronger oracles.
-  - lfm3: **Execution-Feedback Repair**.
-- **Planning first hurt both models.** This is consistent with the paper.
-- **A model-chosen tool loop (ReAct) helps only if the model actually uses the feedback.**
-  - lfm3 does, and the loop adds real gains.
-  - gemma almost never calls the tool; its gain came from the prompt alone.
-  - Forcing the feedback beat leaving the choice to the model on both. "Agentic structure
-    doesn't help SLMs" is therefore not supported as a general claim.
-- **Repair vs. resampling depends on the context tier, the same way on both models.** On tiers
-  A/B, Best-of-3 matches or slightly beats repair. On tier C (mock hints) repair wins every
-  task where the two disagree (gemma 11 vs 8, lfm3 17 vs 11). This suggests the error message
-  is useful when the model has mock hints to act on, while with less context a fresh draw works
-  just as well. Overall: gemma ties (42.2% each), lfm3 repair edges ahead (50.0% vs 46.7%).
-- **Pass@1 overstates quality.**
-  - About a third of lfm3's passing tests have weak or no assertions ("run but don't test").
-  - Counted by strong-oracle passes, gemma edges ahead (34 vs 30) at ~4× lower cost.
-  - lfm3's genuine advantage is concentrated in tier C (mock hints).
-- **Coverage is flat (27–29%) for every pattern and model.** Both models collapse at L2–L3
-  dependency levels, so missing context, not orchestration, looks like the main remaining
-  bottleneck.
-- lfm3 is trained to reason at length. 8 of its repair-pattern generations hit the 16K output
-  cap and produced no code, so its score is likely a slight underestimate.
+    assertions: the test doesn't even run the code.
+  - It also explains why coverage was flat and mutation scores were low.
+- **The corrected numbers are small, so most pattern differences are not significant yet.**
+  - gemma writes a real test on only **7 distinct tasks** out of 90, across all 7 patterns
+    combined. lfm3 does so on 20.
+  - The only difference that passes p < 0.05 is lfm3 Best-of-3 vs single-shot, and only
+    without multiple-comparison correction.
+  - To separate the patterns we need the 100-task light sample or the full 300.
+- **Directionally, what still holds:**
+  - lfm3 is clearly ahead of gemma, about 2× on every pattern. The old "tie" came from gemma
+    writing more self-consistent fake classes.
+  - Execution-grounded patterns (Best-of-3, Repair, ReAct) help modestly on lfm3. On gemma the
+    gain is +2–3 tasks.
+  - Prompt Chaining (plan first) hurts both models, consistent with the paper.
+  - The Evaluator-Optimizer backfired on gemma. Its "0 of 6 injected bugs caught" signal was
+    correct, since the tests were vacuous, but the model didn't realize it was testing its own
+    copy. "Tighten the assertions" broke tests that had been passing.
+- **The bottleneck is "call the real function", not orchestration.** The models don't know how
+  the function will be imported, so they invent a container for it. The obvious next
+  experiments:
+  - Feed back "your test never executed the real function", using coverage as the signal.
+  - Make the base prompt explicit about how the function is importable. This changes the
+    baseline, so it needs a decision.
+- lfm3 is trained to reason at length. Some of its generations hit the 16K output cap and
+  produced no code, so its scores are likely slight underestimates.
+- Findings from the lenient scoring (tier split between repair and resampling, oracle-strength
+  comparisons) are in `AGENT_README.md`. They need re-checking under the corrected scoring
+  before being trusted.
 
 ## Roadmap
 
-0. Decide on the vacuous-pass fix (score focal-exercising passes, and/or neutralize class-nested
-   copies of the function) and rescore every run.
+0. ✅ Vacuous-pass fix applied; all runs rescored (2026-12-20).
 1. Finish the breadth map: P08, P05 and P04 on both models.
-2. Design and test **custom patterns** from what works: a ReAct ∪ repair hybrid, routing by
+2. Design and test **custom patterns** from what works. First up: coverage-based "you never
+   called the real function" feedback. Other candidates: a ReAct ∪ repair hybrid, routing by
    tier/model (e.g. Best-of-N on tiers A/B, repair on tier C), repair that rejects
    assertion-free tests, retrieval for L2–L3.
 3. Maximize Pass@1; once it plateaus, target the other metrics one by one (coverage, mutation,
    assertion strength, smells).
 4. Optimize efficiency last (tokens, wall-clock, model calls) and pick the best quality/cost
    structure.
-5. Validate the winner across seeds and run it on the **full 300-task** benchmark.
+5. Move from the 30-task smoke sample to the 100-task light sample sooner. Corrected pass
+   counts are too small for the smoke sample to separate patterns. Then validate the winner
+   across seeds and run it on the **full 300-task** benchmark.
 6. Calibrate against a frontier LLM (Claude Sonnet) to see where SLMs stand.
 
 ## Running
