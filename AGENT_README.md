@@ -810,6 +810,11 @@ and that decoy, so it never matters which one you load from.
     26/28 of its passes are vacuous, so "0/6 bugs caught" was a correct signal the model
     could not act on (it never realized it was testing its own copy). This IS the paper's
     "tests that run but don't test" phenomenon, in a stronger form than weak assertions.
+    **Direct confirmation (sabotage test):** replaced the real focal function body with
+    `raise RuntimeError` and re-ran every passing test. P09 gemma: 32/32 coverage<=1 passes
+    STILL PASS, 6/6 coverage>1 passes fail. P09 lfm3: 27/27 still pass, 15/15 fail. P00 gemma:
+    15/15 still pass, 4/4 fail. Classifier agreement 100% -> those tests provably never
+    depend on the real code.
     Raw generations are unaffected -> fixing is score-time only (rescore, no regeneration).
     **Decision for user (not yet applied):** (1) report focal-exercising Pass@1 as the
     headline metric (non-invasive; added to notes now); and/or (2) sandbox fix: also
