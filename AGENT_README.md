@@ -849,6 +849,43 @@ and that decoy, so it never matters which one you load from.
     with coverage-based "you never executed the real function" feedback, and/or an explicit
     import instruction in the base prompt (changes the baseline; needs the user's decision).
 
+  - **CROSS-CHECK AGAINST THE PAPER REPO (2026-12-20, read-only; nothing in slm_test_generation
+    was modified).** The user asked us to look for gaps without copying the paper's own flaws.
+    (a) **The paper's harness has the same shadowing hole.** `HARNESS_TEMPLATE` runs `from
+    under_test import Solution` / `import *` FIRST, then the model's code, so a model-written
+    `class Solution` (or `def func`) silently replaces the real one. Nothing in step4_evaluation
+    handles it, and the oracle classifier is name-based (`_call_is_focal`), so
+    `Solution().func(...)` against a self-made class is still classed as a focal call.
+    Sabotage test with the paper's own `evaluate_single_test_worker` (second_experiment/run_1,
+    linecov, all tiers, real focal body replaced by `raise`), counted as passes that still pass:
+    | Model | Still pass | of which define their own copy |
+    |---|---|---|
+    | gemma-4-E4B-it | 140/248 (56%) | 133 |
+    | granite-4.0-micro | 115/183 (63%) | 39 |
+    | Ministral-3-3B-Reasoning | 65/116 (56%) | 1 |
+    | Qwen3.5-4B | 13/192 (7%) | 5 |
+    | Qwen3-4B-Thinking | 2/167 (1%) | 0 |
+    The non-self-copy still-passes (sampled on tier A for Ministral and granite) are
+    assertion-free stubs (`solution = Solution()` and nothing else). The paper's NONE/no-assertion
+    category already captures those. The NEW issue is the self-copy group: about 178 passes,
+    mostly gemma (54% of its passes). These have real assertions, so they are probably counted
+    as STRONG oracles. This could inflate gemma-4-E4B-it's pass rate and oracle-strength numbers,
+    and maybe its ranking. Not yet checked: how the paper's oracle files labelled these exact
+    suites, and the first_experiment/HumanEval runs. User has been told the paper itself may be
+    affected; any fix there is the user's call.
+    (b) **Why our lab is hit much harder: prompt contract.** The paper's prompt shows the program
+    (`class Solution:` wrapper) and requires the test to start with `def test_f():
+    solution=Solution()`. Our PROMPT_PREFIX ("Write a pytest test module for the following
+    Python function.") + context card gives NO call/import contract. For methods (signature has
+    `self`) the model must invent a container, and it invents a class holding a copy. Candidate
+    fix: one line in the base prompt (e.g. "`{func}` is already imported and bound: call it
+    directly; do not reimplement it"). This changes the baseline, so all runs must be
+    regenerated. Needs the user's decision.
+    (c) Paper checks we lacked: an xfail/all-skipped vacuous-pass flag. In our 110 strict
+    passes there are 0 xfail/skip markers, and strict focal-execution scoring covers
+    all-skipped suites, so no action is needed. The harness-broken-task manifest is a possible
+    later addition.
+
 - [ ] Task 12: **Frontier LLM calibration (do LAST).** Run the full pattern sweep with
       `claude-sonnet-5` (already wired as the `api` backend profile) to place the SLMs on an
       absolute scale — "where do SLMs stand vs a frontier LLM, per pattern." Calibration point,
