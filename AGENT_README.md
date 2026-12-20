@@ -39,10 +39,9 @@ this block, this block wins.
 - **Local models are bf16 MLX** (not 4-bit).
 - **Calibration model changed to Claude Sonnet 5.5** (user, 2026-12-20: budget $5–20, smoke
   sample only, drop the clearly bad patterns). Plan in `scripts/sonnet_calibration.sh`:
-  - p00, contract OFF (anomaly test)
-  - p00cc, contract ON
-  - p06 repair cap 2
-  - p01nt
+  - p00, contract OFF (anomaly test), cap $3
+  - p00cc, contract ON, cap $3
+  - p06 repair cap 2, cap $3.5 (user loaded $10; p01nt dropped)
   Each run has its own hard cap via `APL_API_BUDGET_USD`. P09 is skipped (3× cost). P02, P08
   and the P01 loop are dropped as known-bad or no gain.
 - **P08 lfm3 stopped at 14/90 (user: drop clearly bad patterns).** P08 was already 2/90 on
