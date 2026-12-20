@@ -32,8 +32,8 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 | P01 | ReAct | Model decides when to call a `run_test` tool | ✅ results |
 | P02 | Prompt Chaining | Plan first, then generate | ✅ results |
 | P06 | Execution-Feedback Repair | Harness always runs the test and feeds failures back for repair (cap 2) | ✅ results |
-| P09 | Best-of-N | N=3 independent draws; deterministic selector (passes > coverage) | 🔄 gemma done, lfm3 running |
-| P08 | Evaluator-Optimizer | Objective evaluator (sandbox + mutation) feeds missed bugs / coverage gaps back | 🧩 coded, queued |
+| P09 | Best-of-N | N=3 independent draws; deterministic selector (passes > coverage) | ✅ results |
+| P08 | Evaluator-Optimizer | Objective evaluator (sandbox + mutation) feeds missed bugs / coverage gaps back | 🔄 running |
 | P05 | Builder-Verifier | Fresh-context verifier approves or requests fixes | 🧩 coded, queued |
 | P04 | Reflection | Self-critique and refine, no external signal | 🧩 coded, queued |
 | P16 | Retrieval (lexical: AST/import graph + BM25) | Fetch needed code before generation | 📝 planned |
@@ -50,7 +50,7 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 | P01 ReAct | 32.2% | 43.3% |
 | P01nt (ReAct prompt, loop off) | 33.3% | 34.4% |
 | P06 Execution-Feedback Repair | 42.2% (cap 3) | **50.0%** (cap 2) |
-| P09 Best-of-3 | **42.2%** | running |
+| P09 Best-of-3 | **42.2%** | 46.7% |
 
 **Each model's best run, side by side** (P09 gemma vs P06 lfm3)
 
@@ -78,9 +78,11 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
   - gemma almost never calls the tool; its gain came from the prompt alone.
   - Forcing the feedback beat leaving the choice to the model on both. "Agentic structure
     doesn't help SLMs" is therefore not supported as a general claim.
-- **On gemma, repair ≈ resampling.** Both solved nearly the same tasks, which suggests the
-  gain comes mostly from extra attempts plus a deterministic filter, not from the error
-  message itself. lfm3 check pending.
+- **Repair vs. resampling depends on the context tier, the same way on both models.** On tiers
+  A/B, Best-of-3 matches or slightly beats repair. On tier C (mock hints) repair wins every
+  task where the two disagree (gemma 11 vs 8, lfm3 17 vs 11). This suggests the error message
+  is useful when the model has mock hints to act on, while with less context a fresh draw works
+  just as well. Overall: gemma ties (42.2% each), lfm3 repair edges ahead (50.0% vs 46.7%).
 - **Pass@1 overstates quality.**
   - About a third of lfm3's passing tests have weak or no assertions ("run but don't test").
   - Counted by strong-oracle passes, gemma edges ahead (34 vs 30) at ~4× lower cost.
@@ -95,7 +97,8 @@ repair, best-of-N, ReAct, …) produces tests that actually test. Everything run
 
 1. Finish the breadth map: P08, P05 and P04 on both models.
 2. Design and test **custom patterns** from what works: a ReAct ∪ repair hybrid, routing by
-   tier/model, repair that rejects assertion-free tests, retrieval for L2–L3.
+   tier/model (e.g. Best-of-N on tiers A/B, repair on tier C), repair that rejects
+   assertion-free tests, retrieval for L2–L3.
 3. Maximize Pass@1; once it plateaus, target the other metrics one by one (coverage, mutation,
    assertion strength, smells).
 4. Optimize efficiency last (tokens, wall-clock, model calls) and pick the best quality/cost

@@ -693,6 +693,32 @@ and that decoy, so it never matters which one you load from.
     - Cost: 212s/task vs P06c3 301s -- cheaper for the same pass@1, so P09 dominates P06c3 on
       gemma (P06 gemma cap2 re-run still queued; cap2 is expected ~37/90 and cheaper).
     - Selected index: 0 for 64/90 (includes all-fail tasks, which default to index 0).
+  - **RESULT P09 Best-of-3 lfm3 (2026-12-20): 46.7% (42/90)** -- below P06 lfm3 (50.0%).
+    - Paired: vs P00 +18/-1 (net +17); vs P01 +13/-10 (net +3); vs P01nt +16/-5 (net +11);
+      vs P06 **+6/-9 (net -3), union 51** -- P09 and P06 overlap less on lfm3 than on gemma.
+    - Quality: quality_index 30 (P06 23); best coverage 29.7%; mutation 18.9%; assertion
+      70.2%. Oracles among passes: 26 STRONG / 7 WEAK / 9 NONE -- *more* weak/none than P06
+      (30/5/10 relative to more passes); "runs but doesn't test" rate ~38% of passes.
+    - Failures: 48 test_failed, **0 no_code_block** (P06 had 8) -- truncation at the 16K cap is
+      a multi-round-repair phenomenon (growing prompt + long reasoning), not a model-wide one.
+    - Cost: 787 s/task, ~21.5K tokens/task -- about the same as P06 on lfm3 (3 full draws ~=
+      repair with many cap-hits). On gemma P09 was cheaper than repair; on lfm3 it is not.
+    - Dependency level L0/L1/L2/L3: 13/19/8/2.
+  - **KEY CROSS-MODEL FINDING: repair vs resampling splits by context tier, consistently on
+    both models** (P09 vs P06; gemma uses P06c3):
+
+    | | Tier A | Tier B | Tier C (mock hints) |
+    |---|---|---|---|
+    | gemma P09 / repair | 15 / 13 (+2/-0) | 15 / 14 (+1/-0) | 8 / **11** (+0/-3) |
+    | lfm3 P09 / repair | 16 / 14 (+3/-1) | 15 / 14 (+3/-2) | 11 / **17** (+0/-6) |
+
+    On tiers A/B resampling matches or slightly beats repair; on tier C repair wins every
+    discordant pair (9 of 9 across both models). Hypothesis: with mock hints present, the error
+    message tells the model *how* its mocking went wrong, which it can act on; with less context
+    the failure is mostly "wrong guess about behaviour", which a fresh draw fixes as well as a
+    repair. This REFINES the earlier "on gemma repair ~= resampling" note: true for A/B, false
+    for C, on both models. Small cells (single seed) -- directional. Motivates a tier-routed
+    hybrid (Best-of-N on A/B, repair on C) as a custom pattern candidate.
   - **Tier definitions (correction 2026-12-19, from the paper):** A = signature + docstring;
     B = A + same-file dependency stubs; C = B + explicit mock-hint comments. Earlier notes and
     chat summaries called tier C "full/long context" -- wrong; it is the *mock-hint* tier.
