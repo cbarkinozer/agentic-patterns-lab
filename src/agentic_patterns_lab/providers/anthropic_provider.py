@@ -23,6 +23,7 @@ recorded as finish_reason "refusal" (and scores as a failure).
 
 from __future__ import annotations
 
+import os
 import time
 
 import anthropic
@@ -32,6 +33,13 @@ from agentic_patterns_lab.providers.base import InferenceProvider
 
 # Room for adaptive thinking on top of the project's 16k answer cap.
 API_MAX_TOKENS = 64000
+
+# USD per 1M tokens (input, output); thinking is billed as output.
+PRICES_PER_MTOK = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0)}
+
+
+class BudgetExceeded(RuntimeError):
+    """Raised before a call once the process's spend reaches APL_API_BUDGET_USD."""
 
 _FINISH_REASON_MAP = {
     "end_turn": "stop",
@@ -45,6 +53,12 @@ class AnthropicProvider(InferenceProvider):
     def __init__(self, model: str, client: anthropic.Anthropic | None = None) -> None:
         self.model = model
         self.client = client or anthropic.Anthropic()
+        # Hard spend cap for this process (2026-12-20, user budget is small):
+        # APL_API_BUDGET_USD=10 stops further calls once estimated spend
+        # reaches $10. One in-flight call can overshoot by its own cost.
+        budget = os.environ.get("APL_API_BUDGET_USD")
+        self.budget_usd = float(budget) if budget else None
+        self.spent_usd = 0.0
 
     def generate(self, prompt: str, config: ModelConfig) -> GenerationResult:
         if config.backend != "api":
@@ -59,6 +73,9 @@ class AnthropicProvider(InferenceProvider):
         if config.effort:
             kwargs["output_config"] = {"effort": config.effort}
 
+        if self.budget_usd is not None and self.spent_usd >= self.budget_usd:
+            raise BudgetExceeded(f"API budget ${self.budget_usd:.2f} reached (spent ${self.spent_usd:.2f})")
+
         start = time.perf_counter()
         with self.client.messages.stream(**kwargs) as stream:
             response = stream.get_final_message()
@@ -69,6 +86,9 @@ class AnthropicProvider(InferenceProvider):
 
         prompt_tokens = response.usage.input_tokens
         generation_tokens = response.usage.output_tokens
+        price_in, price_out = PRICES_PER_MTOK.get(self.model, (0.0, 0.0))
+        self.spent_usd += (prompt_tokens * price_in + generation_tokens * price_out) / 1e6
+        print(f"[api] spent so far ${self.spent_usd:.3f}", flush=True)
 
         return GenerationResult(
             text="".join(text_parts),

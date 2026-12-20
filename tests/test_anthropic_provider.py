@@ -88,3 +88,17 @@ def test_wrong_backend_raises():
         assert False, "expected ValueError"
     except ValueError:
         pass
+
+
+def test_budget_guard_stops_calls_after_limit(monkeypatch):
+    from agentic_patterns_lab.providers.anthropic_provider import BudgetExceeded
+
+    monkeypatch.setenv("APL_API_BUDGET_USD", "0.0001")
+    calls = {}
+    provider = AnthropicProvider("claude-opus-5-5", client=_FakeClient(_fake_response(), calls))
+    provider.generate("x", _config())  # 42 in + 7 out tokens -> ~$0.0003, crosses the cap
+    try:
+        provider.generate("x", _config())
+        assert False, "expected BudgetExceeded"
+    except BudgetExceeded:
+        pass
