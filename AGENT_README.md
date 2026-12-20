@@ -46,6 +46,38 @@ this block, this block wins.
   and the P01 loop are dropped as known-bad or no gain.
 - **P08 lfm3 stopped at 14/90 (user: drop clearly bad patterns).** P08 was already 2/90 on
   gemma. The partial file is kept and the run is resumable.
+- **SONNET 5.5 P00 = 11/90 (12.2%) strict: the anomaly the user predicted (2026-12-20).**
+  The frontier model lands in SLM territory (lfm3 P00 9/90). Failure reasons: test_failed 63,
+  focal_not_executed 10, import_error 4, no_real_pass 2. Cost $0.014 per generation (P00 total
+  about $1.2). Diagnosis so far:
+  (a) **Black-box spec.** Every context tier shows only signature + docstring + `...`; the
+      function body is never shown. This is the paper's design too: its tier-A system prompt
+      says "you are given only the function signature and docstring". Tests are therefore
+      guesses about behavior, and real code often diverges from its docstring.
+  (b) **Whole-module, all-or-nothing scoring.** The paper asks for ONE test function with ONE
+      input. We ask for a whole pytest module, and Sonnet writes 15–30 tests, so a single
+      wrong guess fails the module. Of the 63 test_failed modules: 32 have 0 passing tests,
+      24 have <50%, and 7 have ≥80%.
+  (c) **Leaky mock-import finder.** `_SandboxFallbackFinder` stays in `sys.meta_path` for the
+      whole pytest process. Any import in the TEST of a module that doesn't exist (e.g.
+      `importlib.import_module("sdk_control")`, `from mypkg import f`, `sklearn`) silently
+      returns a MagicMock instead of raising. Defensive "import or fall back" code then binds
+      the focal name to a MagicMock, and assertions fail with MagicMock values. 18 of the 63
+      test_failed rebind the focal name; MagicMock appears in 30 failure tails.
+  (d) **Harness-broken tasks.** The binding probe (scratchpad bindcheck.py) found 13/300 tasks
+      where `_reference` does not yield the real focal callable: 2 bind the wrong class via the
+      resolver's "first class with that attribute" rule (`isfile` → LocalFileSystem, `close` →
+      BufferedIOBase), 1 is missing, and 10 crash on import (a local `types` module shadowing
+      the stdlib, metaclass conflicts, regex mock KeyError, a nonlocal SyntaxError). Smoke has
+      2 of them (rwt2_ddd85f02d9ee, rwt2_9f8cc7f24703). Fix: the resolver should prefer
+      `Solution`, plus an excluded-task manifest.
+  Implication: strict module Pass@1 mostly measures "did every guessed assertion match an
+  unseen implementation", not test-writing skill. Candidate metric fixes (USER DECISION):
+  - per-test pass rate;
+  - "prune failing tests, then score the surviving suite" (a common practice in LLM test-gen
+    tools) with coverage/mutation;
+  - showing the body (white-box tier).
+  p00cc (call contract ON) result pending.
 - **Was running:** P08 lfm3 (about 20 min per task). Queued next: P05, P04, P06 gemma cap 2, p06nr,
   variance runs.
 - **Paper repo cross-check:** the paper's harness has the same shadowing hole (gemma-4-E4B
