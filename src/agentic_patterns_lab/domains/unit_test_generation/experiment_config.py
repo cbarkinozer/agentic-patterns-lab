@@ -54,6 +54,15 @@ MODEL_PROFILES = {
             "thinking": True,
         },
     },
+    "claude-sonnet-5-5": {
+        "checkpoint": "claude-sonnet-5-5",
+        "backend": "api",
+        "precision": "api",
+        # Frontier calibration point actually used (user, 2026-12-20: Sonnet
+        # instead of Opus for budget, smoke sample only). Adaptive thinking;
+        # effort "medium" pinned (model default is "high"). No sampling params.
+        "kwargs": {"effort": "medium"},
+    },
     "claude-opus-5-5": {
         "checkpoint": "claude-opus-5-5",
         "backend": "api",
