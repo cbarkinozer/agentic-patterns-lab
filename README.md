@@ -20,7 +20,7 @@ frontier calibration run, which sends benchmark prompts to the Anthropic API.
 | **Benchmark** | TestContextBench-Py (from the paper): 300 real-world Python functions from GitHub, stratified by dependency level, 75 each. **L0** built-ins only, **L1** standard library, **L2** third-party packages, **L3** same-file/same-class references (hardest). |
 | **Context tiers** | Every task is posed at three context levels. **A** = signature + docstring. **B** = A + same-file dependency stubs. **C** = B + explicit mock-hint comments. |
 | **Working sample** | `smoke`: 30 tasks, stratified 8/8/7/7 across L0–L3, seed 42, × 3 tiers = **90 generations** per run. A lightweight subset for finding promising directions quickly. Winners are re-validated on the full 300 later. |
-| **Models** | `gemma-4-e2b-it` and `lfm3-1.7b` (bf16, MLX). A frontier model (**Claude Sonnet 5.5**, API, smoke sample) serves as a calibration point. It checks whether the harness itself caps scores. |
+| **Models** | **`lfm3-1.7b`** (bf16, MLX) is the primary model since 2026-12-21: it beat `gemma-4-e2b-it` on every pattern in paired comparisons. gemma returns later to check whether the best patterns generalize across SLMs. A frontier model (**Claude Sonnet 5.5**, API, smoke sample) serves as a calibration point. It checks whether the harness itself caps scores. |
 | **Primary metric** | **Execution Pass@1**: the first generated test module runs and passes against the reference implementation in a sandbox, **and actually executes the function under test**. Since 2026-12-20, a test that passes without running the real function counts as a failure. |
 | **Quality metrics** | Focal-function line **coverage**, **mutation score** (share of injected bugs the test catches), **oracle/assertion strength** (STRONG / WEAK / NONE, from the paper's taxonomy), **test smells**. A priority-weighted **quality index** and a Pareto view vs. wall-clock are reported. Metrics are also reported on the **common subset** of tasks passed by every compared run, to control for survivorship. |
 | **Fairness** | Every pattern starts from the *exact same* base prompt at round 0, so setting a pattern's loop/cap to 0 reproduces the single-shot baseline. Later-round prompts necessarily differ by architecture. Paired, per-task comparisons are used rather than raw rates alone. |
@@ -123,7 +123,12 @@ over all generations, passing or not, so the correction leaves it unchanged.
 ## Roadmap
 
 0. ✅ Vacuous-pass fix applied; all runs rescored (2026-12-20).
-1. Finish the breadth map: P08, P05 and P04 on both models.
+   ✅ Harness fixes (2026-12-21): the sandbox now binds the right class method, and a test
+   that imports a missing module gets an import error instead of a silent mock. Tasks that
+   no test can pass went from 13 to 5. Those 5 are listed in `excluded_tasks.json`, and
+   scores are reported with and without them. A per-test pass rate is reported as a
+   secondary number.
+1. Finish the breadth map on lfm3: P05, P04.
    - **Prompt call contract** ("call the real function, don't reimplement it") is ready
      behind `APL_CALL_CONTRACT=1` but is not used yet. All patterns will be re-run with it
      in one later batch. Until then we assume it shifts every pattern by about the same

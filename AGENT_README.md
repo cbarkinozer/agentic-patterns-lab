@@ -6,11 +6,31 @@ Initial and current sole focus: **Python unit test generation with SLMs**. Other
 This is the AGENT working-notes file (the human-facing overview is README.md). It is a "note to self" kept so we can pick up where we left off even if the chat
 history resets. Decisions live here; rationale and details live in the chat.
 
-## CURRENT STATE (2026-12-20) — read this first; it overrides older entries below
+## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
 The task log below is chronological and is kept as history. When an older entry contradicts
 this block, this block wins.
 
+- **Primary model (user decision 2026-12-21): lfm3-1.7b only.** Paired on identical 90
+  generations (strict, pre-fix verdicts) lfm3 beats gemma on every pattern: P00 9 vs 4
+  (+5/-0), P01 11 vs 7, P01nt 13 vs 7, P02 5 vs 1, P06 13 vs 6 (+7/-0, sign p=0.016), P09 15
+  vs 6 (+9/-0, p=0.004). gemma's passes are stronger (mutation 61-86% vs 35-75%) but rare.
+  From now on each pattern runs on lfm3 only. gemma comes back later for a generalization
+  check on the best 2-3 patterns ("do SLMs in general behave like this"). The old sweep's
+  gemma runs (P04, P06 cap2, p06nr, seed variance) were dropped; `scripts/sweep_lfm3_2026-12-21.sh`
+  replaces the rest of `sweep_2026-12-18.sh`: P05 lfm3 (in flight) -> P04 -> p06nr -> p00 seeds 1/2.
+- **Harness fixes (2026-12-21, commit a70abba):** Solution-first resolver, name-mangled
+  `__x` methods, relative imports named like stdlib/installed modules (`.types`) no longer hit
+  the real module, mock fallback finder scoped to imports triggered by `_reference` (a test-side
+  missing import is now a real `import_error`, not a silent MagicMock). Broken tasks 13 -> 5;
+  the 5 left are dataset-side (SyntaxError, metaclass conflict, missing `regex`) and listed in
+  `domains/unit_test_generation/excluded_tasks.json`; score.py reports Pass@1 with and without
+  them. score.py also reports a secondary per-test pass rate (user: module-level all-pass stays
+  the headline, devs expect the whole suite to pass). Call contract v2 is precise ("already a
+  global name, call it directly, no import, no own class, omit self"); still default OFF.
+  Runs started after this commit use the fixed harness in-loop too (P06-type feedback).
+  Stateful-method tasks (87/300): explained to the user, decision pending (recommended: report
+  as a separate unsolvable subset rather than adding class context).
 - **Scoring:** strict. A pass must also execute the real focal function's body
   (`focal_not_executed`). Strict scoring also rejects modules where nothing really passed (all
   xfail/skip, `no_real_pass`). All smoke runs have been rescored. Every Pass@1 number and
