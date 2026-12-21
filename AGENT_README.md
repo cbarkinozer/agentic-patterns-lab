@@ -29,6 +29,16 @@ this block, this block wins.
   the headline, devs expect the whole suite to pass). Call contract v2 is precise ("already a
   global name, call it directly, no import, no own class, omit self"); still default OFF.
   Runs started after this commit use the fixed harness in-loop too (P06-type feedback).
+  **Rescore of all 20 smoke runs with the fixed harness:** 0 gains, 5 losses (qwen P00,
+  Sonnet p00cc, lfm3 P02/P06/P09 each -1). Every loss is a test that imports or patches a
+  module the MODEL INVENTED (`sharing`, `db`, `sdk_module`, `mysdk_client`; none appear in
+  the reference). The old finder silently mocked them; in a real repo they would fail, so the
+  losses are correct. The smoke sample contains none of the 5 excluded tasks. The two smoke
+  tasks the resolver used to bind wrongly (`isfile`, `close`) now bind to Solution but still
+  gain no pass. New strict smoke Pass@1: lfm3 P00 9, P01 11, P01nt 13, P02 4, P06 12, P09 14;
+  Sonnet P00 11, p00cc 11, P06 28. Ranking unchanged. Secondary per-test pass rate: lfm3
+  40-61% (P06 best), gemma 16-50%, Sonnet P00 62% / P06 81%. Many modules fail on 1-2 tests
+  out of 5-15 (all-or-nothing scoring is harsh, but kept as the headline per user).
   Stateful-method tasks (87/300): explained to the user, decision pending (recommended: report
   as a separate unsolvable subset rather than adding class context).
 - **Scoring:** strict. A pass must also execute the real focal function's body
