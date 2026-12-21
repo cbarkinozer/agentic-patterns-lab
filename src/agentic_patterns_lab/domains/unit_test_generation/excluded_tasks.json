@@ -1,0 +1,10 @@
+{
+  "_doc": "Tasks whose reference_module cannot be imported in the sandbox even after the 2026-12-21 harness fixes (Solution-first resolver, name-mangled methods, stdlib-shadowing relative imports, reference-scoped mock finder). No generated test can pass these, so score.py reports Pass@1 both with and without them. Re-check with the binding probe (AGENT_README) if the harness changes.",
+  "tasks": {
+    "rwt2_b78eed99511a": "SyntaxError in dataset code: no binding for nonlocal 'opus_stream_inbound'",
+    "rwt2_72dd1e9e4b35": "metaclass conflict: class derives from a mocked (missing) base and a real base",
+    "rwt2_0ebe10942286": "metaclass conflict: class derives from a mocked (missing) base and a real base",
+    "rwt2_58aa0ffeadba": "missing `regex` package: mocked submodule import raises KeyError inside importlib",
+    "rwt2_47a33f2690eb": "missing `regex` package: mocked submodule import raises KeyError inside importlib"
+  }
+}

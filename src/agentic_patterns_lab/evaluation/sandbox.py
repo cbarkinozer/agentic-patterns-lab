@@ -21,10 +21,12 @@ scoring reflects test-writing quality, not import-guessing luck.
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import re
 import resource
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,19 +36,28 @@ SANDBOX_TIMEOUT_SECONDS = 120  # matches the paper's sandbox timeout
 _REFERENCE_RESOLVER_TEMPLATE = '''
 
 # --- sandbox-injected: resolve {func_name} whether it's a bare function or a
-# class method, without assuming any particular wrapper class name ---
+# class method. `Solution` (the dataset's wrapper) is tried first; other classes
+# only as a fallback -- a stdlib/base class that happens to have the same method
+# name (e.g. BufferedIOBase.close) must not win. Private `__name` methods are
+# name-mangled inside the class, so `_<Class>__name` is tried too. ---
 if "{func_name}" not in globals() or not callable(globals().get("{func_name}")):
     import inspect as _sandbox_inspect
-    for _sandbox_obj in list(globals().values()):
-        if _sandbox_inspect.isclass(_sandbox_obj) and hasattr(_sandbox_obj, "{func_name}"):
-            try:
-                _sandbox_instance = _sandbox_obj()
-            except TypeError:
-                continue
-            globals()["{func_name}"] = getattr(_sandbox_instance, "{func_name}")
-            break
+    _sandbox_classes = [o for o in list(globals().values()) if _sandbox_inspect.isclass(o)]
+    _sandbox_classes.sort(key=lambda c: c.__name__ != "Solution")
+    for _sandbox_obj in _sandbox_classes:
+        _sandbox_attr = "{func_name}"
+        if not hasattr(_sandbox_obj, _sandbox_attr) and _sandbox_attr.startswith("__") \
+                and not _sandbox_attr.endswith("__"):
+            _sandbox_attr = "_" + _sandbox_obj.__name__.lstrip("_") + _sandbox_attr
+        if not hasattr(_sandbox_obj, _sandbox_attr):
+            continue
+        try:
+            _sandbox_instance = _sandbox_obj()
+        except TypeError:
+            continue
+        globals()["{func_name}"] = getattr(_sandbox_instance, _sandbox_attr)
+        break
 '''
-
 # `reference_module` source for L1-L3 tasks often imports sibling modules from
 # the original repo (e.g. `from .bounded_uuid_set import BoundedUUIDSet`) that
 # we don't have -- that's inherent to how dependency levels are defined, not
@@ -80,8 +91,25 @@ class _SandboxMockLoader(_sandbox_importlib_abc.Loader):
         pass
 
 
+def _sandbox_import_requested_by_reference():
+    # Mock only imports that `_reference` (the dataset's code) triggers, directly
+    # or transitively (e.g. numpy's mypy plugin pulling in an absent `mypy`), at
+    # import time or lazily inside the focal function. An import the generated
+    # test itself makes gets a real ImportError instead of a silent MagicMock.
+    frame = _sandbox_sys._getframe(2)
+    while frame is not None:
+        if frame.f_globals.get("__name__") == "_reference":
+            return True
+        frame = frame.f_back
+    return False
+
+
 class _SandboxFallbackFinder(_sandbox_importlib_abc.MetaPathFinder):
     def find_spec(self, fullname, path, target=None):
+        top = fullname.partition(".")[0]
+        if not (isinstance(_sandbox_sys.modules.get(top), _SandboxMockModule)
+                or _sandbox_import_requested_by_reference()):
+            return None
         spec = _sandbox_importlib_machinery.ModuleSpec(fullname, _SandboxMockLoader())
         # Mark as a package (even though there's nothing real at this path) so a
         # deeper submodule import (e.g. `redis.exceptions` after `redis` itself
@@ -105,6 +133,12 @@ def _flatten_relative_imports(source: str) -> str:
     def _replace(match: re.Match) -> str:
         prefix, remainder, suffix = match.groups()
         module_name = remainder or "_apl_relative_stub"
+        # `from .types import X` must not become the stdlib `types` (or any
+        # other stdlib / installed top-level name): prefix the sibling module so
+        # it is unresolvable and the reference-scoped mock finder catches it.
+        top = module_name.partition(".")[0]
+        if top in sys.stdlib_module_names or importlib.util.find_spec(top) is not None:
+            module_name = "_apl_rel_" + module_name
         return f"{prefix}{module_name}{suffix}"
 
     return _RELATIVE_IMPORT_RE.sub(_replace, source)
@@ -125,6 +159,11 @@ class SandboxResult:
     # since the lines before a failing assert still ran.
     focal_lines_covered: int | None = None
     focal_lines_total: int | None = None
+    # Per-test counts from pytest's summary line (None when no summary line,
+    # e.g. collection crash or timeout). Secondary metric only: the headline
+    # is module-level Pass@1, since developers expect a whole suite to pass.
+    tests_passed: int | None = None
+    tests_total: int | None = None
 
 
 def extract_code_block(raw_text: str) -> str | None:
@@ -296,6 +335,17 @@ def _measure_focal_coverage(
 _SUMMARY_RE = re.compile(r"(\d+) (passed|failed|skipped|xfailed|xpassed|errors?|deselected)")
 
 
+def _test_counts(stdout: str) -> tuple[int | None, int | None]:
+    counts: dict[str, int] = {}
+    for n, kind in _SUMMARY_RE.findall(stdout):
+        kind = "errors" if kind == "error" else kind
+        counts[kind] = counts.get(kind, 0) + int(n)
+    if not counts:
+        return None, None
+    passed = counts.get("passed", 0)
+    return passed, passed + counts.get("failed", 0) + counts.get("errors", 0)
+
+
 def _no_real_pass(stdout: str) -> bool:
     """True when pytest exited 0 but no test genuinely passed.
 
@@ -362,21 +412,23 @@ def run_generated_test(
 
         stdout_tail = proc.stdout[-2000:] if proc.stdout else ""
         covered, total = _measure_focal_coverage(tmp_path, reference_source)
+        tests_passed, tests_total = _test_counts(proc.stdout or "")
+        counts = {"tests_passed": tests_passed, "tests_total": tests_total}
 
         if proc.returncode == 0:
             if require_focal_execution and _no_real_pass(proc.stdout or ""):
                 return SandboxResult(
                     passed=False, reason="no_real_pass", returncode=0,
-                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total,
+                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total, **counts,
                 )
             if require_focal_execution and covered is not None and covered <= 1:
                 return SandboxResult(
                     passed=False, reason="focal_not_executed", returncode=0,
-                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total,
+                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total, **counts,
                 )
             return SandboxResult(
                 passed=True, reason="pass", returncode=0, stdout_tail=stdout_tail,
-                focal_lines_covered=covered, focal_lines_total=total,
+                focal_lines_covered=covered, focal_lines_total=total, **counts,
             )
 
         combined = (proc.stdout or "") + (proc.stderr or "")
@@ -388,5 +440,5 @@ def run_generated_test(
             reason = "test_failed"
         return SandboxResult(
             passed=False, reason=reason, returncode=proc.returncode, stdout_tail=stdout_tail,
-            focal_lines_covered=covered, focal_lines_total=total,
+            focal_lines_covered=covered, focal_lines_total=total, **counts,
         )

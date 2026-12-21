@@ -30,6 +30,14 @@ DATASET_PATH = Path(
     "/Users/cbarkinozer/Documents/GitHub/slm_test_generation/TestEval/data/"
     "realworld-py-v2-tier-B.jsonl"
 )
+EXCLUDED_TASKS_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "domains" / "unit_test_generation" / "excluded_tasks.json"
+)
+
+
+def load_excluded_task_ids() -> set[str]:
+    return set(json.loads(EXCLUDED_TASKS_PATH.read_text())["tasks"])
 
 
 def score_file(generations_path: Path, verdicts_path: Path | None = None) -> None:
@@ -51,6 +59,12 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
     total_mutants = 0
     total_mutants_killed = 0
     mutation_measured_count = 0  # rows where mutation testing actually ran (not skipped)
+    excluded_ids = load_excluded_task_ids()
+    excluded_rows = 0
+    excluded_passed = 0
+    sum_tests_passed = 0  # secondary per-test metric (micro-averaged)
+    sum_tests_total = 0
+    module_test_rates: list[float] = []  # macro: per-module fraction of tests passing
 
     for row in rows:
         task = tasks[row["task_id"]]
@@ -64,6 +78,13 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
         by_level[task.dependency_level]["total"] += 1
         by_level[task.dependency_level]["passed"] += int(result.passed)
         reason_counts[result.reason] += 1
+        if row["task_id"] in excluded_ids:
+            excluded_rows += 1
+            excluded_passed += int(result.passed)
+        if result.tests_total:
+            sum_tests_passed += result.tests_passed
+            sum_tests_total += result.tests_total
+            module_test_rates.append(result.tests_passed / result.tests_total)
 
         if result.focal_lines_total:
             total_focal_covered += result.focal_lines_covered
@@ -108,6 +129,9 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
                 "smells": [name for name in SMELL_NAMES if smells.get(name)],
                 "focal_lines_covered": result.focal_lines_covered,
                 "focal_lines_total": result.focal_lines_total,
+                "tests_passed": result.tests_passed,
+                "tests_total": result.tests_total,
+                "excluded_task": row["task_id"] in excluded_ids,
                 "mutants_total": mutation.mutants_total,
                 "mutants_killed": mutation.mutants_killed,
                 "mutation_score": mutation.mutation_score,
@@ -127,7 +151,17 @@ def score_file(generations_path: Path, verdicts_path: Path | None = None) -> Non
 
     total = len(rows)
     print(f"\n=== {generations_path.name}: {total} generations scored ===")
-    print(f"Execution Pass@1 (overall): {passed_count}/{total} = {passed_count/total:.1%}\n")
+    print(f"Execution Pass@1 (overall): {passed_count}/{total} = {passed_count/total:.1%}")
+    kept = total - excluded_rows
+    if excluded_rows and kept:
+        print(f"Execution Pass@1 (excluding {excluded_rows} rows of known-broken tasks): "
+              f"{passed_count - excluded_passed}/{kept} = {(passed_count - excluded_passed)/kept:.1%}")
+    if sum_tests_total:
+        print(f"Per-test pass rate (secondary; strict focal/no-real-pass rules not applied "
+              f"per test): {sum_tests_passed}/{sum_tests_total} tests = "
+              f"{sum_tests_passed/sum_tests_total:.1%}; mean per module = "
+              f"{sum(module_test_rates)/len(module_test_rates):.1%} over {len(module_test_rates)} modules")
+    print()
 
     print("By tier:")
     for tier in sorted(by_tier):

@@ -43,9 +43,14 @@ from agentic_patterns_lab.patterns.single_shot.graph import build_single_shot_gr
 # pattern at once (use a distinct APL_LABEL, e.g. "p00cc"). Because every
 # pattern imports PROMPT_PREFIX from here, the toggle reaches all of them.
 CALL_CONTRACT_LINE = (
-    "The function under test is already implemented and importable; call the "
-    "real function in your tests and do not reimplement or redefine it (or a "
-    "class wrapping it). "
+    # v2 (2026-12-21). v1 ("already implemented and importable") was too vague:
+    # Sonnet then searched for a module/class to import it from and fell back
+    # to pytest.skip. This states what the sandbox actually does.
+    "The function under test is already defined as a global name in your test "
+    "module (the harness imports it for you): call it directly by its name, do "
+    "not import it, do not reimplement it, and do not define your own class "
+    "around it. If its signature starts with `self`, it is already bound to an "
+    "instance, so call it without `self`. "
 )
 PROMPT_PREFIX = (
     "Write a pytest test module for the following Python function. "

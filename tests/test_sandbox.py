@@ -219,3 +219,100 @@ def test_all_xfail_module_fails_strict_scoring_as_no_real_pass():
 def test_partial_xfail_still_passes_strict_scoring():
     strict = run_generated_test(MIXED_XFAIL_TEST, BARE_FUNCTION_SOURCE, "add", require_focal_execution=True)
     assert strict.passed
+
+
+# --- harness fixes 2026-12-21 ------------------------------------------------
+
+TEST_IMPORTS_MISSING_MODULE = """```python
+import nonexistent_helper_pkg
+
+def test_add():
+    assert nonexistent_helper_pkg.add(2, 3) == 5
+```"""
+
+
+def test_test_side_missing_import_is_a_real_import_error_not_a_mock():
+    # Before: the fallback finder mocked ANY missing module, so the test got a
+    # MagicMock and failed later on a confusing assertion (or, worse, rebound
+    # the focal name). Now only `_reference` imports are mocked.
+    result = run_generated_test(TEST_IMPORTS_MISSING_MODULE, SOLUTION_WRAPPED_SOURCE, "add")
+    assert result.passed is False
+    assert result.reason == "import_error"
+
+
+LAZY_REFERENCE_IMPORT_SOURCE = """
+class Solution:
+    def add(self, a, b):
+        import some_absent_optional_dep  # reference-side lazy import: still mocked
+        return a + b
+"""
+
+
+def test_reference_side_lazy_import_is_still_mocked():
+    result = run_generated_test(PASSING_TEST, LAZY_REFERENCE_IMPORT_SOURCE, "add")
+    assert result.passed is True
+
+
+OTHER_CLASS_FIRST_SOURCE = """
+class Base:
+    def close(self):
+        return "wrong"
+
+class Solution(Base):
+    def close(self):
+        return "right"
+"""
+
+CLOSE_TEST = """```python
+def test_close():
+    assert close() == "right"
+```"""
+
+
+def test_resolver_prefers_solution_over_other_classes():
+    result = run_generated_test(CLOSE_TEST, OTHER_CLASS_FIRST_SOURCE, "close")
+    assert result.passed is True
+
+
+MANGLED_SOURCE = """
+class Solution:
+    def __coerce(self, x):
+        return int(x)
+"""
+
+MANGLED_TEST = """```python
+def test_coerce():
+    assert __coerce("7") == 7
+```"""
+
+
+def test_resolver_binds_name_mangled_private_method():
+    result = run_generated_test(MANGLED_TEST, MANGLED_SOURCE, "__coerce")
+    assert result.passed is True
+
+
+STDLIB_SHADOW_SOURCE = """
+from .types import Command
+
+class Solution:
+    def add(self, a, b):
+        return a + b
+"""
+
+
+def test_relative_import_named_like_stdlib_does_not_hit_stdlib():
+    result = run_generated_test(PASSING_TEST, STDLIB_SHADOW_SOURCE, "add")
+    assert result.passed is True
+
+
+def test_per_test_counts_are_reported():
+    mixed = """```python
+def test_ok():
+    assert add(2, 3) == 5
+
+def test_bad():
+    assert add(2, 3) == 6
+```"""
+    result = run_generated_test(mixed, SOLUTION_WRAPPED_SOURCE, "add")
+    assert result.passed is False
+    assert (result.tests_passed, result.tests_total) == (1, 2)
