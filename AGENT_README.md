@@ -19,6 +19,10 @@ this block, this block wins.
   check on the best 2-3 patterns ("do SLMs in general behave like this"). The old sweep's
   gemma runs (P04, P06 cap2, p06nr, seed variance) were dropped; `scripts/sweep_lfm3_2026-12-21.sh`
   replaces the rest of `sweep_2026-12-18.sh`: P05 lfm3 (in flight) -> P04 -> p06nr -> p00 seeds 1/2.
+- **PAUSED by user (2026-12-21, ~15:30):** lfm3 sweep + P05 lfm3 stopped cleanly at 59/90
+  (all lines valid). Resume ONLY when the user says so:
+  `nohup zsh scripts/sweep_lfm3_2026-12-21.sh >/dev/null 2>&1 &` (resumes P05 from 59, then
+  P04 -> p06nr -> p00 seeds 1/2).
 - **Harness fixes (2026-12-21, commit a70abba):** Solution-first resolver, name-mangled
   `__x` methods, relative imports named like stdlib/installed modules (`.types`) no longer hit
   the real module, mock fallback finder scoped to imports triggered by `_reference` (a test-side
