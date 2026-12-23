@@ -38,6 +38,7 @@ frontier calibration run, which sends benchmark prompts to the Anthropic API.
 | P05 | Builder-Verifier | Fresh-context verifier approves or requests fixes | ✅ gemma (5.6%), 🔄 lfm3 |
 | P04 | Reflection | Self-critique and refine, no external signal | 🧩 coded, queued |
 | P16 | Retrieval (lexical: AST/import graph + BM25) | Fetch needed code before generation | 📝 planned |
+| P22 | Agentic Workflow ([superpowers](https://github.com/obra/superpowers)-style) | Fixed workflow (plan → per task: implement → review → fix → final review) where every step is a fresh-context ReAct agent with `run_test` | 🧩 coded, not run |
 | … | Routing, Reflexion, multi-agent (P03/P10–P13), hybrids | | 📝 later |
 
 ## Results so far (smoke, single seed: directional, not conclusive)
@@ -178,7 +179,9 @@ PYTHONPATH=src uv run python -m agentic_patterns_lab.evaluation.compare \
 **Environment knobs**
 - Common: `APL_MODEL`, `APL_SAMPLE` (`smoke` / `light` / `full`), `APL_SEED`, `APL_LABEL`.
 - Per pattern: `APL_MAX_TOOL_CALLS` (P01), `APL_MAX_REPAIR_ROUNDS` (P06), `APL_BEST_OF_N` (P09),
-  `APL_MAX_EVAL_ROUNDS` (P08), `APL_MAX_VERIFY_ROUNDS` (P05), `APL_MAX_REFLECT_ROUNDS` (P04).
+  `APL_MAX_EVAL_ROUNDS` (P08), `APL_MAX_VERIFY_ROUNDS` (P05), `APL_MAX_REFLECT_ROUNDS` (P04),
+  `APL_SDD_TASKS` / `APL_SDD_FIX_ROUNDS` / `APL_SDD_TOOL_CALLS` / `APL_SDD_REVIEW` /
+  `APL_SDD_FINAL_REVIEW` (P22).
 - `scripts/sweep_2026-12-18.sh` is a resumable queue that runs and scores patterns
   sequentially.
 

@@ -11,6 +11,30 @@ history resets. Decisions live here; rationale and details live in the chat.
 The task log below is chronological and is kept as history. When an older entry contradicts
 this block, this block wins.
 
+- **P22 Agentic Workflow added (user request 2026-12-23), coded + unit-tested, NOT run.**
+  Source: obra/superpowers' subagent-driven-development. The control flow is a fixed
+  workflow, but each step is a fresh-context ReAct agent (the P01 loop reused as a subgraph,
+  same `run_test` tool), the way superpowers dispatches a Claude Code / OpenCode subagent per
+  task and per review. Code: `patterns/agentic_workflow/`. Flow: planner (1 call, up to
+  `APL_SDD_TASKS`=2 behaviours) -> per task: implementer agent (tier card + task brief +
+  accepted tests) -> deterministic gate -> reviewer agent (has `run_test`, ends with
+  `Verdict: APPROVED|ISSUES`) -> fresh fixer agent on issues (`APL_SDD_FIX_ROUNDS`=1, then
+  the task is parked) -> final whole-module reviewer + one fix pass. Sub-agent tool cap
+  `APL_SDD_TOOL_CALLS`=2. Rulings made while mapping superpowers to this domain:
+  (1) brainstorming needs a human, so it is dropped; (2) the "verification before completion"
+  step became a deterministic gate: a candidate replaces the accepted module only if it passes
+  the in-loop (non-strict) sandbox, or if the accepted one does not pass either. This stops a
+  later task from breaking an all-or-nothing module. (3) The final review fixes via a fresh
+  implementer, not the reviewer itself, as in superpowers. Built-in control:
+  `APL_SDD_TASKS=0 APL_SDD_REVIEW=0 APL_SDD_TOOL_CALLS=3` sends P01's exact prompt (tested).
+  Round 0 is NOT the P00 prompt (planner comes first, like P02). P01's `build_react_graph`
+  got an optional `system_prompt_header` argument; the default keeps P01 byte-identical.
+  **Cost warning:** typically about 10-14 model calls per generation vs P01's ~3-4, so roughly
+  3-4x P01 on lfm3 (P01 was 537 s/task): about 30 min/generation, ~1.5-2 days for the 90-item
+  smoke run. Not queued; the sweep is still paused by the user. Hypothesis to test: given
+  P02 (planning) regressed and P05 (model-judged review) was weak, the expected outcome at
+  this capacity is no gain over P06/P09; a gain would mean tool-using reviewers beat
+  tool-less ones.
 - **Primary model (user decision 2026-12-21): lfm3-1.7b only.** Paired on identical 90
   generations (strict, pre-fix verdicts) lfm3 beats gemma on every pattern: P00 9 vs 4
   (+5/-0), P01 11 vs 7, P01nt 13 vs 7, P02 5 vs 1, P06 13 vs 6 (+7/-0, sign p=0.016), P09 15
