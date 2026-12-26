@@ -8,6 +8,11 @@ history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **No worktrees (user, 2026-12-26).** The batch engine (branch `batch-engine`, worktree
+  `../agentic-patterns-lab-batch`) is merged into main (17b8311); the worktree and branch are
+  deleted. All code and the B=4 outputs (p00b4, p00ccb4, p09ccb4, p06ccb4 25/90) now live in
+  this repo's `experiments/`. Batch runs go from here with `APL_BATCH=4`. `queue2`/`queue4`
+  scripts still point at the old worktree path: historical only, do not re-launch them.
 - **STOPPED by user (2026-12-26 ~19:20):** queue4 and p06ccb4 (P06 + contract, B=4) stopped
   at 25/90, all rows valid; the runner is resumable. Done in queue4: p01ntcc, p00ccb4, p09ccb4
   (best so far: 27/90). Not started: old section B (sequential, contract OFF). Re-launching
