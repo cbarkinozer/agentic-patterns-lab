@@ -21,6 +21,7 @@ from pathlib import Path
 
 from agentic_patterns_lab.core.schemas import ModelConfig
 from agentic_patterns_lab.domains.unit_test_generation.dataset import load_tasks
+from agentic_patterns_lab.domains.unit_test_generation.parallel import run_generations
 from agentic_patterns_lab.domains.unit_test_generation.experiment_config import (
     DATASET_PATH,
     MODEL_PROFILES,
@@ -101,59 +102,50 @@ def main() -> None:
         config = config.model_copy(update={"seed": int(os.environ["APL_SEED"])})
     graph = build_single_shot_graph(provider)
 
-    completed_this_run = 0
-    with output_path.open("a") as out:
-        for task in tasks:
-            for tier in TIERS:
-                if (task.id, tier) in done:
-                    continue
+    def work(task, tier):
 
-                prompt = PROMPT_PREFIX + task.context_for_tier(tier)
-                start = time.perf_counter()
-                try:
-                    final_state = graph.invoke(
-                        {"prompt": prompt, "config": config, "result": None},
-                        config={
-                            "callbacks": langfuse_callbacks,
-                            "metadata": {
-                                "task_id": task.id, "tier": tier,
-                                "model": model_name, "sample": sample_name,
-                            },
-                            "run_name": f"{label}:{model_name}:{task.id}:{tier}",
-                        },
-                    )
-                    result = final_state["result"]
-                except Exception as exc:  # noqa: BLE001
-                    print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
-                    continue
-                elapsed = time.perf_counter() - start
+        prompt = PROMPT_PREFIX + task.context_for_tier(tier)
+        start = time.perf_counter()
+        try:
+            final_state = graph.invoke(
+                {"prompt": prompt, "config": config, "result": None},
+                config={
+                    "callbacks": langfuse_callbacks,
+                    "metadata": {
+                        "task_id": task.id, "tier": tier,
+                        "model": model_name, "sample": sample_name,
+                    },
+                    "run_name": f"{label}:{model_name}:{task.id}:{tier}",
+                },
+            )
+            result = final_state["result"]
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
+            return None
+        elapsed = time.perf_counter() - start
 
-                record = {
-                    "task_id": task.id,
-                    "tier": tier,
-                    "pattern": "P00",
-                    "func_name": task.func_name,
-                    "dependency_level": task.dependency_level,
-                    "text": result.text,
-                    "reasoning_text": result.reasoning_text,
-                    "prompt_tokens": result.prompt_tokens,
-                    "generation_tokens": result.generation_tokens,
-                    "prompt_tps": result.prompt_tps,
-                    "generation_tps": result.generation_tps,
-                    "wall_clock_seconds": result.wall_clock_seconds,
-                    "finish_reason": result.finish_reason,
-                }
-                out.write(json.dumps(record) + "\n")
-                out.flush()
+        record = {
+            "task_id": task.id,
+            "tier": tier,
+            "pattern": "P00",
+            "func_name": task.func_name,
+            "dependency_level": task.dependency_level,
+            "text": result.text,
+            "reasoning_text": result.reasoning_text,
+            "prompt_tokens": result.prompt_tokens,
+            "generation_tokens": result.generation_tokens,
+            "prompt_tps": result.prompt_tps,
+            "generation_tps": result.generation_tps,
+            "wall_clock_seconds": result.wall_clock_seconds,
+            "finish_reason": result.finish_reason,
+        }
+        return record, (
+            f"{task.id} tier={tier} "
+            f"tokens={result.generation_tokens} tps={result.generation_tps:.1f} "
+            f"wall={elapsed:.1f}s finish={result.finish_reason}"
+        )
 
-                completed_this_run += 1
-                total_done = len(done) + completed_this_run
-                print(
-                    f"[{total_done}/{total}] {task.id} tier={tier} "
-                    f"tokens={result.generation_tokens} tps={result.generation_tps:.1f} "
-                    f"wall={elapsed:.1f}s finish={result.finish_reason}",
-                    flush=True,
-                )
+    run_generations(tasks, TIERS, done, output_path, total, work)
 
 
 if __name__ == "__main__":

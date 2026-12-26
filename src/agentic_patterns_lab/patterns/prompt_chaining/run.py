@@ -17,6 +17,7 @@ from pathlib import Path
 
 from agentic_patterns_lab.core.schemas import ModelConfig
 from agentic_patterns_lab.domains.unit_test_generation.dataset import load_tasks
+from agentic_patterns_lab.domains.unit_test_generation.parallel import run_generations
 from agentic_patterns_lab.domains.unit_test_generation.experiment_config import (
     DATASET_PATH,
     MODEL_PROFILES,
@@ -62,67 +63,58 @@ def main() -> None:
     )
     graph = build_prompt_chaining_graph(provider)
 
-    completed_this_run = 0
-    with output_path.open("a") as out:
-        for task in tasks:
-            for tier in TIERS:
-                if (task.id, tier) in done:
-                    continue
+    def work(task, tier):
 
-                context = task.context_for_tier(tier)
-                start = time.perf_counter()
-                try:
-                    final_state = graph.invoke(
-                        {
-                            "context": context, "config": config,
-                            "plan_result": None, "test_result": None,
-                        },
-                        config={
-                            "callbacks": langfuse_callbacks,
-                            "metadata": {
-                                "task_id": task.id, "tier": tier,
-                                "model": model_name, "sample": sample_name,
-                            },
-                            "run_name": f"P02:{model_name}:{task.id}:{tier}",
-                        },
-                    )
-                    plan_result = final_state["plan_result"]
-                    result = final_state["test_result"]
-                except Exception as exc:  # noqa: BLE001
-                    print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
-                    continue
-                elapsed = time.perf_counter() - start
+        context = task.context_for_tier(tier)
+        start = time.perf_counter()
+        try:
+            final_state = graph.invoke(
+                {
+                    "context": context, "config": config,
+                    "plan_result": None, "test_result": None,
+                },
+                config={
+                    "callbacks": langfuse_callbacks,
+                    "metadata": {
+                        "task_id": task.id, "tier": tier,
+                        "model": model_name, "sample": sample_name,
+                    },
+                    "run_name": f"P02:{model_name}:{task.id}:{tier}",
+                },
+            )
+            plan_result = final_state["plan_result"]
+            result = final_state["test_result"]
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
+            return None
+        elapsed = time.perf_counter() - start
 
-                record = {
-                    "task_id": task.id,
-                    "tier": tier,
-                    "pattern": "P02",
-                    "func_name": task.func_name,
-                    "dependency_level": task.dependency_level,
-                    "text": result.text,
-                    "reasoning_text": result.reasoning_text,
-                    "plan_text": plan_result.text,
-                    "plan_tokens": plan_result.generation_tokens,
-                    "plan_tps": plan_result.generation_tps,
-                    "prompt_tokens": result.prompt_tokens,
-                    "generation_tokens": result.generation_tokens,
-                    "prompt_tps": result.prompt_tps,
-                    "generation_tps": result.generation_tps,
-                    "wall_clock_seconds": elapsed,
-                    "finish_reason": result.finish_reason,
-                }
-                out.write(json.dumps(record) + "\n")
-                out.flush()
+        record = {
+            "task_id": task.id,
+            "tier": tier,
+            "pattern": "P02",
+            "func_name": task.func_name,
+            "dependency_level": task.dependency_level,
+            "text": result.text,
+            "reasoning_text": result.reasoning_text,
+            "plan_text": plan_result.text,
+            "plan_tokens": plan_result.generation_tokens,
+            "plan_tps": plan_result.generation_tps,
+            "prompt_tokens": result.prompt_tokens,
+            "generation_tokens": result.generation_tokens,
+            "prompt_tps": result.prompt_tps,
+            "generation_tps": result.generation_tps,
+            "wall_clock_seconds": elapsed,
+            "finish_reason": result.finish_reason,
+        }
+        return record, (
+            f"{task.id} tier={tier} "
+            f"plan_tokens={plan_result.generation_tokens} "
+            f"tokens={result.generation_tokens} tps={result.generation_tps:.1f} "
+            f"wall={elapsed:.1f}s finish={result.finish_reason}"
+        )
 
-                completed_this_run += 1
-                total_done = len(done) + completed_this_run
-                print(
-                    f"[{total_done}/{total}] {task.id} tier={tier} "
-                    f"plan_tokens={plan_result.generation_tokens} "
-                    f"tokens={result.generation_tokens} tps={result.generation_tps:.1f} "
-                    f"wall={elapsed:.1f}s finish={result.finish_reason}",
-                    flush=True,
-                )
+    run_generations(tasks, TIERS, done, output_path, total, work)
 
 
 if __name__ == "__main__":

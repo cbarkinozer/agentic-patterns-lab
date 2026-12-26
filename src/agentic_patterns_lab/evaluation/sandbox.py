@@ -299,12 +299,33 @@ def build_reference_module(reference_module_source: str, func_name: str) -> str:
     )
 
 
+# The limits are applied by a tiny Python launcher that then exec()s pytest,
+# instead of subprocess's preexec_fn (2026-12-25). preexec_fn runs Python code in
+# the forked child before exec, which CPython documents as unsafe once the parent
+# has threads (the child can deadlock on a lock some other thread held at fork
+# time). Parallel runs (APL_WORKERS > 1) call the sandbox from several threads
+# next to the batch-engine thread, and a deadlocked child would surface as a
+# 120 s "timeout" verdict, i.e. a wrong test_failed-like row. rlimits survive
+# exec, so the pytest process gets exactly the limits _limit_resources sets.
+_SANDBOX_MEM_BYTES = 2 * 1024 * 1024 * 1024  # 2GB, best-effort (macOS ignores RLIMIT_AS)
+_LIMITED_EXEC = (
+    "import os, resource, sys\n"
+    "cpu, mem = int(sys.argv[1]), int(sys.argv[2])\n"
+    "resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))\n"
+    "try:\n"
+    "    resource.setrlimit(resource.RLIMIT_AS, (mem, mem))\n"
+    "except (ValueError, resource.error):\n"
+    "    pass\n"
+    "os.execvp(sys.argv[3], sys.argv[3:])\n"
+)
+
+
 def _limit_resources() -> None:
     # Best-effort CPU/memory ceiling, on top of the subprocess wall-clock
     # timeout below -- defense in depth, not a substitute for the timeout.
     resource.setrlimit(resource.RLIMIT_CPU, (SANDBOX_TIMEOUT_SECONDS, SANDBOX_TIMEOUT_SECONDS))
     try:
-        mem_bytes = 2 * 1024 * 1024 * 1024  # 2GB
+        mem_bytes = _SANDBOX_MEM_BYTES
         resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
     except (ValueError, resource.error):
         pass  # not enforced on some platforms (e.g. macOS ignores RLIMIT_AS) -- fine, best-effort
@@ -397,6 +418,8 @@ def run_generated_test(
         try:
             proc = subprocess.run(
                 [
+                    sys.executable, "-I", "-c", _LIMITED_EXEC,
+                    str(SANDBOX_TIMEOUT_SECONDS), str(_SANDBOX_MEM_BYTES),
                     "pytest", "test_generated.py", "-q", "--no-header", "-p", "no:cacheprovider",
                     "--cov=_reference", "--cov-report=json:coverage.json",
                 ],
@@ -404,7 +427,6 @@ def run_generated_test(
                 capture_output=True,
                 text=True,
                 timeout=SANDBOX_TIMEOUT_SECONDS,
-                preexec_fn=_limit_resources,
             )
         except subprocess.TimeoutExpired as exc:
             tail = (exc.stdout or "")[-2000:] if exc.stdout else ""

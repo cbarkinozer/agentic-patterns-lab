@@ -20,6 +20,7 @@ from pathlib import Path
 
 from agentic_patterns_lab.core.schemas import ModelConfig
 from agentic_patterns_lab.domains.unit_test_generation.dataset import load_tasks
+from agentic_patterns_lab.domains.unit_test_generation.parallel import run_generations
 from agentic_patterns_lab.domains.unit_test_generation.experiment_config import (
     DATASET_PATH,
     MODEL_PROFILES,
@@ -83,80 +84,71 @@ def main() -> None:
         config = config.model_copy(update={"seed": int(os.environ["APL_SEED"])})
     graph = build_execution_feedback_graph(provider, max_repair_rounds=max_repair_rounds)
 
-    completed_this_run = 0
-    with output_path.open("a") as out:
-        for task in tasks:
-            for tier in TIERS:
-                if (task.id, tier) in done:
-                    continue
+    def work(task, tier):
 
-                base_prompt = PROMPT_PREFIX + task.context_for_tier(tier)
-                start = time.perf_counter()
-                try:
-                    final_state = graph.invoke(
-                        {
-                            "base_prompt": base_prompt, "config": config,
-                            "func_name": task.func_name,
-                            "reference_module": task.reference_module,
-                            "rounds_used": 0, "last_code_text": "",
-                            "pending_feedback": "", "passed": False,
-                            "final_result": None,
-                            "cumulative_prompt_tokens": 0,
-                            "cumulative_generation_tokens": 0,
-                            "cumulative_wall_clock_seconds": 0.0,
-                            "repair_transcript": "",
-                        },
-                        config={
-                            "callbacks": langfuse_callbacks,
-                            "metadata": {
-                                "task_id": task.id, "tier": tier,
-                                "model": model_name, "sample": sample_name,
-                            },
-                            "run_name": f"{label}:{model_name}:{task.id}:{tier}",
-                            # Each round is generate+execute (2 steps); the loop
-                            # runs at most 1+max_repair_rounds rounds. Set
-                            # explicitly (well above that) so a change to
-                            # LangGraph's default can't silently affect P06.
-                            "recursion_limit": 25,
-                        },
-                    )
-                    result = final_state["final_result"]
-                except Exception as exc:  # noqa: BLE001
-                    print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
-                    continue
-                elapsed = time.perf_counter() - start
-
-                record = {
-                    "task_id": task.id,
-                    "tier": tier,
-                    "pattern": "P06",
+        base_prompt = PROMPT_PREFIX + task.context_for_tier(tier)
+        start = time.perf_counter()
+        try:
+            final_state = graph.invoke(
+                {
+                    "base_prompt": base_prompt, "config": config,
                     "func_name": task.func_name,
-                    "dependency_level": task.dependency_level,
-                    "text": result.text,
-                    "reasoning_text": result.reasoning_text,
-                    "repair_transcript": final_state["repair_transcript"],
-                    "rounds_used": final_state["rounds_used"],
-                    "passed_in_loop": final_state["passed"],
-                    "prompt_tokens": final_state["cumulative_prompt_tokens"],
-                    "generation_tokens": final_state["cumulative_generation_tokens"],
-                    "prompt_tps": result.prompt_tps,
-                    "generation_tps": result.generation_tps,
-                    "wall_clock_seconds": final_state["cumulative_wall_clock_seconds"],
-                    "finish_reason": result.finish_reason,
-                }
-                out.write(json.dumps(record) + "\n")
-                out.flush()
+                    "reference_module": task.reference_module,
+                    "rounds_used": 0, "last_code_text": "",
+                    "pending_feedback": "", "passed": False,
+                    "final_result": None,
+                    "cumulative_prompt_tokens": 0,
+                    "cumulative_generation_tokens": 0,
+                    "cumulative_wall_clock_seconds": 0.0,
+                    "repair_transcript": "",
+                },
+                config={
+                    "callbacks": langfuse_callbacks,
+                    "metadata": {
+                        "task_id": task.id, "tier": tier,
+                        "model": model_name, "sample": sample_name,
+                    },
+                    "run_name": f"{label}:{model_name}:{task.id}:{tier}",
+                    # Each round is generate+execute (2 steps); the loop
+                    # runs at most 1+max_repair_rounds rounds. Set
+                    # explicitly (well above that) so a change to
+                    # LangGraph's default can't silently affect P06.
+                    "recursion_limit": 25,
+                },
+            )
+            result = final_state["final_result"]
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
+            return None
+        elapsed = time.perf_counter() - start
 
-                completed_this_run += 1
-                total_done = len(done) + completed_this_run
-                print(
-                    f"[{total_done}/{total}] {task.id} tier={tier} "
-                    f"rounds={final_state['rounds_used']} "
-                    f"passed_in_loop={final_state['passed']} "
-                    f"tokens={final_state['cumulative_generation_tokens']} "
-                    f"wall={elapsed:.1f}s finish={result.finish_reason}",
-                    flush=True,
-                )
+        record = {
+            "task_id": task.id,
+            "tier": tier,
+            "pattern": "P06",
+            "func_name": task.func_name,
+            "dependency_level": task.dependency_level,
+            "text": result.text,
+            "reasoning_text": result.reasoning_text,
+            "repair_transcript": final_state["repair_transcript"],
+            "rounds_used": final_state["rounds_used"],
+            "passed_in_loop": final_state["passed"],
+            "prompt_tokens": final_state["cumulative_prompt_tokens"],
+            "generation_tokens": final_state["cumulative_generation_tokens"],
+            "prompt_tps": result.prompt_tps,
+            "generation_tps": result.generation_tps,
+            "wall_clock_seconds": final_state["cumulative_wall_clock_seconds"],
+            "finish_reason": result.finish_reason,
+        }
+        return record, (
+            f"{task.id} tier={tier} "
+            f"rounds={final_state['rounds_used']} "
+            f"passed_in_loop={final_state['passed']} "
+            f"tokens={final_state['cumulative_generation_tokens']} "
+            f"wall={elapsed:.1f}s finish={result.finish_reason}"
+        )
+
+    run_generations(tasks, TIERS, done, output_path, total, work)
 
 
 if __name__ == "__main__":
