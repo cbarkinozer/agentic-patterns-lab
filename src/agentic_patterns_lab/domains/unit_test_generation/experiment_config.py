@@ -80,6 +80,15 @@ MODEL_PROFILES = {
 def build_provider(profile: dict):
     backend = profile["backend"]
     if backend == "mlx":
+        # APL_BATCH > 1 (2026-12-25): continuous-batching engine shared by the
+        # APL_WORKERS runner threads (see providers/mlx_batch_provider.py and
+        # domains/unit_test_generation/parallel.py). Unset/1 = the original
+        # sequential MLXProvider, byte for byte.
+        batch = int(os.environ.get("APL_BATCH", "1"))
+        if batch > 1:
+            from agentic_patterns_lab.providers.mlx_batch_provider import MLXBatchProvider
+
+            return MLXBatchProvider(profile["checkpoint"], max_batch=batch)
         from agentic_patterns_lab.providers.mlx_provider import MLXProvider
 
         return MLXProvider(profile["checkpoint"])

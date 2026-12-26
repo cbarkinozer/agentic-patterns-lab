@@ -21,18 +21,27 @@ can't loop forever.
 
 from __future__ import annotations
 
+import os
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from agentic_patterns_lab.core.schemas import GenerationResult, ModelConfig
 from agentic_patterns_lab.evaluation.sandbox import extract_code_block, run_generated_test
+from agentic_patterns_lab.patterns.single_shot.run import CALL_CONTRACT_LINE
 from agentic_patterns_lab.providers.base import InferenceProvider
 
 MAX_TOOL_CALLS = 3
 
+# APL_CALL_CONTRACT=1 inserts the same call-contract sentence P00 uses, at the
+# same spot (right after the first sentence). Added 2026-12-25: before this the
+# toggle never reached P01/P01nt (or P22's implementer), only the patterns that
+# import single_shot's PROMPT_PREFIX. OFF keeps the header byte-identical.
+_CALL_CONTRACT = CALL_CONTRACT_LINE if os.environ.get("APL_CALL_CONTRACT") == "1" else ""
 SYSTEM_PROMPT_HEADER = (
-    "Write a pytest test module for the following Python function. You have "
+    "Write a pytest test module for the following Python function. "
+    + _CALL_CONTRACT
+    + "You have "
     "access to one tool:\n\n"
     "run_test: executes your candidate pytest module against the real function "
     "and reports whether it passed, plus the error output if it failed.\n\n"

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from agentic_patterns_lab.core.schemas import ModelConfig
 from agentic_patterns_lab.domains.unit_test_generation.dataset import load_tasks
+from agentic_patterns_lab.domains.unit_test_generation.parallel import run_generations
 from agentic_patterns_lab.domains.unit_test_generation.experiment_config import (
     DATASET_PATH,
     MODEL_PROFILES,
@@ -82,60 +83,55 @@ def main() -> None:
         subagent_tool_calls=tool_calls, review=review, final_review=final_review,
     )
 
-    completed_this_run = 0
-    with output_path.open("a") as out:
-        for task in tasks:
-            for tier in TIERS:
-                if (task.id, tier) in done:
-                    continue
-                start = time.perf_counter()
-                try:
-                    final_state = graph.invoke(
-                        initial_state(task.context_for_tier(tier), config, task.func_name,
-                                      task.reference_module),
-                        config={
-                            "callbacks": langfuse_callbacks,
-                            "metadata": {"task_id": task.id, "tier": tier,
-                                         "model": model_name, "sample": sample_name},
-                            "run_name": f"{label}:{model_name}:{task.id}:{tier}",
-                            # Outer workflow steps only (sub-agents have their own
-                            # limit): 2 tasks x (implement+review) x 2 rounds + final
-                            # is ~20 steps; 60 leaves headroom for larger caps.
-                            "recursion_limit": 60,
-                        },
-                    )
-                    result = final_state["final_result"]
-                except Exception as exc:  # noqa: BLE001
-                    print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
-                    continue
-                elapsed = time.perf_counter() - start
+    def work(task, tier):
+        start = time.perf_counter()
+        try:
+            final_state = graph.invoke(
+                initial_state(task.context_for_tier(tier), config, task.func_name,
+                              task.reference_module),
+                config={
+                    "callbacks": langfuse_callbacks,
+                    "metadata": {"task_id": task.id, "tier": tier,
+                                 "model": model_name, "sample": sample_name},
+                    "run_name": f"{label}:{model_name}:{task.id}:{tier}",
+                    # Outer workflow steps only (sub-agents have their own
+                    # limit): 2 tasks x (implement+review) x 2 rounds + final
+                    # is ~20 steps; 60 leaves headroom for larger caps.
+                    "recursion_limit": 60,
+                },
+            )
+            result = final_state["final_result"]
+        except Exception as exc:  # noqa: BLE001
+            print(f"[ERROR] {task.id} tier={tier}: {exc}", flush=True)
+            return None
+        elapsed = time.perf_counter() - start
 
-                record = {
-                    "task_id": task.id, "tier": tier, "pattern": "P22",
-                    "func_name": task.func_name, "dependency_level": task.dependency_level,
-                    "text": result.text, "reasoning_text": result.reasoning_text,
-                    "transcript": final_state["transcript"],
-                    "plan": final_state["tasks"],
-                    "ledger": final_state["ledger"],
-                    "subagent_runs": final_state["subagent_runs"],
-                    "tool_calls_used": final_state["tool_calls_used"],
-                    "accepted_passes_in_loop": final_state["accepted_passes"],
-                    "prompt_tokens": final_state["cumulative_prompt_tokens"],
-                    "generation_tokens": final_state["cumulative_generation_tokens"],
-                    "prompt_tps": result.prompt_tps, "generation_tps": result.generation_tps,
-                    "wall_clock_seconds": final_state["cumulative_wall_clock_seconds"],
-                    "finish_reason": result.finish_reason,
-                }
-                out.write(json.dumps(record) + "\n")
-                out.flush()
-                completed_this_run += 1
-                total_done = len(done) + completed_this_run
-                print(f"[{total_done}/{total}] {task.id} tier={tier} "
-                      f"subagents={final_state['subagent_runs']} "
-                      f"tool_calls={final_state['tool_calls_used']} "
-                      f"pass_in_loop={final_state['accepted_passes']} "
-                      f"tokens={final_state['cumulative_generation_tokens']} "
-                      f"wall={elapsed:.1f}s", flush=True)
+        record = {
+            "task_id": task.id, "tier": tier, "pattern": "P22",
+            "func_name": task.func_name, "dependency_level": task.dependency_level,
+            "text": result.text, "reasoning_text": result.reasoning_text,
+            "transcript": final_state["transcript"],
+            "plan": final_state["tasks"],
+            "ledger": final_state["ledger"],
+            "subagent_runs": final_state["subagent_runs"],
+            "tool_calls_used": final_state["tool_calls_used"],
+            "accepted_passes_in_loop": final_state["accepted_passes"],
+            "prompt_tokens": final_state["cumulative_prompt_tokens"],
+            "generation_tokens": final_state["cumulative_generation_tokens"],
+            "prompt_tps": result.prompt_tps, "generation_tps": result.generation_tps,
+            "wall_clock_seconds": final_state["cumulative_wall_clock_seconds"],
+            "finish_reason": result.finish_reason,
+        }
+        return record, (
+            f"{task.id} tier={tier} "
+            f"subagents={final_state['subagent_runs']} "
+            f"tool_calls={final_state['tool_calls_used']} "
+            f"pass_in_loop={final_state['accepted_passes']} "
+            f"tokens={final_state['cumulative_generation_tokens']} "
+            f"wall={elapsed:.1f}s"
+        )
+
+    run_generations(tasks, TIERS, done, output_path, total, work)
 
 
 if __name__ == "__main__":
