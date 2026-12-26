@@ -1,0 +1,377 @@
+25 Ara 2026 Cum +03 23:29:03 === queue2 start; waiting for in-flight runner (p00cc) ===
+26 Ara 2026 Cmt +03 04:11:47 p00cc rows=90
+
+=== p00cc_lfm3-1.7b_smoke.jsonl: 90 generations scored ===
+Execution Pass@1 (overall): 22/90 = 24.4%
+Per-test pass rate (secondary; strict focal/no-real-pass rules not applied per test): 87/251 tests = 34.7%; mean per module = 28.5% over 90 modules
+
+By tier:
+  A: 8/30 = 26.7%
+  B: 9/30 = 30.0%
+  C: 5/30 = 16.7%
+By dependency level:
+  L0: 8/24 = 33.3%
+  L1: 9/24 = 37.5%
+  L2: 5/21 = 23.8%
+  L3: 0/21 = 0.0%
+Failure reasons (incl. 'pass' for successes):
+  test_failed: 65
+  pass: 22
+  import_error: 3
+
+Non-trivial Pass@1 (passed AND oracle class is WEAK/STRONG, static, no mutation testing): 21/90 = 23.3%
+Oracle class among passing tests (paper's taxonomy, static approximation):
+  STRONG: 8/22
+  WEAK: 13/22
+  NONE: 1/22
+
+Test smell prevalence (of 90 parseable generations):
+  assertion_roulette: 15/90 = 16.7%
+  eager_test: 5/90 = 5.6%
+  mystery_guest: 5/90 = 5.6%
+  magic_number_test: 4/90 = 4.4%
+  obscure_test: 0/90 = 0.0%
+  general_fixture: 0/90 = 0.0%
+  conditional_test_logic: 7/90 = 7.8%
+  fragile_test: 4/90 = 4.4%
+  unknown_test: 15/90 = 16.7%
+  trivial_assertion: 49/90 = 54.4%
+  duplicated_setup: 24/90 = 26.7%
+
+Focal-function line coverage (mean over 89 generations with measurable coverage, both passing and failing):
+  371/995 lines = 37.3%
+
+Mutation score (from-scratch, bounded to 22 passing generations with mutable sites, max 7.7 mutants/generation avg):
+  42/169 mutants killed = 24.9%
+
+Per-row verdicts written to experiments/p00cc_lfm3-1.7b_smoke.verdicts.jsonl
+--- paired: p00 -> p00cc ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 9  new 22
+flips: +15 / -2  sign-test p=0.0023 (two-sided, uncorrected)
+reasons base: {'test_failed': 49, 'focal_not_executed': 16, 'import_error': 15, 'pass': 9, 'no_code_block': 1}
+reasons new: {'test_failed': 65, 'pass': 22, 'import_error': 3}
+per-test pass rate: base 41.8%  new 34.7%
+26 Ara 2026 Cmt +03 04:13:22 === BENCH batch 1/2/4/8 ===
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2922.30it/s]
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2895.53it/s]
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2767.36it/s]
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2564.75it/s]
+  B  tokens     sec   tok/s  speedup  peak GB
+  1    4096   147.2    27.8    1.00x     3.37
+  2    4096    73.2    55.9    2.01x     3.38
+  4    4096    38.4   106.7    3.83x     6.80
+  8    4096    21.6   189.4    6.81x    10.30
+26 Ara 2026 Cmt +03 04:18:12 === RUN p00b4 (attempt 1) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 0 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 3520.05it/s]
+parallel: 5 workers over 90 generations
+[1/90] rwt2_1da9d503f7bb tier=C tokens=3308 tps=27.3 wall=122.4s finish=stop
+[2/90] rwt2_1da9d503f7bb tier=B tokens=4096 tps=27.0 wall=152.3s finish=stop
+[3/90] rwt2_1da9d503f7bb tier=A tokens=4096 tps=27.0 wall=152.3s finish=stop
+[4/90] rwt2_38372942255c tier=A tokens=5323 tps=25.7 wall=207.5s finish=stop
+[5/90] rwt2_27767686474f tier=A tokens=11085 tps=26.0 wall=427.5s finish=stop
+[6/90] rwt2_27767686474f tier=B tokens=10260 tps=25.4 wall=527.1s finish=stop
+[7/90] rwt2_38372942255c tier=B tokens=8648 tps=24.5 wall=560.1s finish=stop
+[8/90] rwt2_27767686474f tier=C tokens=13994 tps=24.9 wall=591.1s finish=stop
+[9/90] rwt2_38372942255c tier=C tokens=7131 tps=24.5 wall=358.9s finish=stop
+[10/90] rwt2_c3cecdc1ff09 tier=A tokens=6811 tps=24.8 wall=374.4s finish=stop
+[11/90] rwt2_ae78eaf6b9f7 tier=B tokens=5909 tps=25.8 wall=312.4s finish=stop
+[12/90] rwt2_c3cecdc1ff09 tier=C tokens=8766 tps=25.8 wall=341.6s finish=stop
+[13/90] rwt2_c3cecdc1ff09 tier=B tokens=8788 tps=25.7 wall=527.0s finish=stop
+[14/90] rwt2_ae78eaf6b9f7 tier=A tokens=8984 tps=25.7 wall=354.6s finish=stop
+[15/90] rwt2_ae78eaf6b9f7 tier=C tokens=6580 tps=26.1 wall=481.3s finish=stop
+[16/90] rwt2_0cde1dfc1c11 tier=A tokens=9444 tps=25.8 wall=388.7s finish=stop
+[17/90] rwt2_0cde1dfc1c11 tier=B tokens=10348 tps=25.7 wall=402.6s finish=stop
+[18/90] rwt2_ddd85f02d9ee tier=A tokens=4633 tps=25.0 wall=400.7s finish=stop
+[19/90] rwt2_0cde1dfc1c11 tier=C tokens=10770 tps=25.7 wall=433.6s finish=stop
+[ERROR] rwt2_ddd85f02d9ee tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_ddd85f02d9ee tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_910927285dd0 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_910927285dd0 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_910927285dd0 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_7e61434b8338 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_7e61434b8338 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_9f8cc7f24703 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_7e61434b8338 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_9f8cc7f24703 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_9f8cc7f24703 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_61138d4c0847 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_61138d4c0847 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_61138d4c0847 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_163d4effb723 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_163d4effb723 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_163d4effb723 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_570eaa20b3d9 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_570eaa20b3d9 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_5c97a3dc9d25 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_570eaa20b3d9 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_5c97a3dc9d25 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3a43538335fb tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3a43538335fb tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_5c97a3dc9d25 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_354f47f132b4 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3a43538335fb tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_354f47f132b4 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_c430dd19ad31 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_354f47f132b4 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_c430dd19ad31 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_949afa411914 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_949afa411914 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_949afa411914 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_c430dd19ad31 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3ade07b5e9f9 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3ade07b5e9f9 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3ade07b5e9f9 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_651700ad3043 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_651700ad3043 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_218891a8ae7f tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_218891a8ae7f tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_90dddace1e79 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_218891a8ae7f tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_651700ad3043 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_90dddace1e79 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_90dddace1e79 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_b6312ef8c6dc tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_b6312ef8c6dc tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_b6312ef8c6dc tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_238daa8a05cf tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3874ea867139 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3874ea867139 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_238daa8a05cf tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3874ea867139 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_238daa8a05cf tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3c4119d291b2 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3c4119d291b2 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3c4119d291b2 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_12a782a830b8 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_49608b91b9ef tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_12a782a830b8 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_12a782a830b8 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_49608b91b9ef tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_49608b91b9ef tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_eb1891bc86df tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_eb1891bc86df tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_eb1891bc86df tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+Exception ignored in: <function BatchGenerator.__del__ at 0x1139d84a0>
+Traceback (most recent call last):
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+    self.close()
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+Exception ignored in: <function BatchGenerator.__del__ at 0x1139d84a0>
+Traceback (most recent call last):
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+    self.close()
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+Exception ignored in: <function BatchGenerator.__del__ at 0x1139d84a0>
+Traceback (most recent call last):
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+    self.close()
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+26 Ara 2026 Cmt +03 04:45:13 !!! p00b4 has 19/90 rows
+26 Ara 2026 Cmt +03 04:45:13 === RUN p00b4 (attempt 2) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 19 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2985.85it/s]
+parallel: 5 workers over 71 generations
+[20/90] rwt2_ddd85f02d9ee tier=B tokens=4489 tps=26.8 wall=168.1s finish=stop
+[21/90] rwt2_910927285dd0 tier=B tokens=9359 tps=26.0 wall=360.7s finish=stop
+[22/90] rwt2_ddd85f02d9ee tier=C tokens=11095 tps=25.8 wall=431.4s finish=stop
+[23/90] rwt2_910927285dd0 tier=A tokens=7486 tps=25.0 wall=467.4s finish=stop
+[24/90] rwt2_910927285dd0 tier=C tokens=12747 tps=25.6 wall=499.3s finish=stop
+[25/90] rwt2_7e61434b8338 tier=B tokens=5113 tps=25.5 wall=271.2s finish=stop
+[26/90] rwt2_7e61434b8338 tier=A tokens=8789 tps=25.3 wall=540.5s finish=stop
+[27/90] rwt2_9f8cc7f24703 tier=A tokens=6786 tps=25.8 wall=295.4s finish=stop
+[28/90] rwt2_7e61434b8338 tier=C tokens=8651 tps=25.6 wall=374.4s finish=stop
+[29/90] rwt2_9f8cc7f24703 tier=B tokens=4995 tps=25.5 wall=328.7s finish=stop
+[30/90] rwt2_61138d4c0847 tier=A tokens=4875 tps=26.1 wall=241.5s finish=stop
+[31/90] rwt2_61138d4c0847 tier=B tokens=4047 tps=26.2 wall=197.6s finish=stop
+[32/90] rwt2_61138d4c0847 tier=C tokens=7064 tps=25.7 wall=297.0s finish=stop
+[33/90] rwt2_9f8cc7f24703 tier=C tokens=10360 tps=25.6 wall=480.9s finish=stop
+[34/90] rwt2_163d4effb723 tier=A tokens=4520 tps=25.3 wall=300.9s finish=stop
+[35/90] rwt2_163d4effb723 tier=B tokens=6242 tps=25.5 wall=254.8s finish=stop
+[36/90] rwt2_570eaa20b3d9 tier=A tokens=5582 tps=26.2 wall=223.1s finish=stop
+[37/90] rwt2_163d4effb723 tier=C tokens=6362 tps=26.1 wall=386.7s finish=stop
+[38/90] rwt2_570eaa20b3d9 tier=B tokens=6056 tps=26.1 wall=248.2s finish=stop
+[39/90] rwt2_5c97a3dc9d25 tier=A tokens=7017 tps=25.5 wall=396.6s finish=stop
+[ERROR] rwt2_570eaa20b3d9 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_5c97a3dc9d25 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3a43538335fb tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_5c97a3dc9d25 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3a43538335fb tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3a43538335fb tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_354f47f132b4 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_c430dd19ad31 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+Exception ignored in: <function BatchGenerator.__del__ at 0x112f7c4a0>
+Traceback (most recent call last):
+[ERROR] rwt2_354f47f132b4 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+[ERROR] rwt2_354f47f132b4 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_c430dd19ad31 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_949afa411914 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+    self.close()
+[ERROR] rwt2_949afa411914 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+[ERROR] rwt2_949afa411914 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3ade07b5e9f9 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+[ERROR] rwt2_3ade07b5e9f9 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+Exception ignored in: <function BatchGenerator.__del__ at 0x112f7c4a0>
+Traceback (most recent call last):
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+[ERROR] rwt2_651700ad3043 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_3ade07b5e9f9 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+    self.close()
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+[ERROR] rwt2_651700ad3043 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_651700ad3043 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+[ERROR] rwt2_218891a8ae7f tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_218891a8ae7f tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[40/90] rwt2_218891a8ae7f tier=A tokens=3407 tps=27.1 wall=127.6s finish=stop
+[41/90] rwt2_90dddace1e79 tier=A tokens=4815 tps=26.9 wall=181.2s finish=stop
+[42/90] rwt2_90dddace1e79 tier=B tokens=4815 tps=26.9 wall=180.8s finish=stop
+[43/90] rwt2_c430dd19ad31 tier=C tokens=7402 tps=26.5 wall=281.2s finish=stop
+[44/90] rwt2_90dddace1e79 tier=C tokens=7118 tps=26.0 wall=401.3s finish=stop
+[45/90] rwt2_b6312ef8c6dc tier=B tokens=8927 tps=25.7 wall=348.1s finish=stop
+[46/90] rwt2_b6312ef8c6dc tier=A tokens=9499 tps=25.6 wall=425.1s finish=stop
+[47/90] rwt2_238daa8a05cf tier=A tokens=4926 tps=25.2 wall=316.0s finish=stop
+[48/90] rwt2_b6312ef8c6dc tier=C tokens=10739 tps=25.4 wall=523.4s finish=stop
+[49/90] rwt2_238daa8a05cf tier=C tokens=6029 tps=25.4 wall=260.8s finish=stop
+[50/90] rwt2_3874ea867139 tier=A tokens=5926 tps=25.4 wall=278.1s finish=stop
+[51/90] rwt2_238daa8a05cf tier=B tokens=9373 tps=25.3 wall=498.2s finish=stop
+[52/90] rwt2_3c4119d291b2 tier=A tokens=4189 tps=25.5 wall=204.7s finish=stop
+[53/90] rwt2_3874ea867139 tier=B tokens=7523 tps=25.6 wall=401.7s finish=stop
+[54/90] rwt2_3c4119d291b2 tier=B tokens=4942 tps=25.7 wall=261.6s finish=stop
+[55/90] rwt2_3c4119d291b2 tier=C tokens=4886 tps=25.3 wall=287.8s finish=stop
+[56/90] rwt2_3874ea867139 tier=C tokens=10845 tps=25.4 wall=513.1s finish=stop
+[57/90] rwt2_12a782a830b8 tier=A tokens=9262 tps=25.3 wall=370.0s finish=stop
+[58/90] rwt2_12a782a830b8 tier=B tokens=7904 tps=25.2 wall=407.2s finish=stop
+[59/90] rwt2_12a782a830b8 tier=C tokens=6600 tps=25.3 wall=356.2s finish=stop
+[60/90] rwt2_49608b91b9ef tier=A tokens=6396 tps=25.4 wall=281.5s finish=stop
+[61/90] rwt2_eb1891bc86df tier=A tokens=3697 tps=26.3 wall=183.3s finish=stop
+[ERROR] rwt2_49608b91b9ef tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_49608b91b9ef tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_eb1891bc86df tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_eb1891bc86df tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+Exception ignored in: <function BatchGenerator.__del__ at 0x112f7c4a0>
+Traceback (most recent call last):
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+    self.close()
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+Exception ignored in: <function BatchGenerator.__del__ at 0x112f7c4a0>
+Traceback (most recent call last):
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+    self.close()
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+Exception ignored in: <function BatchGenerator.__del__ at 0x112f7c4a0>
+Traceback (most recent call last):
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1660, in __del__
+    self.close()
+  File "/Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/.venv/lib/python3.11/site-packages/mlx_lm/generate.py", line 1655, in close
+    mx.synchronize(self._stream)
+RuntimeError: There is no Stream(gpu, 0) in current thread.
+26 Ara 2026 Cmt +03 05:39:06 !!! p00b4 has 61/90 rows
+26 Ara 2026 Cmt +03 05:39:06 === RUN p00b4 (attempt 3) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 61 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 3512.02it/s]
+parallel: 5 workers over 29 generations
+[62/90] rwt2_3a43538335fb tier=B tokens=5196 tps=26.7 wall=195.5s finish=stop
+[63/90] rwt2_5c97a3dc9d25 tier=C tokens=5402 tps=26.7 wall=203.6s finish=stop
+[64/90] rwt2_570eaa20b3d9 tier=C tokens=6618 tps=26.4 wall=250.7s finish=stop
+[65/90] rwt2_5c97a3dc9d25 tier=B tokens=7082 tps=26.4 wall=269.0s finish=stop
+[66/90] rwt2_3a43538335fb tier=C tokens=6508 tps=26.1 wall=257.7s finish=stop
+[67/90] rwt2_354f47f132b4 tier=A tokens=6071 tps=26.1 wall=280.2s finish=stop
+[68/90] rwt2_354f47f132b4 tier=B tokens=7045 tps=25.9 wall=290.2s finish=stop
+[69/90] rwt2_c430dd19ad31 tier=A tokens=1762 tps=25.2 wall=100.6s finish=stop
+[70/90] rwt2_3a43538335fb tier=A tokens=10010 tps=25.8 wall=584.0s finish=stop
+[71/90] rwt2_c430dd19ad31 tier=B tokens=4684 tps=25.8 wall=238.5s finish=stop
+[72/90] rwt2_949afa411914 tier=A tokens=6990 tps=25.6 wall=285.9s finish=stop
+[73/90] rwt2_949afa411914 tier=B tokens=6587 tps=25.6 wall=287.3s finish=stop
+[74/90] rwt2_354f47f132b4 tier=C tokens=10920 tps=25.4 wall=613.8s finish=stop
+[75/90] rwt2_949afa411914 tier=C tokens=5631 tps=25.4 wall=360.3s finish=stop
+[76/90] rwt2_3ade07b5e9f9 tier=B tokens=4225 tps=26.0 wall=177.0s finish=stop
+[77/90] rwt2_3ade07b5e9f9 tier=A tokens=4965 tps=25.9 wall=296.4s finish=stop
+[78/90] rwt2_3ade07b5e9f9 tier=C tokens=3852 tps=26.3 wall=188.1s finish=stop
+[79/90] rwt2_651700ad3043 tier=A tokens=4146 tps=26.6 wall=217.3s finish=stop
+[80/90] rwt2_218891a8ae7f tier=B tokens=4736 tps=26.6 wall=188.9s finish=stop
+[81/90] rwt2_651700ad3043 tier=B tokens=6080 tps=26.4 wall=289.8s finish=stop
+[82/90] rwt2_651700ad3043 tier=C tokens=7084 tps=26.3 wall=284.4s finish=stop
+[83/90] rwt2_218891a8ae7f tier=C tokens=5013 tps=26.0 wall=263.6s finish=stop
+[84/90] rwt2_eb1891bc86df tier=C tokens=5119 tps=26.1 wall=200.6s finish=stop
+[85/90] rwt2_eb1891bc86df tier=B tokens=5396 tps=26.1 wall=261.3s finish=stop
+[86/90] rwt2_49608b91b9ef tier=B tokens=7922 tps=25.9 wall=413.5s finish=stop
+[87/90] rwt2_49608b91b9ef tier=C tokens=7649 tps=25.9 wall=321.8s finish=stop
+[ERROR] rwt2_38a6c633f4a5 tier=A: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=B: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+[ERROR] rwt2_38a6c633f4a5 tier=C: batch engine failed: RuntimeError('[metal::malloc] Resource limit (499000) exceeded.')
+26 Ara 2026 Cmt +03 06:05:38 !!! p00b4 has 87/90 rows
+
+=== p00b4_lfm3-1.7b_smoke.jsonl: 87 generations scored ===
+Execution Pass@1 (overall): 7/87 = 8.0%
+Per-test pass rate (secondary; strict focal/no-real-pass rules not applied per test): 103/287 tests = 35.9%; mean per module = 28.8% over 87 modules
+
+By tier:
+  A: 3/29 = 10.3%
+  B: 2/29 = 6.9%
+  C: 2/29 = 6.9%
+By dependency level:
+  L0: 3/24 = 12.5%
+  L1: 4/24 = 16.7%
+  L2: 0/21 = 0.0%
+  L3: 0/18 = 0.0%
+Failure reasons (incl. 'pass' for successes):
+  test_failed: 58
+  import_error: 15
+  pass: 7
+  focal_not_executed: 7
+
+Non-trivial Pass@1 (passed AND oracle class is WEAK/STRONG, static, no mutation testing): 7/87 = 8.0%
+Oracle class among passing tests (paper's taxonomy, static approximation):
+  STRONG: 7/7
+
+Test smell prevalence (of 87 parseable generations):
+  assertion_roulette: 29/87 = 33.3%
+  eager_test: 5/87 = 5.7%
+  mystery_guest: 11/87 = 12.6%
+  magic_number_test: 14/87 = 16.1%
+  obscure_test: 3/87 = 3.4%
+  general_fixture: 1/87 = 1.1%
+  conditional_test_logic: 7/87 = 8.0%
+  fragile_test: 4/87 = 4.6%
+  unknown_test: 10/87 = 11.5%
+  trivial_assertion: 45/87 = 51.7%
+  duplicated_setup: 43/87 = 49.4%
+
+Focal-function line coverage (mean over 78 generations with measurable coverage, both passing and failing):
+  260/868 lines = 30.0%
+
+Mutation score (from-scratch, bounded to 7 passing generations with mutable sites, max 7.6 mutants/generation avg):
+  28/53 mutants killed = 52.8%
+
+Per-row verdicts written to experiments/p00b4_lfm3-1.7b_smoke.verdicts.jsonl
+--- paired: p00 (sequential) -> p00b4 (batch 4) ---
+paired rows=87 (unmatched: base 3, new 0)
+pass: base 9  new 7
+flips: +2 / -4  sign-test p=0.6875 (two-sided, uncorrected)
+reasons base: {'test_failed': 46, 'focal_not_executed': 16, 'import_error': 15, 'pass': 9, 'no_code_block': 1}
+reasons new: {'test_failed': 58, 'import_error': 15, 'focal_not_executed': 7, 'pass': 7}
+per-test pass rate: base 43.4%  new 35.9%
+26 Ara 2026 Cmt +03 06:06:30 === BATCH_VALIDATION_DONE; handing over to queue_2026-12-25.sh ===

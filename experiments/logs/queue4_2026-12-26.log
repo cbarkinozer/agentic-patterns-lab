@@ -1,0 +1,404 @@
+26 Ara 2026 Cmt +03 11:04:41 === queue4 start; waiting for in-flight runner (p01ntcc) ===
+26 Ara 2026 Cmt +03 11:08:11 === RUN(seq) p01ntcc react APL_CALL_CONTRACT=1 APL_MAX_TOOL_CALLS=0 (attempt 1) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 90 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 3089.62it/s]
+
+=== p01ntcc_lfm3-1.7b_smoke.jsonl: 90 generations scored ===
+Execution Pass@1 (overall): 25/90 = 27.8%
+Per-test pass rate (secondary; strict focal/no-real-pass rules not applied per test): 71/207 tests = 34.3%; mean per module = 29.6% over 90 modules
+
+By tier:
+  A: 8/30 = 26.7%
+  B: 9/30 = 30.0%
+  C: 8/30 = 26.7%
+By dependency level:
+  L0: 8/24 = 33.3%
+  L1: 12/24 = 50.0%
+  L2: 5/21 = 23.8%
+  L3: 0/21 = 0.0%
+Failure reasons (incl. 'pass' for successes):
+  test_failed: 64
+  pass: 25
+  import_error: 1
+
+Non-trivial Pass@1 (passed AND oracle class is WEAK/STRONG, static, no mutation testing): 16/90 = 17.8%
+Oracle class among passing tests (paper's taxonomy, static approximation):
+  STRONG: 9/25
+  WEAK: 7/25
+  NONE: 9/25
+
+Test smell prevalence (of 90 parseable generations):
+  assertion_roulette: 7/90 = 7.8%
+  eager_test: 4/90 = 4.4%
+  mystery_guest: 4/90 = 4.4%
+  magic_number_test: 2/90 = 2.2%
+  obscure_test: 0/90 = 0.0%
+  general_fixture: 0/90 = 0.0%
+  conditional_test_logic: 10/90 = 11.1%
+  fragile_test: 4/90 = 4.4%
+  unknown_test: 25/90 = 27.8%
+  trivial_assertion: 42/90 = 46.7%
+  duplicated_setup: 14/90 = 15.6%
+
+Focal-function line coverage (mean over 90 generations with measurable coverage, both passing and failing):
+  399/1011 lines = 39.5%
+
+Mutation score (from-scratch, bounded to 25 passing generations with mutable sites, max 8.0 mutants/generation avg):
+  42/199 mutants killed = 21.1%
+
+Per-row verdicts written to /Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab/experiments/p01ntcc_lfm3-1.7b_smoke.verdicts.jsonl
+26 Ara 2026 Cmt +03 11:09:59 === DONE p01ntcc (unique rows=90) ===
+--- paired: p01nt -> p01ntcc ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 13  new 25
+flips: +14 / -2  sign-test p=0.0042 (two-sided, uncorrected)
+reasons base: {'test_failed': 43, 'focal_not_executed': 17, 'import_error': 16, 'pass': 13, 'no_tests_collected': 1}
+reasons new: {'test_failed': 64, 'pass': 25, 'import_error': 1}
+per-test pass rate: base 39.6%  new 34.3%
+26 Ara 2026 Cmt +03 11:09:59 === CC_PROBE_DONE ===
+26 Ara 2026 Cmt +03 11:09:59 === RUN(b4) p00ccb4 single_shot APL_CALL_CONTRACT=1 (attempt 1) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 0 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 3474.20it/s]
+parallel: 5 workers over 90 generations
+[1/90] rwt2_1da9d503f7bb tier=B tokens=3173 tps=27.2 wall=116.9s finish=stop
+[2/90] rwt2_1da9d503f7bb tier=A tokens=4561 tps=27.1 wall=170.0s finish=stop
+[3/90] rwt2_1da9d503f7bb tier=C tokens=3468 tps=26.1 wall=250.0s finish=stop
+[4/90] rwt2_27767686474f tier=B tokens=11912 tps=25.8 wall=462.8s finish=stop
+[5/90] rwt2_27767686474f tier=A tokens=11912 tps=25.8 wall=462.8s finish=stop
+[6/90] rwt2_38372942255c tier=A tokens=5551 tps=24.8 wall=304.1s finish=stop
+[7/90] rwt2_27767686474f tier=C tokens=9938 tps=25.1 wall=448.8s finish=stop
+[8/90] rwt2_38372942255c tier=B tokens=6259 tps=25.7 wall=456.5s finish=stop
+[9/90] rwt2_c3cecdc1ff09 tier=B tokens=3697 tps=26.0 wall=233.6s finish=stop
+[10/90] rwt2_c3cecdc1ff09 tier=A tokens=6609 tps=25.7 wall=268.6s finish=stop
+[11/90] rwt2_38372942255c tier=C tokens=9354 tps=23.6 wall=397.5s finish=stop
+[12/90] rwt2_ae78eaf6b9f7 tier=A tokens=3463 tps=20.7 wall=168.7s finish=stop
+[13/90] rwt2_c3cecdc1ff09 tier=C tokens=3663 tps=20.9 wall=316.2s finish=stop
+[14/90] rwt2_ae78eaf6b9f7 tier=B tokens=4621 tps=22.0 wall=233.4s finish=stop
+[15/90] rwt2_0cde1dfc1c11 tier=B tokens=4765 tps=26.5 wall=186.6s finish=stop
+[16/90] rwt2_0cde1dfc1c11 tier=C tokens=5326 tps=26.0 wall=264.2s finish=stop
+[17/90] rwt2_0cde1dfc1c11 tier=A tokens=8507 tps=26.0 wall=342.7s finish=stop
+[18/90] rwt2_ae78eaf6b9f7 tier=C tokens=9124 tps=25.9 wall=480.8s finish=stop
+[19/90] rwt2_ddd85f02d9ee tier=A tokens=8008 tps=25.5 wall=434.7s finish=stop
+[20/90] rwt2_910927285dd0 tier=A tokens=4597 tps=25.7 wall=187.8s finish=stop
+[21/90] rwt2_ddd85f02d9ee tier=B tokens=6457 tps=25.5 wall=337.6s finish=stop
+[22/90] rwt2_910927285dd0 tier=B tokens=3963 tps=25.6 wall=318.7s finish=stop
+[23/90] rwt2_ddd85f02d9ee tier=C tokens=10352 tps=25.5 wall=463.0s finish=stop
+[24/90] rwt2_910927285dd0 tier=C tokens=6797 tps=25.4 wall=282.7s finish=stop
+[25/90] rwt2_7e61434b8338 tier=A tokens=7744 tps=25.4 wall=313.0s finish=stop
+[26/90] rwt2_7e61434b8338 tier=B tokens=7019 tps=25.5 wall=406.7s finish=stop
+[27/90] rwt2_9f8cc7f24703 tier=A tokens=3837 tps=25.8 wall=198.5s finish=stop
+[28/90] rwt2_9f8cc7f24703 tier=B tokens=3160 tps=25.9 wall=167.7s finish=stop
+[29/90] rwt2_7e61434b8338 tier=C tokens=8604 tps=25.7 wall=412.9s finish=stop
+[30/90] rwt2_61138d4c0847 tier=A tokens=4077 tps=25.8 wall=159.8s finish=stop
+[31/90] rwt2_61138d4c0847 tier=B tokens=3634 tps=25.7 wall=160.0s finish=stop
+[32/90] rwt2_163d4effb723 tier=A tokens=2959 tps=26.0 wall=135.9s finish=stop
+[33/90] rwt2_61138d4c0847 tier=C tokens=4475 tps=25.9 wall=290.6s finish=stop
+[34/90] rwt2_9f8cc7f24703 tier=C tokens=8827 tps=25.7 wall=445.5s finish=stop
+[35/90] rwt2_163d4effb723 tier=B tokens=5338 tps=25.8 wall=209.1s finish=stop
+[36/90] rwt2_570eaa20b3d9 tier=A tokens=3041 tps=26.1 wall=153.6s finish=stop
+[37/90] rwt2_570eaa20b3d9 tier=B tokens=4823 tps=26.2 wall=216.5s finish=stop
+[38/90] rwt2_570eaa20b3d9 tier=C tokens=6993 tps=25.9 wall=296.1s finish=stop
+[39/90] rwt2_163d4effb723 tier=C tokens=10482 tps=25.6 wall=521.1s finish=stop
+[40/90] rwt2_5c97a3dc9d25 tier=A tokens=6931 tps=25.5 wall=330.5s finish=stop
+[41/90] rwt2_5c97a3dc9d25 tier=B tokens=4347 tps=25.1 wall=273.2s finish=stop
+[42/90] rwt2_5c97a3dc9d25 tier=C tokens=4273 tps=26.1 wall=275.9s finish=stop
+[43/90] rwt2_3a43538335fb tier=B tokens=6788 tps=26.3 wall=275.6s finish=stop
+[44/90] rwt2_354f47f132b4 tier=A tokens=4958 tps=25.7 wall=295.5s finish=stop
+[45/90] rwt2_3a43538335fb tier=A tokens=11287 tps=25.7 wall=482.5s finish=stop
+[46/90] rwt2_354f47f132b4 tier=B tokens=5191 tps=24.8 wall=364.8s finish=stop
+[47/90] rwt2_3a43538335fb tier=C tokens=12300 tps=25.6 wall=482.4s finish=stop
+[48/90] rwt2_354f47f132b4 tier=C tokens=5435 tps=24.9 wall=256.4s finish=stop
+[49/90] rwt2_c430dd19ad31 tier=A tokens=5358 tps=25.8 wall=333.6s finish=stop
+[50/90] rwt2_949afa411914 tier=A tokens=4587 tps=26.3 wall=206.9s finish=stop
+[51/90] rwt2_c430dd19ad31 tier=C tokens=5905 tps=26.3 wall=239.0s finish=stop
+[52/90] rwt2_c430dd19ad31 tier=B tokens=6319 tps=26.1 wall=288.1s finish=stop
+[53/90] rwt2_949afa411914 tier=B tokens=6909 tps=26.2 wall=379.1s finish=stop
+[54/90] rwt2_3ade07b5e9f9 tier=B tokens=6822 tps=26.1 wall=264.9s finish=stop
+[55/90] rwt2_949afa411914 tier=C tokens=8328 tps=25.9 wall=380.6s finish=stop
+[56/90] rwt2_3ade07b5e9f9 tier=A tokens=8826 tps=25.9 wall=359.4s finish=stop
+[57/90] rwt2_651700ad3043 tier=B tokens=3518 tps=25.9 wall=174.5s finish=stop
+[58/90] rwt2_651700ad3043 tier=C tokens=2717 tps=26.0 wall=142.7s finish=stop
+[59/90] rwt2_651700ad3043 tier=A tokens=4680 tps=25.7 wall=260.7s finish=stop
+[60/90] rwt2_218891a8ae7f tier=B tokens=3434 tps=25.3 wall=142.4s finish=stop
+[61/90] rwt2_218891a8ae7f tier=A tokens=4085 tps=25.2 wall=260.4s finish=stop
+[62/90] rwt2_3ade07b5e9f9 tier=C tokens=11480 tps=25.4 wall=635.6s finish=stop
+[63/90] rwt2_218891a8ae7f tier=C tokens=5848 tps=25.3 wall=232.9s finish=stop
+[64/90] rwt2_b6312ef8c6dc tier=A tokens=1829 tps=26.7 wall=108.8s finish=stop
+[65/90] rwt2_90dddace1e79 tier=B tokens=6332 tps=25.9 wall=264.1s finish=stop
+[66/90] rwt2_b6312ef8c6dc tier=B tokens=5234 tps=25.5 wall=274.1s finish=stop
+[67/90] rwt2_90dddace1e79 tier=A tokens=10018 tps=25.6 wall=526.2s finish=stop
+[68/90] rwt2_b6312ef8c6dc tier=C tokens=5763 tps=24.8 wall=331.1s finish=stop
+[69/90] rwt2_90dddace1e79 tier=C tokens=11697 tps=25.4 wall=498.2s finish=stop
+[70/90] rwt2_238daa8a05cf tier=A tokens=3677 tps=24.4 wall=257.5s finish=stop
+[71/90] rwt2_238daa8a05cf tier=B tokens=3766 tps=24.8 wall=172.9s finish=stop
+[72/90] rwt2_3874ea867139 tier=A tokens=3149 tps=26.7 wall=139.1s finish=stop
+[73/90] rwt2_3874ea867139 tier=B tokens=3233 tps=26.7 wall=124.7s finish=stop
+[74/90] rwt2_3c4119d291b2 tier=B tokens=2992 tps=25.9 wall=122.4s finish=stop
+[75/90] rwt2_238daa8a05cf tier=C tokens=6964 tps=26.1 wall=371.8s finish=stop
+[76/90] rwt2_3c4119d291b2 tier=A tokens=3371 tps=25.7 wall=223.1s finish=stop
+[77/90] rwt2_3874ea867139 tier=C tokens=6797 tps=26.1 wall=283.0s finish=stop
+[78/90] rwt2_3c4119d291b2 tier=C tokens=4659 tps=26.2 wall=293.7s finish=stop
+[79/90] rwt2_12a782a830b8 tier=A tokens=4541 tps=26.2 wall=178.9s finish=stop
+[80/90] rwt2_49608b91b9ef tier=A tokens=4152 tps=25.4 wall=295.2s finish=stop
+[81/90] rwt2_49608b91b9ef tier=B tokens=6008 tps=25.2 wall=239.5s finish=stop
+[82/90] rwt2_12a782a830b8 tier=B tokens=10925 tps=25.6 wall=430.8s finish=stop
+[83/90] rwt2_12a782a830b8 tier=C tokens=12167 tps=25.4 wall=517.1s finish=stop
+[84/90] rwt2_eb1891bc86df tier=B tokens=4421 tps=25.2 wall=194.4s finish=stop
+[85/90] rwt2_eb1891bc86df tier=A tokens=6013 tps=25.1 wall=315.6s finish=stop
+[86/90] rwt2_49608b91b9ef tier=C tokens=9190 tps=25.0 wall=530.2s finish=stop
+[87/90] rwt2_eb1891bc86df tier=C tokens=4762 tps=25.5 wall=276.4s finish=stop
+[88/90] rwt2_38a6c633f4a5 tier=A tokens=5392 tps=26.2 wall=291.8s finish=stop
+[89/90] rwt2_38a6c633f4a5 tier=B tokens=7221 tps=26.9 wall=313.7s finish=stop
+[90/90] rwt2_38a6c633f4a5 tier=C tokens=6101 tps=27.3 wall=275.5s finish=stop
+
+=== p00ccb4_lfm3-1.7b_smoke.jsonl: 90 generations scored ===
+Execution Pass@1 (overall): 24/90 = 26.7%
+Per-test pass rate (secondary; strict focal/no-real-pass rules not applied per test): 93/260 tests = 35.8%; mean per module = 28.6% over 90 modules
+
+By tier:
+  A: 7/30 = 23.3%
+  B: 9/30 = 30.0%
+  C: 8/30 = 26.7%
+By dependency level:
+  L0: 8/24 = 33.3%
+  L1: 11/24 = 45.8%
+  L2: 5/21 = 23.8%
+  L3: 0/21 = 0.0%
+Failure reasons (incl. 'pass' for successes):
+  test_failed: 63
+  pass: 24
+  import_error: 3
+
+Non-trivial Pass@1 (passed AND oracle class is WEAK/STRONG, static, no mutation testing): 21/90 = 23.3%
+Oracle class among passing tests (paper's taxonomy, static approximation):
+  STRONG: 11/24
+  WEAK: 10/24
+  NONE: 3/24
+
+Test smell prevalence (of 90 parseable generations):
+  assertion_roulette: 20/90 = 22.2%
+  eager_test: 5/90 = 5.6%
+  mystery_guest: 4/90 = 4.4%
+  magic_number_test: 6/90 = 6.7%
+  obscure_test: 0/90 = 0.0%
+  general_fixture: 0/90 = 0.0%
+  conditional_test_logic: 7/90 = 7.8%
+  fragile_test: 4/90 = 4.4%
+  unknown_test: 14/90 = 15.6%
+  trivial_assertion: 51/90 = 56.7%
+  duplicated_setup: 14/90 = 15.6%
+
+Focal-function line coverage (mean over 88 generations with measurable coverage, both passing and failing):
+  387/990 lines = 39.1%
+
+Mutation score (from-scratch, bounded to 24 passing generations with mutable sites, max 8.0 mutants/generation avg):
+  48/192 mutants killed = 25.0%
+
+Per-row verdicts written to /Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/experiments/p00ccb4_lfm3-1.7b_smoke.verdicts.jsonl
+26 Ara 2026 Cmt +03 12:43:11 === DONE p00ccb4 (unique rows=90) ===
+--- paired: p00cc(seq) -> p00ccb4 ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 22  new 24
+flips: +4 / -2  sign-test p=0.6875 (two-sided, uncorrected)
+reasons base: {'test_failed': 65, 'pass': 22, 'import_error': 3}
+reasons new: {'test_failed': 63, 'pass': 24, 'import_error': 3}
+per-test pass rate: base 34.7%  new 35.8%
+--- paired: p00(seq) -> p00ccb4 ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 9  new 24
+flips: +17 / -2  sign-test p=0.0007 (two-sided, uncorrected)
+reasons base: {'test_failed': 49, 'focal_not_executed': 16, 'import_error': 15, 'pass': 9, 'no_code_block': 1}
+reasons new: {'test_failed': 63, 'pass': 24, 'import_error': 3}
+per-test pass rate: base 41.8%  new 35.8%
+26 Ara 2026 Cmt +03 12:43:11 === RUN(b4) p09ccb4 best_of_n APL_CALL_CONTRACT=1 APL_BEST_OF_N=3 (attempt 1) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 0 already done (best-of-3)
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 3001.39it/s]
+parallel: 5 workers over 90 generations
+[1/90] rwt2_1da9d503f7bb tier=B selected=0 num_passed=3/3 tokens=7948 wall=411.4s finish=stop
+[2/90] rwt2_1da9d503f7bb tier=A selected=0 num_passed=3/3 tokens=8664 wall=489.4s finish=stop
+[3/90] rwt2_1da9d503f7bb tier=C selected=0 num_passed=3/3 tokens=10978 wall=509.9s finish=stop
+[4/90] rwt2_27767686474f tier=B selected=0 num_passed=2/3 tokens=28304 wall=1387.6s finish=stop
+[5/90] rwt2_27767686474f tier=A selected=0 num_passed=1/3 tokens=35247 wall=1550.8s finish=stop
+[6/90] rwt2_38372942255c tier=A selected=0 num_passed=0/3 tokens=21785 wall=1083.7s finish=stop
+[7/90] rwt2_27767686474f tier=C selected=0 num_passed=1/3 tokens=27006 wall=1428.5s finish=stop
+[8/90] rwt2_38372942255c tier=B selected=0 num_passed=0/3 tokens=21503 wall=1353.7s finish=stop
+[9/90] rwt2_ae78eaf6b9f7 tier=A selected=0 num_passed=3/3 tokens=11644 wall=689.3s finish=stop
+[10/90] rwt2_c3cecdc1ff09 tier=A selected=0 num_passed=0/3 tokens=19925 wall=1103.9s finish=stop
+[11/90] rwt2_c3cecdc1ff09 tier=B selected=0 num_passed=0/3 tokens=20238 wall=1354.3s finish=stop
+[12/90] rwt2_ae78eaf6b9f7 tier=B selected=0 num_passed=3/3 tokens=10036 wall=522.4s finish=stop
+[13/90] rwt2_38372942255c tier=C selected=0 num_passed=1/3 tokens=33549 wall=1813.1s finish=stop
+[14/90] rwt2_c3cecdc1ff09 tier=C selected=0 num_passed=0/3 tokens=28963 wall=1374.5s finish=stop
+[15/90] rwt2_ae78eaf6b9f7 tier=C selected=0 num_passed=3/3 tokens=19138 wall=1001.4s finish=stop
+[16/90] rwt2_0cde1dfc1c11 tier=A selected=0 num_passed=0/3 tokens=18361 wall=863.6s finish=stop
+[17/90] rwt2_0cde1dfc1c11 tier=B selected=0 num_passed=0/3 tokens=13141 wall=852.3s finish=stop
+[18/90] rwt2_ddd85f02d9ee tier=A selected=0 num_passed=0/3 tokens=19672 wall=885.8s finish=stop
+[19/90] rwt2_0cde1dfc1c11 tier=C selected=1 num_passed=0/3 tokens=18112 wall=908.9s finish=stop
+[20/90] rwt2_910927285dd0 tier=A selected=0 num_passed=0/3 tokens=12272 wall=658.9s finish=stop
+[21/90] rwt2_ddd85f02d9ee tier=B selected=0 num_passed=0/3 tokens=21524 wall=963.3s finish=stop
+[22/90] rwt2_ddd85f02d9ee tier=C selected=0 num_passed=0/3 tokens=20617 wall=845.6s finish=stop
+[23/90] rwt2_910927285dd0 tier=B selected=0 num_passed=0/3 tokens=10917 wall=587.2s finish=stop
+[24/90] rwt2_910927285dd0 tier=C selected=2 num_passed=0/3 tokens=25758 wall=1321.3s finish=stop
+[25/90] rwt2_7e61434b8338 tier=B selected=0 num_passed=0/3 tokens=20603 wall=880.6s finish=stop
+[26/90] rwt2_9f8cc7f24703 tier=A selected=0 num_passed=0/3 tokens=16670 wall=915.1s finish=stop
+[27/90] rwt2_7e61434b8338 tier=A selected=0 num_passed=0/3 tokens=23265 wall=1173.0s finish=stop
+[28/90] rwt2_9f8cc7f24703 tier=B selected=0 num_passed=0/3 tokens=10252 wall=572.2s finish=stop
+[29/90] rwt2_7e61434b8338 tier=C selected=0 num_passed=0/3 tokens=30107 wall=1382.7s finish=stop
+[30/90] rwt2_61138d4c0847 tier=B selected=1 num_passed=3/3 tokens=16354 wall=757.8s finish=stop
+[31/90] rwt2_9f8cc7f24703 tier=C selected=0 num_passed=0/3 tokens=18419 wall=1027.3s finish=stop
+[32/90] rwt2_61138d4c0847 tier=A selected=1 num_passed=3/3 tokens=20982 wall=999.7s finish=stop
+[33/90] rwt2_61138d4c0847 tier=C selected=2 num_passed=3/3 tokens=15779 wall=727.7s finish=stop
+[34/90] rwt2_163d4effb723 tier=B selected=0 num_passed=3/3 tokens=12306 wall=589.5s finish=stop
+[35/90] rwt2_570eaa20b3d9 tier=A selected=0 num_passed=3/3 tokens=8720 wall=564.6s finish=stop
+[36/90] rwt2_163d4effb723 tier=A selected=0 num_passed=3/3 tokens=27874 wall=1220.4s finish=stop
+[37/90] rwt2_570eaa20b3d9 tier=B selected=0 num_passed=3/3 tokens=12775 wall=590.9s finish=stop
+[38/90] rwt2_163d4effb723 tier=C selected=0 num_passed=3/3 tokens=24557 wall=1115.6s finish=stop
+[39/90] rwt2_5c97a3dc9d25 tier=A selected=1 num_passed=0/3 tokens=11791 wall=616.2s finish=stop
+[40/90] rwt2_570eaa20b3d9 tier=C selected=0 num_passed=0/3 tokens=17525 wall=863.2s finish=stop
+[41/90] rwt2_5c97a3dc9d25 tier=B selected=1 num_passed=0/3 tokens=19623 wall=967.2s finish=stop
+[42/90] rwt2_5c97a3dc9d25 tier=C selected=0 num_passed=2/3 tokens=26944 wall=1122.9s finish=stop
+[43/90] rwt2_3a43538335fb tier=A selected=1 num_passed=2/3 tokens=26398 wall=1224.9s finish=stop
+[44/90] rwt2_3a43538335fb tier=B selected=2 num_passed=1/3 tokens=19347 wall=1153.4s finish=stop
+[45/90] rwt2_354f47f132b4 tier=A selected=0 num_passed=0/3 tokens=22701 wall=1071.5s finish=stop
+[46/90] rwt2_3a43538335fb tier=C selected=2 num_passed=1/3 tokens=27488 wall=1522.6s finish=stop
+[47/90] rwt2_354f47f132b4 tier=B selected=0 num_passed=0/3 tokens=28625 wall=1271.7s finish=stop
+[48/90] rwt2_c430dd19ad31 tier=A selected=0 num_passed=0/3 tokens=17176 wall=932.9s finish=stop
+[49/90] rwt2_354f47f132b4 tier=C selected=0 num_passed=0/3 tokens=21962 wall=1111.7s finish=stop
+[50/90] rwt2_c430dd19ad31 tier=B selected=0 num_passed=0/3 tokens=18213 wall=895.3s finish=stop
+[51/90] rwt2_c430dd19ad31 tier=C selected=0 num_passed=0/3 tokens=17325 wall=760.2s finish=stop
+[52/90] rwt2_949afa411914 tier=A selected=0 num_passed=0/3 tokens=14320 wall=631.7s finish=stop
+[53/90] rwt2_949afa411914 tier=B selected=0 num_passed=0/3 tokens=15355 wall=651.6s finish=stop
+[54/90] rwt2_949afa411914 tier=C selected=0 num_passed=0/3 tokens=15642 wall=787.2s finish=stop
+[55/90] rwt2_3ade07b5e9f9 tier=A selected=0 num_passed=0/3 tokens=15325 wall=734.6s finish=stop
+[56/90] rwt2_651700ad3043 tier=A selected=0 num_passed=2/3 tokens=14736 wall=688.5s finish=stop
+[57/90] rwt2_3ade07b5e9f9 tier=B selected=0 num_passed=0/3 tokens=22506 wall=977.8s finish=stop
+[58/90] rwt2_651700ad3043 tier=B selected=0 num_passed=3/3 tokens=9194 wall=561.6s finish=stop
+[59/90] rwt2_651700ad3043 tier=C selected=0 num_passed=3/3 tokens=9825 wall=589.7s finish=stop
+[60/90] rwt2_3ade07b5e9f9 tier=C selected=0 num_passed=0/3 tokens=29106 wall=1366.6s finish=stop
+[61/90] rwt2_218891a8ae7f tier=B selected=0 num_passed=0/3 tokens=8978 wall=508.9s finish=stop
+[62/90] rwt2_218891a8ae7f tier=A selected=0 num_passed=0/3 tokens=11920 wall=563.9s finish=stop
+[63/90] rwt2_218891a8ae7f tier=C selected=0 num_passed=0/3 tokens=16337 wall=859.0s finish=stop
+[64/90] rwt2_90dddace1e79 tier=A selected=0 num_passed=2/3 tokens=21441 wall=1019.7s finish=stop
+[65/90] rwt2_b6312ef8c6dc tier=A selected=0 num_passed=0/3 tokens=15910 wall=779.7s finish=stop
+[66/90] rwt2_90dddace1e79 tier=C selected=0 num_passed=2/3 tokens=19923 wall=958.3s finish=stop
+[67/90] rwt2_b6312ef8c6dc tier=B selected=0 num_passed=0/3 tokens=13230 wall=714.1s finish=stop
+[68/90] rwt2_90dddace1e79 tier=B selected=0 num_passed=2/3 tokens=26755 wall=1219.6s finish=stop
+[69/90] rwt2_238daa8a05cf tier=A selected=0 num_passed=0/3 tokens=15450 wall=824.0s finish=stop
+[70/90] rwt2_b6312ef8c6dc tier=C selected=0 num_passed=0/3 tokens=22091 wall=918.9s finish=stop
+[71/90] rwt2_238daa8a05cf tier=B selected=0 num_passed=0/3 tokens=14762 wall=765.5s finish=stop
+[72/90] rwt2_3874ea867139 tier=A selected=0 num_passed=0/3 tokens=11455 wall=589.9s finish=stop
+[73/90] rwt2_238daa8a05cf tier=C selected=0 num_passed=0/3 tokens=20844 wall=952.3s finish=stop
+[74/90] rwt2_3c4119d291b2 tier=B selected=0 num_passed=0/3 tokens=10223 wall=446.1s finish=stop
+[75/90] rwt2_3c4119d291b2 tier=A selected=0 num_passed=0/3 tokens=9272 wall=508.3s finish=stop
+[76/90] rwt2_3874ea867139 tier=B selected=0 num_passed=0/3 tokens=11924 wall=624.6s finish=stop
+[77/90] rwt2_3874ea867139 tier=C selected=0 num_passed=0/3 tokens=17377 wall=811.8s finish=stop
+[78/90] rwt2_3c4119d291b2 tier=C selected=0 num_passed=0/3 tokens=14167 wall=830.0s finish=stop
+[79/90] rwt2_49608b91b9ef tier=A selected=0 num_passed=0/3 tokens=11139 wall=689.5s finish=stop
+[80/90] rwt2_12a782a830b8 tier=A selected=0 num_passed=0/3 tokens=22721 wall=999.9s finish=stop
+[81/90] rwt2_12a782a830b8 tier=C selected=2 num_passed=0/3 tokens=31302 wall=1396.7s finish=stop
+[82/90] rwt2_12a782a830b8 tier=B selected=0 num_passed=0/3 tokens=30823 wall=1442.8s finish=stop
+[83/90] rwt2_eb1891bc86df tier=A selected=0 num_passed=0/3 tokens=13711 wall=815.0s finish=stop
+[84/90] rwt2_49608b91b9ef tier=B selected=0 num_passed=0/3 tokens=20197 wall=1161.1s finish=stop
+[85/90] rwt2_49608b91b9ef tier=C selected=0 num_passed=0/3 tokens=26433 wall=1161.2s finish=stop
+[86/90] rwt2_eb1891bc86df tier=B selected=0 num_passed=0/3 tokens=16299 wall=713.2s finish=stop
+[87/90] rwt2_eb1891bc86df tier=C selected=0 num_passed=0/3 tokens=18866 wall=901.9s finish=stop
+[88/90] rwt2_38a6c633f4a5 tier=A selected=0 num_passed=0/3 tokens=14381 wall=691.2s finish=stop
+[89/90] rwt2_38a6c633f4a5 tier=B selected=0 num_passed=0/3 tokens=17447 wall=762.5s finish=stop
+[90/90] rwt2_38a6c633f4a5 tier=C selected=0 num_passed=0/3 tokens=24393 wall=913.1s finish=stop
+
+=== p09ccb4_lfm3-1.7b_smoke.jsonl: 90 generations scored ===
+Execution Pass@1 (overall): 27/90 = 30.0%
+Per-test pass rate (secondary; strict focal/no-real-pass rules not applied per test): 89/265 tests = 33.6%; mean per module = 32.0% over 90 modules
+
+By tier:
+  A: 9/30 = 30.0%
+  B: 9/30 = 30.0%
+  C: 9/30 = 30.0%
+By dependency level:
+  L0: 9/24 = 37.5%
+  L1: 12/24 = 50.0%
+  L2: 6/21 = 28.6%
+  L3: 0/21 = 0.0%
+Failure reasons (incl. 'pass' for successes):
+  test_failed: 60
+  pass: 27
+  import_error: 2
+  focal_not_executed: 1
+
+Non-trivial Pass@1 (passed AND oracle class is WEAK/STRONG, static, no mutation testing): 24/90 = 26.7%
+Oracle class among passing tests (paper's taxonomy, static approximation):
+  STRONG: 13/27
+  WEAK: 11/27
+  NONE: 3/27
+
+Test smell prevalence (of 90 parseable generations):
+  assertion_roulette: 15/90 = 16.7%
+  eager_test: 8/90 = 8.9%
+  mystery_guest: 4/90 = 4.4%
+  magic_number_test: 6/90 = 6.7%
+  obscure_test: 0/90 = 0.0%
+  general_fixture: 0/90 = 0.0%
+  conditional_test_logic: 7/90 = 7.8%
+  fragile_test: 7/90 = 7.8%
+  unknown_test: 13/90 = 14.4%
+  trivial_assertion: 56/90 = 62.2%
+  duplicated_setup: 18/90 = 20.0%
+
+Focal-function line coverage (mean over 90 generations with measurable coverage, both passing and failing):
+  398/1011 lines = 39.4%
+
+Mutation score (from-scratch, bounded to 27 passing generations with mutable sites, max 8.1 mutants/generation avg):
+  61/219 mutants killed = 27.9%
+
+Per-row verdicts written to /Users/cbarkinozer/Documents/GitHub/agentic-patterns-lab-batch/experiments/p09ccb4_lfm3-1.7b_smoke.verdicts.jsonl
+26 Ara 2026 Cmt +03 17:28:41 === DONE p09ccb4 (unique rows=90) ===
+--- paired: p00ccb4 -> p09ccb4 (same engine) ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 24  new 27
+flips: +5 / -2  sign-test p=0.4531 (two-sided, uncorrected)
+reasons base: {'test_failed': 63, 'pass': 24, 'import_error': 3}
+reasons new: {'test_failed': 60, 'pass': 27, 'import_error': 2, 'focal_not_executed': 1}
+per-test pass rate: base 35.8%  new 33.6%
+--- paired: p00cc(seq) -> p09ccb4 ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 22  new 27
+flips: +6 / -1  sign-test p=0.1250 (two-sided, uncorrected)
+reasons base: {'test_failed': 65, 'pass': 22, 'import_error': 3}
+reasons new: {'test_failed': 60, 'pass': 27, 'import_error': 2, 'focal_not_executed': 1}
+per-test pass rate: base 34.7%  new 33.6%
+--- paired: p09(seq) -> p09ccb4 ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 14  new 27
+flips: +13 / -0  sign-test p=0.0002 (two-sided, uncorrected)
+reasons base: {'test_failed': 40, 'focal_not_executed': 27, 'pass': 14, 'import_error': 9}
+reasons new: {'test_failed': 60, 'pass': 27, 'import_error': 2, 'focal_not_executed': 1}
+per-test pass rate: base 46.2%  new 33.6%
+26 Ara 2026 Cmt +03 17:28:41 === RUN(b4) p06ccb4 execution_feedback APL_CALL_CONTRACT=1 APL_MAX_REPAIR_ROUNDS=2 (attempt 1) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 0 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2703.31it/s]
+parallel: 5 workers over 90 generations
+[1/90] rwt2_1da9d503f7bb tier=A rounds=1 passed_in_loop=True tokens=3173 wall=117.9s finish=stop
+[2/90] rwt2_1da9d503f7bb tier=B rounds=1 passed_in_loop=True tokens=4561 wall=170.8s finish=stop
+[3/90] rwt2_1da9d503f7bb tier=C rounds=1 passed_in_loop=True tokens=3468 wall=251.2s finish=stop
+[4/90] rwt2_27767686474f tier=A rounds=1 passed_in_loop=True tokens=11912 wall=496.0s finish=stop
+[5/90] rwt2_27767686474f tier=B rounds=1 passed_in_loop=True tokens=11912 wall=496.0s finish=stop
+[6/90] rwt2_27767686474f tier=C rounds=2 passed_in_loop=True tokens=20496 wall=1032.7s finish=stop
+[7/90] rwt2_c3cecdc1ff09 tier=A rounds=3 passed_in_loop=False tokens=25504 wall=1340.0s finish=stop
+[8/90] rwt2_38372942255c tier=A rounds=3 passed_in_loop=False tokens=38185 wall=2085.9s finish=stop
+[9/90] rwt2_38372942255c tier=C rounds=3 passed_in_loop=False tokens=34571 wall=1926.8s finish=stop
+[10/90] rwt2_ae78eaf6b9f7 tier=A rounds=1 passed_in_loop=True tokens=3285 wall=254.9s finish=stop
+[11/90] rwt2_ae78eaf6b9f7 tier=B rounds=1 passed_in_loop=True tokens=4155 wall=275.3s finish=stop
+[12/90] rwt2_ae78eaf6b9f7 tier=C rounds=1 passed_in_loop=True tokens=4951 wall=308.1s finish=stop
+[13/90] rwt2_38372942255c tier=B rounds=3 passed_in_loop=False tokens=36419 wall=2609.4s finish=stop
+[14/90] rwt2_c3cecdc1ff09 tier=B rounds=3 passed_in_loop=False tokens=35327 wall=2054.6s finish=stop
+[15/90] rwt2_c3cecdc1ff09 tier=C rounds=3 passed_in_loop=False tokens=31047 wall=1555.1s finish=stop
+[16/90] rwt2_0cde1dfc1c11 tier=A rounds=3 passed_in_loop=False tokens=29699 wall=1505.4s finish=stop
+[17/90] rwt2_ddd85f02d9ee tier=A rounds=3 passed_in_loop=False tokens=24836 wall=1184.7s finish=stop
+[18/90] rwt2_0cde1dfc1c11 tier=C rounds=3 passed_in_loop=True tokens=24102 wall=1617.5s finish=stop
+[19/90] rwt2_0cde1dfc1c11 tier=B rounds=3 passed_in_loop=False tokens=36638 wall=1741.1s finish=stop
+[20/90] rwt2_910927285dd0 tier=A rounds=2 passed_in_loop=True tokens=10337 wall=598.3s finish=stop
+[21/90] rwt2_ddd85f02d9ee tier=B rounds=3 passed_in_loop=False tokens=22876 wall=1662.3s finish=stop
+[22/90] rwt2_910927285dd0 tier=C rounds=3 passed_in_loop=False tokens=16143 wall=813.7s finish=stop
+[23/90] rwt2_910927285dd0 tier=B rounds=3 passed_in_loop=False tokens=24084 wall=1324.8s finish=stop
+[24/90] rwt2_ddd85f02d9ee tier=C rounds=3 passed_in_loop=False tokens=37140 wall=2123.0s finish=stop
+[25/90] rwt2_7e61434b8338 tier=B rounds=3 passed_in_loop=True tokens=25737 wall=1399.4s finish=stop
+26 Ara 2026 Cmt +03 19:20:17 === STOPPED BY USER: queue4 + p06ccb4 at 25/90 (all rows valid) ===

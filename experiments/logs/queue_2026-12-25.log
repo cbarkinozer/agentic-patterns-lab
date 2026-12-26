@@ -1,0 +1,151 @@
+25 Ara 2026 Cum +03 22:53:47 === queue start; waiting for any in-flight runner ===
+26 Ara 2026 Cmt +03 06:06:30 === queue start; waiting for any in-flight runner ===
+26 Ara 2026 Cmt +03 06:06:30 === RUN p00cc lfm3-1.7b single_shot APL_CALL_CONTRACT=1 (attempt 1) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 90 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 3072.34it/s]
+
+=== p00cc_lfm3-1.7b_smoke.jsonl: 90 generations scored ===
+Execution Pass@1 (overall): 22/90 = 24.4%
+Per-test pass rate (secondary; strict focal/no-real-pass rules not applied per test): 87/251 tests = 34.7%; mean per module = 28.5% over 90 modules
+
+By tier:
+  A: 8/30 = 26.7%
+  B: 9/30 = 30.0%
+  C: 5/30 = 16.7%
+By dependency level:
+  L0: 8/24 = 33.3%
+  L1: 9/24 = 37.5%
+  L2: 5/21 = 23.8%
+  L3: 0/21 = 0.0%
+Failure reasons (incl. 'pass' for successes):
+  test_failed: 65
+  pass: 22
+  import_error: 3
+
+Non-trivial Pass@1 (passed AND oracle class is WEAK/STRONG, static, no mutation testing): 21/90 = 23.3%
+Oracle class among passing tests (paper's taxonomy, static approximation):
+  STRONG: 8/22
+  WEAK: 13/22
+  NONE: 1/22
+
+Test smell prevalence (of 90 parseable generations):
+  assertion_roulette: 15/90 = 16.7%
+  eager_test: 5/90 = 5.6%
+  mystery_guest: 5/90 = 5.6%
+  magic_number_test: 4/90 = 4.4%
+  obscure_test: 0/90 = 0.0%
+  general_fixture: 0/90 = 0.0%
+  conditional_test_logic: 7/90 = 7.8%
+  fragile_test: 4/90 = 4.4%
+  unknown_test: 15/90 = 16.7%
+  trivial_assertion: 49/90 = 54.4%
+  duplicated_setup: 24/90 = 26.7%
+
+Focal-function line coverage (mean over 89 generations with measurable coverage, both passing and failing):
+  371/995 lines = 37.3%
+
+Mutation score (from-scratch, bounded to 22 passing generations with mutable sites, max 7.7 mutants/generation avg):
+  42/169 mutants killed = 24.9%
+
+Per-row verdicts written to experiments/p00cc_lfm3-1.7b_smoke.verdicts.jsonl
+26 Ara 2026 Cmt +03 06:08:07 === DONE p00cc lfm3-1.7b (unique rows=90) ===
+--- paired: p00 -> p00cc ---
+paired rows=90 (unmatched: base 0, new 0)
+pass: base 9  new 22
+flips: +15 / -2  sign-test p=0.0023 (two-sided, uncorrected)
+reasons base: {'test_failed': 49, 'focal_not_executed': 16, 'import_error': 15, 'pass': 9, 'no_code_block': 1}
+reasons new: {'test_failed': 65, 'pass': 22, 'import_error': 3}
+per-test pass rate: base 41.8%  new 34.7%
+26 Ara 2026 Cmt +03 06:08:07 === RUN p01ntcc lfm3-1.7b react APL_CALL_CONTRACT=1 APL_MAX_TOOL_CALLS=0 (attempt 1) ===
+model=lfm3-1.7b sample=smoke: 30 tasks x 3 tiers = 90 generations; 0 already done
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2481.44it/s]
+[1/90] rwt2_1da9d503f7bb tier=A tool_calls=0 tokens=2816 wall=100.6s finish=stop
+[2/90] rwt2_1da9d503f7bb tier=B tool_calls=0 tokens=2816 wall=100.6s finish=stop
+[3/90] rwt2_1da9d503f7bb tier=C tool_calls=0 tokens=2760 wall=98.9s finish=stop
+[4/90] rwt2_27767686474f tier=A tool_calls=0 tokens=7691 wall=276.8s finish=stop
+[5/90] rwt2_27767686474f tier=B tool_calls=0 tokens=7691 wall=277.2s finish=stop
+[6/90] rwt2_27767686474f tier=C tool_calls=0 tokens=9997 wall=361.4s finish=stop
+[7/90] rwt2_38372942255c tier=A tool_calls=0 tokens=8885 wall=320.3s finish=stop
+[8/90] rwt2_38372942255c tier=B tool_calls=0 tokens=8885 wall=320.2s finish=stop
+[9/90] rwt2_38372942255c tier=C tool_calls=0 tokens=13843 wall=503.2s finish=stop
+[10/90] rwt2_c3cecdc1ff09 tier=A tool_calls=0 tokens=9491 wall=342.6s finish=stop
+[11/90] rwt2_c3cecdc1ff09 tier=B tool_calls=0 tokens=9491 wall=342.5s finish=stop
+[12/90] rwt2_c3cecdc1ff09 tier=C tool_calls=0 tokens=8947 wall=322.7s finish=stop
+[13/90] rwt2_ae78eaf6b9f7 tier=A tool_calls=0 tokens=2392 wall=85.4s finish=stop
+[14/90] rwt2_ae78eaf6b9f7 tier=B tool_calls=0 tokens=2392 wall=85.4s finish=stop
+[15/90] rwt2_ae78eaf6b9f7 tier=C tool_calls=0 tokens=5591 wall=200.3s finish=stop
+[16/90] rwt2_0cde1dfc1c11 tier=A tool_calls=0 tokens=4518 wall=162.1s finish=stop
+[17/90] rwt2_0cde1dfc1c11 tier=B tool_calls=0 tokens=4518 wall=161.9s finish=stop
+[18/90] rwt2_0cde1dfc1c11 tier=C tool_calls=0 tokens=6776 wall=243.4s finish=stop
+[19/90] rwt2_ddd85f02d9ee tier=A tool_calls=0 tokens=7601 wall=273.6s finish=stop
+[20/90] rwt2_ddd85f02d9ee tier=B tool_calls=0 tokens=7601 wall=273.5s finish=stop
+[21/90] rwt2_ddd85f02d9ee tier=C tool_calls=0 tokens=6770 wall=243.3s finish=stop
+[22/90] rwt2_910927285dd0 tier=A tool_calls=0 tokens=4288 wall=153.5s finish=stop
+[23/90] rwt2_910927285dd0 tier=B tool_calls=0 tokens=4288 wall=153.6s finish=stop
+[24/90] rwt2_910927285dd0 tier=C tool_calls=0 tokens=4077 wall=146.0s finish=stop
+[25/90] rwt2_7e61434b8338 tier=A tool_calls=0 tokens=4248 wall=152.0s finish=stop
+[26/90] rwt2_7e61434b8338 tier=B tool_calls=0 tokens=4248 wall=152.0s finish=stop
+[27/90] rwt2_7e61434b8338 tier=C tool_calls=0 tokens=7325 wall=263.4s finish=stop
+[28/90] rwt2_9f8cc7f24703 tier=A tool_calls=0 tokens=2174 wall=77.6s finish=stop
+[29/90] rwt2_9f8cc7f24703 tier=B tool_calls=0 tokens=2438 wall=87.1s finish=stop
+[30/90] rwt2_9f8cc7f24703 tier=C tool_calls=0 tokens=3728 wall=133.8s finish=stop
+[31/90] rwt2_61138d4c0847 tier=A tool_calls=0 tokens=2705 wall=96.6s finish=stop
+[32/90] rwt2_61138d4c0847 tier=B tool_calls=0 tokens=2705 wall=96.7s finish=stop
+[33/90] rwt2_61138d4c0847 tier=C tool_calls=0 tokens=4003 wall=143.3s finish=stop
+[34/90] rwt2_163d4effb723 tier=A tool_calls=0 tokens=10755 wall=388.7s finish=stop
+[35/90] rwt2_163d4effb723 tier=B tool_calls=0 tokens=10755 wall=389.1s finish=stop
+[36/90] rwt2_163d4effb723 tier=C tool_calls=0 tokens=5074 wall=181.9s finish=stop
+[37/90] rwt2_570eaa20b3d9 tier=A tool_calls=0 tokens=2137 wall=76.4s finish=stop
+[38/90] rwt2_570eaa20b3d9 tier=B tool_calls=0 tokens=2078 wall=74.3s finish=stop
+[39/90] rwt2_570eaa20b3d9 tier=C tool_calls=0 tokens=5598 wall=201.0s finish=stop
+[40/90] rwt2_5c97a3dc9d25 tier=A tool_calls=0 tokens=7802 wall=280.7s finish=stop
+[41/90] rwt2_5c97a3dc9d25 tier=B tool_calls=0 tokens=5689 wall=204.1s finish=stop
+[42/90] rwt2_5c97a3dc9d25 tier=C tool_calls=0 tokens=11855 wall=429.6s finish=stop
+[43/90] rwt2_3a43538335fb tier=A tool_calls=0 tokens=6817 wall=244.9s finish=stop
+[44/90] rwt2_3a43538335fb tier=B tool_calls=0 tokens=6817 wall=244.9s finish=stop
+[45/90] rwt2_3a43538335fb tier=C tool_calls=0 tokens=5343 wall=191.7s finish=stop
+[46/90] rwt2_354f47f132b4 tier=A tool_calls=0 tokens=12049 wall=436.5s finish=stop
+[47/90] rwt2_354f47f132b4 tier=B tool_calls=0 tokens=7479 wall=269.2s finish=stop
+[48/90] rwt2_354f47f132b4 tier=C tool_calls=0 tokens=7860 wall=282.9s finish=stop
+[49/90] rwt2_c430dd19ad31 tier=A tool_calls=0 tokens=3576 wall=127.8s finish=stop
+[50/90] rwt2_c430dd19ad31 tier=B tool_calls=0 tokens=3576 wall=127.8s finish=stop
+[51/90] rwt2_c430dd19ad31 tier=C tool_calls=0 tokens=2146 wall=76.6s finish=stop
+[52/90] rwt2_949afa411914 tier=A tool_calls=0 tokens=3946 wall=141.5s finish=stop
+[53/90] rwt2_949afa411914 tier=B tool_calls=0 tokens=3946 wall=141.1s finish=stop
+[54/90] rwt2_949afa411914 tier=C tool_calls=0 tokens=6205 wall=222.6s finish=stop
+[55/90] rwt2_3ade07b5e9f9 tier=A tool_calls=0 tokens=4118 wall=147.4s finish=stop
+[56/90] rwt2_3ade07b5e9f9 tier=B tool_calls=0 tokens=4118 wall=147.4s finish=stop
+[57/90] rwt2_3ade07b5e9f9 tier=C tool_calls=0 tokens=5916 wall=212.3s finish=stop
+[58/90] rwt2_651700ad3043 tier=A tool_calls=0 tokens=3908 wall=139.8s finish=stop
+[59/90] rwt2_651700ad3043 tier=B tool_calls=0 tokens=3908 wall=139.9s finish=stop
+[60/90] rwt2_651700ad3043 tier=C tool_calls=0 tokens=4330 wall=155.0s finish=stop
+[61/90] rwt2_218891a8ae7f tier=A tool_calls=0 tokens=5285 wall=189.4s finish=stop
+[62/90] rwt2_218891a8ae7f tier=B tool_calls=0 tokens=5285 wall=189.3s finish=stop
+[63/90] rwt2_218891a8ae7f tier=C tool_calls=0 tokens=3315 wall=118.5s finish=stop
+[64/90] rwt2_90dddace1e79 tier=A tool_calls=0 tokens=1448 wall=51.6s finish=stop
+[65/90] rwt2_90dddace1e79 tier=B tool_calls=0 tokens=1448 wall=51.7s finish=stop
+[66/90] rwt2_90dddace1e79 tier=C tool_calls=0 tokens=2890 wall=103.2s finish=stop
+[67/90] rwt2_b6312ef8c6dc tier=A tool_calls=0 tokens=3041 wall=108.7s finish=stop
+[68/90] rwt2_b6312ef8c6dc tier=B tool_calls=0 tokens=10060 wall=363.2s finish=stop
+[69/90] rwt2_b6312ef8c6dc tier=C tool_calls=0 tokens=7904 wall=284.5s finish=stop
+[70/90] rwt2_238daa8a05cf tier=A tool_calls=0 tokens=4111 wall=147.3s finish=stop
+[71/90] rwt2_238daa8a05cf tier=B tool_calls=0 tokens=3538 wall=127.1s finish=stop
+[72/90] rwt2_238daa8a05cf tier=C tool_calls=0 tokens=2148 wall=77.2s finish=stop
+[73/90] rwt2_3874ea867139 tier=A tool_calls=0 tokens=6669 wall=242.4s finish=stop
+[74/90] rwt2_3874ea867139 tier=B tool_calls=0 tokens=6669 wall=238.8s finish=stop
+[75/90] rwt2_3874ea867139 tier=C tool_calls=0 tokens=9985 wall=382.7s finish=stop
+[76/90] rwt2_3c4119d291b2 tier=A tool_calls=0 tokens=2813 wall=158.8s finish=stop
+[77/90] rwt2_3c4119d291b2 tier=B tool_calls=0 tokens=2813 wall=135.1s finish=stop
+[78/90] rwt2_3c4119d291b2 tier=C tool_calls=0 tokens=6738 wall=384.8s finish=stop
+[79/90] rwt2_12a782a830b8 tier=A tool_calls=0 tokens=2008 wall=113.5s finish=stop
+[80/90] rwt2_12a782a830b8 tier=B tool_calls=0 tokens=3423 wall=159.3s finish=stop
+[81/90] rwt2_12a782a830b8 tier=C tool_calls=0 tokens=5088 wall=307.5s finish=stop
+[82/90] rwt2_49608b91b9ef tier=A tool_calls=0 tokens=2784 wall=158.3s finish=stop
+[83/90] rwt2_49608b91b9ef tier=B tool_calls=0 tokens=1942 wall=104.4s finish=stop
+[84/90] rwt2_49608b91b9ef tier=C tool_calls=0 tokens=6071 wall=306.0s finish=stop
+[85/90] rwt2_eb1891bc86df tier=A tool_calls=0 tokens=3009 wall=159.1s finish=stop
+[86/90] rwt2_eb1891bc86df tier=B tool_calls=0 tokens=3125 wall=181.4s finish=stop
+[87/90] rwt2_eb1891bc86df tier=C tool_calls=0 tokens=4560 wall=309.4s finish=stop
+[88/90] rwt2_38a6c633f4a5 tier=A tool_calls=0 tokens=1793 wall=108.6s finish=stop
+[89/90] rwt2_38a6c633f4a5 tier=B tool_calls=0 tokens=2996 wall=108.0s finish=stop
+[90/90] rwt2_38a6c633f4a5 tier=C tool_calls=0 tokens=5499 wall=197.9s finish=stop

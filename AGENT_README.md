@@ -8,9 +8,94 @@ history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **STOPPED by user (2026-12-26 ~19:20):** queue4 and p06ccb4 (P06 + contract, B=4) stopped
+  at 25/90, all rows valid; the runner is resumable. Done in queue4: p01ntcc, p00ccb4, p09ccb4
+  (best so far: 27/90). Not started: old section B (sequential, contract OFF). Re-launching
+  queue4 as-is would also re-score the finished runs; resume only p06ccb4 + what follows.
+  Thermal guard left running (it only acts on runners).
+- **2026-12-26 results + queue3.** lfm3 **p00cc (P00 + call contract) = 22/90 vs P00 9/90, paired +15/-2,
+  sign p=0.0023** (first significant result; survives a x6 correction). focal_not_executed 16 -> 0,
+  import_error 15 -> 3. Clean batch bench (worktree): B1 27.8 tok/s, B2 2.01x, B4 3.83x (6.8 GB),
+  B8 6.81x (10.3 GB). Batch validation p00b4 is COMPROMISED: the engine dies with
+  `[metal::malloc] Resource limit (499000) exceeded` (Metal buffer COUNT, not bytes) after 20-40 rows,
+  and a fresh BatchGenerator then fails at once (so the leak is process-level, not in the generator).
+  87/90 rows: 7 vs 9, +2/-4, p 0.69; reasons shifted (focal_not_executed lost 11 / gained 2, p 0.022
+  uncorrected; `mymodule` imports 13 -> 23). Engine effect vs run-to-run noise is unresolved, so batch
+  runs are compared to a same-engine baseline (p00ccb4), not only to sequential runs.
+  **Leak fixed (worktree, uncommitted):** mlx-lm batch caches update bookkeeping arrays every step that
+  LFM3's decode graph never evaluates; an unevaluated chain keeps ~1 Metal buffer per step (~12/step at
+  B=4). Greedy + no penalty leaks the same (not our sampler); sequential does not. Fix: evaluate every
+  mx.array in the batch caches every 32 steps (`_eval_cache_state`), and gc the failed generator before
+  rebuilding. Repro `scripts/leak_stress.py` (pre-allocates 470k buffers): old crash at step ~2350,
+  fixed completes; staggered 6-worker test 18/18 at 488k pre-allocated. B=1 still token-identical to
+  sequential (4/4 greedy + sampled), 85 tests pass.
+  User (2026-12-26): use batching, re-run P09 and P06 with the contract, <=10 h each.
+  `scripts/queue4_2026-12-26.sh` (log `experiments/logs/queue4_2026-12-26.log`; queue3 stopped before
+  it started anything): p01ntcc (seq, gate) -> pair; then B=4 in the worktree (outputs in its
+  experiments/): p00ccb4 -> p09ccb4 -> p06ccb4 (cap 2), each paired same-engine vs p00ccb4 and vs the
+  sequential p00cc / p09 / p06; then old section B sequential (contract OFF). Timing fields of batch
+  rows include queue time: not comparable to sequential efficiency numbers.
+  Thermal guard restarted with GUARD_LOG=experiments/logs/thermal_guard.log (old log dir was gone).
+
 The task log below is chronological and is kept as history. When an older entry contradicts
 this block, this block wins.
 
+- **Batch engine built, NOT adopted yet (user asked to optimize inference, 2026-12-25 night).**
+  Code lives in git worktree `../agentic-patterns-lab-batch` (branch `batch-engine`, uncommitted)
+  so the running queue never sees half-written code. Diagnosis first: decode is ~100% of wall
+  time (prefill <=0.5%, so prompt/KV caching is worth nothing); batch-1 decode 27.5 tok/s is ~75%
+  of the M4 weight-streaming roofline (3.2 GB bf16 weights, ~120 GB/s); runner used 3.6 GB of a
+  17.8 GB GPU working set. LFM3 KV = 12 KB/token (6 full-attn layers; 5 sliding, 13 conv), so
+  even batch 8 at a full 32k context fits. Pieces: `providers/mlx_batch_provider.py`
+  (`mlx_lm.BatchGenerator` on one engine thread; same template/tokenization/EOS/max_tokens/
+  finish_reason/token counting as MLXProvider; `KeyedSampler` gives each sequence its own key
+  chain = exactly the draws of `mx.random.seed(seed)` + global draws, tested), shared runner
+  loop `domains/unit_test_generation/parallel.py` (all 9 run.py moved onto it mechanically;
+  APL_WORKERS=1 is the old loop), `APL_BATCH>1` in `build_provider`, and a sandbox fix:
+  preexec_fn (unsafe with threads: child can deadlock pre-exec -> fake 120 s "timeout") replaced
+  by an exec launcher applying the same rlimits; rescoring stored p00 with it reproduces 90/90
+  verdict rows on every field. Equivalence: B=1 engine == sequential token for token (4 prompts,
+  greedy and sampled, rep-penalty on/off). B=4: rows of one batch identical to each other; vs
+  batch 1 logprobs differ by bf16 steps (0.125-0.25) only below the top token; total-variation
+  distance of the temp-0.1/top-50 sampling distribution ~0 (max 5e-18) on every step; greedy
+  divergences sit exactly on bf16 top-1/top-2 ties (margin 0.0). So the sampling distribution is
+  unchanged; rows can diverge after a tie. Note: the sequential runs never shared rows either:
+  P06 round 0 (same prompt, same seed as P00) matches P00's text in 0/21 rows, so the paired
+  design does not rely on byte-identical generations. Speed (measured while the p00cc run
+  shared the GPU): B=4 ~2.9-3.0x. Night queue `scripts/queue2_2026-12-25.sh` (log
+  `experiments/logs/queue2_2026-12-25.log`): after p00cc -> score+pair p00cc -> clean benchmark
+  B=1/2/4/8 -> validation run p00b4 (P00 seed 0, APL_BATCH=4, written to the worktree's
+  experiments/) paired vs sequential p00 -> then queue_2026-12-25.sh unchanged (sequential).
+  Adoption for the remaining queue is the USER's decision.
+- **Call-contract probe RUNNING (user, 2026-12-25).** Instead of a full contract-ON re-run of
+  every pattern, try `APL_CALL_CONTRACT=1` on the two cheapest patterns first: `p00cc` (P00,
+  ~6.5 h) then `p01ntcc` (P01nt, ~5 h), each paired against its contract-OFF lfm3 run. Queue:
+  `scripts/queue_2026-12-25.sh` (log `experiments/logs/queue_2026-12-25.log`; the in-flight
+  p00cc runner's own output goes to `experiments/logs/cc_probe_2026-12-25.log`, from the first,
+  replaced probe script). After the probe it runs the paused lfm3 sweep (P05 from 59/90 -> P04
+  -> p06nr -> p00 seeds 1/2), same env as `sweep_lfm3_2026-12-21.sh`. New: a completeness
+  gate (re-invoke each resumable run until 90 unique rows, 3 attempts, else log INCOMPLETE;
+  the old scripts scored a short file silently when a generation raised) and
+  `scripts/paired.py` (paired flips + exact sign test) after each run. The sweep had been
+  resumed at 22:36 and was paused again at 22:45 for this; P05 stayed at 59/90, lines valid.
+  **Pre-launch verification (2026-12-25):** (1) the running p00cc gets the contract: prompt
+  70 -> 145 tokens on the same task (contract = 76 tokens); (2) mock-provider capture over all
+  90 smoke generations, P00 and P01nt: OFF prompt == HEAD prompt byte for byte, ON == OFF plus
+  exactly one contract sentence right after the first sentence, P01nt makes 1 call; (3) the
+  contract's claim holds on all 30 smoke tasks: a test that only references the bare name
+  (module level and inside a test class; bound-method check) imports and resolves on 30/30
+  (no import_error; methods come back bound to an instance); no dunder names in smoke; 3 tasks
+  are async (contract says nothing about await, same for OFF); (4) rescoring the stored p00
+  lfm3 run with today's scorer reproduces 90/90 verdict rows exactly (9/90).
+  **Correction, P09 significance:** on the post-fix verdicts lfm3 P09 vs P00 is +6/-1,
+  sign p=0.125, not +6/-0 p=0.031 (that was pre-fix). No pattern is near significance now.
+  **Correction:** the older claim "every pattern imports PROMPT_PREFIX, so the toggle reaches
+  all of them" was FALSE for P01/P01nt (react) and P02 (prompt_chaining), and so for P22's
+  sub-agents too. Fixed for react on 2026-12-25 (`react/graph.py` inserts
+  `CALL_CONTRACT_LINE` after the first sentence; OFF is byte-identical, md5-checked). P02 still
+  ignores the toggle. Per-pattern focal_not_executed on lfm3 (contract OFF): P00 16, P01nt 17,
+  P06 31, P09 27. So the "ranking carries over" assumption is doubtful: the repair loop and
+  the selector use lenient in-loop checks and push the model towards self-copies.
 - **P22 Agentic Workflow added (user request 2026-12-23), coded + unit-tested, NOT run.**
   Source: obra/superpowers' subagent-driven-development. The control flow is a fixed
   workflow, but each step is a fresh-context ReAct agent (the P01 loop reused as a subgraph,
