@@ -10,3 +10,6 @@ langfuse/
 
 # experiments/ tracked deliberately: generations + verdicts are the
 # experiment's actual result, not reproducible build output.
+
+# mutmut working copy
+mutants/

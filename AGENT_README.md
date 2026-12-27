@@ -8,6 +8,16 @@ history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **safe-fast-python gate adopted (user, 2026-12-28).** The skill (written this session; global
+  copy in `~/.claude/skills/`, versioned copy in `.claude/skills/safe-fast-python/`) is installed
+  in ratchet mode, with no source changes: `scripts/gate.py` + `scripts/check_dynamic.py`, config in
+  pyproject. Baseline at adoption: basedpyright standard 87 errors in 17 files (baselined; strict
+  would be 934 in src), ruff ~290 findings in 32 rules (ignore list marked "ratchet"), dynamic
+  checker clean, 85 tests pass. Gate passes; a planted new type error fails it. ruff F821/B023 hits
+  in `bench_batch.py` and `parallel.py` were checked and are false positives (lambda runs within
+  the iteration). pytest now gets `pythonpath = ["src"]` from pyproject, so plain `uv run pytest`
+  works without `PYTHONPATH=src`. Not done yet: ruff format (skipped), contract modules
+  (candidates: `scripts/paired.py` sign test, sampling stratification, quality index), mutmut.
 - **No worktrees (user, 2026-12-26).** The batch engine (branch `batch-engine`, worktree
   `../agentic-patterns-lab-batch`) is merged into main (17b8311); the worktree and branch are
   deleted. All code and the B=4 outputs (p00b4, p00ccb4, p09ccb4, p06ccb4 25/90) now live in

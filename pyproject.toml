@@ -18,7 +18,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "basedpyright>=1.40.3",
+    "crosshair-tool>=0.0.118",
+    "hypothesis>=6.179.0",
     "pytest>=8.3",
+    "ruff>=0.17.8",
 ]
 
 [build-system]
@@ -27,3 +31,46 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 mlx-lm = { git = "https://github.com/techwritescode/mlx-lm", rev = "add-lfm3" }
+
+# --- safe-fast-python gate (.claude/skills/safe-fast-python), adopted 2026-12-28 in
+# ratchet mode: today's findings are recorded, only NEW ones fail the gate.
+[tool.ruff]
+line-length = 100
+extend-exclude = ["mutants", "langfuse", "experiments"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PTH", "ANN"]
+# ratchet: rules with findings on 2026-12-28. Remove one when its count reaches 0
+# (`uv run ruff check --statistics`).
+ignore = [
+    "ANN001", "ANN201", "ANN202", "ANN204", "B011", "B018", "B033", "B905", "E401",
+    "E501", "E701", "E702", "E731", "E741", "I001", "PTH123", "RUF059", "RUF100",
+    "S101", "S105", "S108", "S311", "S603", "SIM102", "SIM103", "SIM114", "SIM115",
+    "UP006", "UP024", "UP035", "UP042", "UP045",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ANN"]
+# checked 2026-12-28: the lambdas run inside the same loop iteration (no late binding);
+# F821 is a false positive from `del bp` at the end of the loop.
+"scripts/bench_batch.py" = ["B023", "F821"]
+"src/agentic_patterns_lab/domains/unit_test_generation/parallel.py" = ["B023"]
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+include = ["src", "tests", "scripts"]
+exclude = ["mutants", ".venv", "**/__pycache__", "langfuse", "experiments"]
+pythonVersion = "3.11"
+# new modules can opt into strict here:
+strict = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+norecursedirs = ["mutants", ".venv", "langfuse", "experiments"]
+
+[tool.safe-python]
+contract_modules = []
+crosshair_per_condition_timeout = 10
+# ratchet: the repo was never ruff-formatted; format in one dedicated commit later.
+skip = ["ruff format"]
