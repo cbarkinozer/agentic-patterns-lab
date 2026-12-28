@@ -18,9 +18,13 @@ history resets. Decisions live here; rationale and details live in the chat.
   real-time domain; existing unit-test-generation prompts/source are unchanged. Ten skill
   primitives, 32 approach recipes, local tests and frozen private GPU experiment v2 are
   archived. Actual Qwen/CLEF co-residency verified (92,907/97,887 MiB occupied);
-  gameplay experiment running: five public/custom examples × three conditions, 30 s,
-  seed 0, 20 FPS / 5 Hz. No official submission, no reproduced 0.429, no improvement claim.
-  The user's priority is public/custom validation before spending a daily submission.
+  gameplay pilot completed: five public/custom examples × three conditions, 30 s,
+  seed 0, 20 FPS / 5 Hz. Results: prompt helped Pong/reversed controls; functions reduced
+  lethal-edge Snake failures, but there is no uniform winner. Four plans failed grid/tool
+  validation; function-enabled Pong median inference was 339.6 ms. See the experiment's
+  `runs/co_resident_v2/RESULTS.md`. No official submission or reproduced 0.429. The user's
+  priority is public/custom validation before spending a daily submission. Actual GGA
+  model runs MUST use Kaggle/Colab: the Mac Mini GPU is occupied (user, 2026-12-28).
 
 - **Q3 inputs done by me, run on the Mac (user, 2026-12-28: "if it's ready, run it").** Paragraphs:
   `scripts/render_paragraphs.py` (deterministic template -> prose, same facts). Hidden tests: 30

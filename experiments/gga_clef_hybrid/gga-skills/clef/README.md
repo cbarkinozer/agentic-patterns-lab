@@ -40,4 +40,6 @@ The [hybrid architecture](HYBRID.md) now implements supervisor-owned instruction
 and function menus, CLEF choices, fresh-frame function execution, versioned
 updates and feedback. It can be run with `benchmark/run.py --mode hybrid` and
 an existing supervisor endpoint. Its local tests use mocked models; the GPU
-results above remain the earlier direct-action smoke experiment.
+results above remain the earlier direct-action smoke experiment. The separate
+actual Qwen + CLEF pilot is archived under `runs/co_resident_v2/` and completed
+15 matched public/custom episodes with mixed results. No official score exists.

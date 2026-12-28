@@ -8,9 +8,10 @@ The original downloaded notebook is preserved.
 The new [LLM supervisor + CLEF player architecture](clef/HYBRID.md) is available
 in the development harness with `--mode hybrid`. The main model owns the
 instructions and function menu; CLEF owns immediate choices. Function outputs
-are recomputed on current pixels before execution. This hybrid has local
-integration validation, not a measured GPU gameplay improvement or a completed
-competition-transport integration.
+are recomputed on current pixels before execution. The actual co-resident GPU
+pilot and the GGA protocol adapter now run. Results are mixed, and official
+competition improvement remains unmeasured. See the archive's
+`runs/co_resident_v2/RESULTS.md`; local integration tests use mocked models.
 
 The thinking coach sees a compact skill catalog and the source of two relevant
 templates. Retrieval uses keyword overlap with the brief and coach notes, with

@@ -63,7 +63,7 @@ Earlier **separate** experiments, whose raw outputs are archived:
 - A five-second live-browser integration with both models mocked applied a
   starter and then a code edit at about 60 FPS. This verifies plumbing only.
 
-**Actual co-resident v2 experiment is running privately** at
+**Actual co-resident v2 experiment completed privately** at
 https://www.kaggle.com/code/cbarkinozer/gga-hybrid-local-experiment/2.
 Both actual models loaded together: about 92,907 MiB of 97,887 MiB occupied.
 Qwen became ready at notebook ~421 seconds; both loaded by ~10m23s. This is
@@ -72,7 +72,26 @@ startup has not been exercised; only that rerun skips the development games.
 
 V2: 20 FPS, target 5 Hz, 30 seconds/game, seed 0, five games, three conditions
 (15 episodes). CLEF warmup is outside measured episodes. Condition order can be
-rotated in multi-seed follow-ups. Do not claim a winner before results finish.
+rotated in multi-seed follow-ups. Raw output and interpretation are in
+[runs/co_resident_v2/RESULTS.md](runs/co_resident_v2/RESULTS.md).
+
+Each entry below is progress / failures; progress units differ by row.
+
+| Game | Direct CLEF | Supervisor prompt | Supervisor + functions |
+| --- | --- | --- | --- |
+| Breakout (bricks) | 0 / 4 | 0 / 4 | 0 / 4 |
+| Pong (returns) | 2 / 2 | 3 / 0 | 3 / 0 |
+| Snake (apples) | 1 / 1 | 0 / 0 | 0 / 0 |
+| Reversed controls (apples) | 0 / 0 | 2 / 0 | 1 / 0 |
+| Lethal edges (apples) | 1 / 5 | 2 / 4 | 2 / 1 |
+
+Conclusion: promising mechanism-specific effects, no uniform winner. Functions
+reduced failures on lethal-edge Snake, while prompt-only collected more apples
+on reversed controls. All variants failed Breakout. Four function plans failed
+activation because of grid bounds or an unknown skill. Function-enabled Pong's
+median inference rose to 339.6 ms despite the control loop remaining at 4.98 Hz.
+Investigate typed tool contracts, action preconditions and latency before a
+larger run. This does not establish an improvement over 0.429.
 
 V1 never reached gameplay: Mamba cache size four could not serve a request
 requiring five state slots. V2 uses eight. Qwen disables its MTP drafter,
@@ -98,13 +117,17 @@ This changes Qwen latency and is not identical to the 0.429 serving setup.
   comparison remain necessary. Keep shared hardware/timing assumptions explicit.
 - User explicitly requested this separate folder and commit in agentic-patterns-lab:
   this is a new domain/pattern study, not a change to the test-generation prompts.
+- Compute constraint (user): the Mac Mini GPU is occupied. Use the configured
+  Kaggle/Colab GPU environment for actual models; local files and CPU tests are
+  fine. Do not start local MLX/model inference for this experiment.
 
 ## Next actions
 
-1. Collect v2 `hybrid-experiment.json`, summarize with
-   `gga-skills/benchmark/summarize_hybrid.py`, and update this note/provenance.
-2. Inspect actual code selection/rejections, not just final score counts.
-3. Only if the screening supports the hypothesis, run a longer paired follow-up
+1. V2 collection, summary and diagnosis are complete. Keep the exact raw JSON
+   and frozen notebook; the default source builder may have evolved afterward.
+2. Expose tool parameter bounds/applicability and test guarded actions (the
+   Breakout player selected launch 75 times versus track_ball 14 times).
+3. After addressing those prototype issues, run a longer paired follow-up
    (`build_submission(seconds=60, seeds=(0,1,2), game_fps=20)`).
 4. Keep exact uploaded notebooks frozen separately from current source. Preserve
    attribution to the public starting notebook and the original sample solvers.

@@ -13,7 +13,7 @@ Private notebook: https://www.kaggle.com/code/cbarkinozer/gga-hybrid-local-exper
 - Version 2: state cache increased to eight slots. Qwen remains the original
   4-bit model, with its MTP drafter disabled and total KV tokens capped at 32768.
   Uses actual CLEF-Flash with its trained head, and the offline pinned cache.
-  It warms CLEF outside episodes and runs at 20 FPS / 5 Hz. Currently running.
+  It warms CLEF outside episodes and runs at 20 FPS / 5 Hz. Completed; all 15 episodes finished.
 
 Five games: public CC0 Breakout, Pong, Snake; custom reversed-key Snake and
 lethal-edge Snake. The custom mechanics pass live-browser environment tests.
@@ -21,7 +21,7 @@ Each condition runs 30 seconds, seed 0: direct CLEF, supervisor prompts and
 commands, supervisor function menu. This is a first screening, not sufficient
 evidence of leaderboard improvement. Hidden Kaggle games are unavailable locally.
 
-Download `hybrid-experiment.json` and logs after completion. Summarize with
+Version 2 completed successfully. The repository archive has the raw results and interpretation under `runs/co_resident_v2/`. Downloaded `hybrid-experiment.json` and logs are retained locally. Summarize with
 `python benchmark/summarize_hybrid.py INPUT_JSON OUTPUT_MD`. Compare progress,
 failures, inference latency, accepted coach responses and installed plans. Do
 not convert raw sample counts or mean proxies into a predicted Kaggle score.

@@ -1,8 +1,8 @@
 # LLM supervisor + CLEF player + executable functions
 
 Implemented in `hybrid.py`, `decision_backend.py` and the benchmark's `hybrid`
-mode. This is a runnable development harness, not yet the competition transport
-agent or a measured improvement over either model alone.
+mode. The competition protocol adapter is implemented and loads in a normal
+commit. Official rerun performance and improvement remain unmeasured.
 
 ```mermaid
 flowchart LR
@@ -94,15 +94,17 @@ python benchmark/run.py --mode hybrid --hybrid-variant functions --clef-path /pa
 
 The prompt-only variant rejects skill/code options, so the function contribution
 can be tested separately. Use the same games, seeds, episode lengths, supervisor
-budgets and hardware. The existing examples are development games; custom rule
-variants and held-out games still need to be added before testing robustness.
+budgets and hardware. Reversed-control and lethal-edge Snake variants are now
+included. More held-out game identities are needed before testing generalization.
 
-The earlier Kaggle notebook loads either the large Qwen server or CLEF. These
-separate successes do not establish that both fit concurrently on one GPU.
-Serving the supervisor separately or proving a shared-memory deployment is
-still required. The generated CLEF smoke notebook embeds these modules but its
-default run remains the earlier direct-action experiment. No hybrid GPU run has
-been launched and no full hybrid score is claimed.
+The actual co-resident v2 experiment completed with both models on one RTX Pro
+6000, occupying 92,907 / 97,887 MiB after loading. Qwen disables its MTP drafter
+and caps KV tokens to fit beside CLEF. Fifteen 30-second episodes compared the
+three modes on five examples at 20 FPS / 5 Hz. Results were mixed; see the
+experiment archive's `runs/co_resident_v2/RESULTS.md`. No official score is
+claimed. The earlier generated CLEF smoke notebook still defaults to the
+separate direct-action experiment. Use Kaggle/Colab for actual models; do not
+use the occupied Mac Mini GPU.
 
 ## Local validation
 

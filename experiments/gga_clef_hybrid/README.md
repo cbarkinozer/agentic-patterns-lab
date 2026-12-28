@@ -23,13 +23,15 @@ Research context, hypotheses, findings and open questions are in
 
 There is no official competition score for this derivative. The starting
 notebook's reported **0.429** has not been independently reproduced. Small-game
-progress counts must not be converted into a Kaggle score. The live v2 result
-is pending; see [experiment status](gga-skills/clef/EXPERIMENT_STATUS.md).
+progress counts must not be converted into a Kaggle score. The v2 screening
+is complete; see [actual results and interpretation](runs/co_resident_v2/RESULTS.md).
 
 ## Local validation
 
 Use an isolated Python 3.11 environment. The pinned dependencies below are for
 the local harness/tests, not the CUDA model environment.
+Real model runs use the configured Kaggle/Colab GPU environment; the Mac Mini
+GPU is occupied and must not be used for model inference for this experiment.
 
 ```sh
 python3.11 -m venv .venv

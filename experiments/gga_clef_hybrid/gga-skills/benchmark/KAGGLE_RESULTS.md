@@ -75,3 +75,13 @@ skill and then a custom-code revision while the game continued near 60 FPS.
 Both models were mocked in that smoke test. This does not change or extend the
 GPU measurements above. See [HYBRID.md](../clef/HYBRID.md) and the clearly marked
 [mocked live result](results/hybrid-mocked-live/results.json).
+
+## Actual co-resident pilot completed afterward
+
+The separate experiment archive now contains `runs/co_resident_v2/results.json`
+and `RESULTS.md`: 15 actual-model episodes, five games, three conditions, 30 s,
+seed 0, 20 FPS and target 5 Hz. Prompting helped some mechanics; functions reduced
+lethal-edge Snake failures, but no method won uniformly. Function-enabled Pong
+median inference reached 339.6 ms. Four function plans failed tool/grid validation.
+The 0.429 source score has not been reproduced or exceeded. No official submission
+was made. Local experiment tests now total 42; the root repository gate also passes.
