@@ -222,3 +222,21 @@ runs/repairs_v4/mock-browser-results.json; old smoke and V3 GPU evidence preserv
 No real-model score exists for this revision. Schema transport is opt-in pending
 endpoint compatibility confirmation; default remains JSON object plus semantic
 validation. No local GPU was used. Need matched Kaggle repeats before promotion.
+
+
+## V4 repeated GPU follow-up launched
+
+Frozen notebook, metadata, protocol and content hashes are in
+`runs/repairs_v4/repeated_gpu/`. Uploaded private Kaggle version 1:
+https://www.kaggle.com/code/cbarkinozer/gga-repairs-v4-repeated .
+90 episodes: three fixed-seed repeats × two seeds × five games × three arms.
+45 seconds per episode, 20 FPS / target 5 Hz; launch helpers and optional schema
+transport off. Arm positions balance within each fixed seed across repeats.
+Separate repeat directories preserve screenshots. Existing V3 artifacts untouched.
+
+New strict repeated summary reports per-game/seed progress and failures mean,
+sample SD/range, and paired progress differences; duplicate/unmatched episodes
+are rejected. This is end-to-end variation, not Pass@3. No frozen V3 budgeted
+arm: do not claim isolated repair effects. No score yet; successful upload does
+not establish model startup or completed evaluation. No local GPU inference.
+New tests passed, benchmark suite 10/10, CLEF suite 30/30, root gate 4/4.

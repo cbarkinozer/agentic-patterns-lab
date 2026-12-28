@@ -1,0 +1,40 @@
+{
+  "status": "uploaded",
+  "seconds": 45,
+  "seeds": [
+    0,
+    1
+  ],
+  "repeats": 3,
+  "games": [
+    "breakout",
+    "pong",
+    "snake",
+    "snake_reverse",
+    "snake_edges"
+  ],
+  "arms": [
+    "prompt",
+    "functions",
+    "budgeted"
+  ],
+  "episodes": 90,
+  "measured_play_seconds": 4050,
+  "launch_helper": "off",
+  "coach_json_schema": false,
+  "notebook_sha256": "74dd7f93f591f1e4d67521d90f6425ccfc9400099624c32e0386751041fc7c3b",
+  "limitations": [
+    "Native browser real-time scheduling, not official lockstep gateway",
+    "Three repeats per fixed game/seed; no statistical significance claim",
+    "No frozen V3 budgeted arm; no causal isolation of repairs",
+    "Official 13.5 minute startup compliance unresolved"
+  ],
+  "files": {
+    "gga-skills/clef/budgeted.py": "85032f1b23bd266444ea0275cbf91683fde40af118c6270f3c72708bc262db7a",
+    "gga-skills/benchmark/run.py": "8753362433811290ebb614ee30ef902351a119879c1c0c2121a0dc4d9cd01485",
+    "gga-skills/clef/build_repeated_experiment.py": "a03fd9724c8df565cfdfdc4ef45355461fdcbe88de226f1f6ce081b8a43cce90",
+    "gga-skills/benchmark/summarize_repeated.py": "bb7c9253db98d40bd3b9a84f467dc44a6f1a6734f6dac413200b8f019055758d"
+  },
+  "kernel": "cbarkinozer/gga-repairs-v4-repeated",
+  "version": 1
+}
