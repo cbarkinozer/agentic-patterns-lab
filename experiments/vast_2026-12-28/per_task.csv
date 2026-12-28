@@ -1,0 +1,511 @@
+run,arm,task_id,func,level,solved,reason,hidden_frac,il_valid,rounds,calls,gen_tokens,finish,wall_s
+c0,C0,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,1945,stop,12.289325220001047
+c0,C0,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,2079,stop,13.107820040997467
+c0,C0,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,2648,stop,16.74448174000281
+c0,C0,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,2720,stop,17.185124259995064
+c0,C0,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,,[],1,2789,stop,17.626302860000578
+c0,C0,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,3559,stop,22.661024269997142
+c0,C0,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,3842,stop,24.484771639996325
+c0,C0,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,3957,stop,25.187710617996345
+c0,C0,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,4302,stop,27.459263759999885
+c0,C0,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,5310,stop,34.08619996700145
+c0,C0,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,5666,stop,36.535402433000854
+c0,C0,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,,[],1,6051,stop,39.06930265599658
+c0,C0,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,,[],1,8116,stop,53.310729791002814
+c0,C0,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.889,,[],1,8375,stop,55.16331004600215
+c0,C0,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,8712,stop,57.50433482900553
+c0,C0,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,9425,stop,62.54307084400352
+c0,C0,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,10160,stop,67.68995024300239
+c0,C0,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,11087,stop,74.16508548500133
+c0,C0,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.8,,[],1,11421,stop,76.5227707419981
+c0,C0,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,[],1,12969,stop,87.2355288990002
+c0,C0,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,13030,stop,87.69078295899817
+c0,C0,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.2,,[],1,14169,stop,95.70055547099764
+c0,C0,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,14316,stop,96.68684690699592
+c0,C0,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,109.86099887100136
+c0,C0,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,109.90091300099448
+c0,C0,rwt2_3874ea867139,get_deleted_tallies,L3,0,no_method,0.0,,[],1,16384,length,109.87243392399978
+c0,C0,rwt2_61138d4c0847,peek_filelike_length,L1,0,no_method,0.0,,[],1,16384,length,109.90684628800227
+c0,C0,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,16384,length,109.90238956300163
+c0,C0,rwt2_3a43538335fb,parse_header_links,L1,0,no_method,0.0,,[],1,16384,length,109.92396630299481
+c0,C0,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,,[],1,16384,length,109.89113030300359
+c0k,C0k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,2799,stop,17.62136692599597
+c0k,C0k,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,,[],1,3172,stop,20.04620455300028
+c0k,C0k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,3345,stop,21.258159075005096
+c0k,C0k,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,3952,stop,25.332551503001014
+c0k,C0k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,3985,stop,25.575437186998897
+c0k,C0k,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,,[],1,5443,stop,35.701156918999914
+c0k,C0k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,6918,stop,46.3124977769985
+c0k,C0k,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,7783,stop,52.810739385997294
+c0k,C0k,rwt2_49608b91b9ef,load_task_with_state,L3,1,pass,1.0,,[],1,8347,stop,57.077882977995614
+c0k,C0k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,8403,stop,57.51048213499598
+c0k,C0k,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,9013,stop,62.16788842299866
+c0k,C0k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.0,,[],1,9379,stop,64.87202879800316
+c0k,C0k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,9855,stop,68.46078009999474
+c0k,C0k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.8,,[],1,10193,stop,70.97561905799375
+c0k,C0k,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,10897,stop,76.14640925300046
+c0k,C0k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,,[],1,10993,stop,76.8519471030013
+c0k,C0k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,11055,stop,77.33716846199968
+c0k,C0k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,,[],1,12013,stop,84.15456806799921
+c0k,C0k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,12084,stop,84.66010200500023
+c0k,C0k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,12135,stop,84.991298601999
+c0k,C0k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,12683,stop,88.84398365699599
+c0k,C0k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,13688,stop,95.84282460100076
+c0k,C0k,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,14127,stop,98.66958584599342
+c0k,C0k,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.333,,[],1,14841,stop,103.1581817480037
+c0k,C0k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.2,,[],1,15103,stop,104.76794433999748
+c0k,C0k,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,112.76513462499861
+c0k,C0k,rwt2_3a43538335fb,parse_header_links,L1,0,no_method,0.0,,[],1,16384,length,112.76106679700024
+c0k,C0k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,112.75677273600013
+c0k,C0k,rwt2_354f47f132b4,collect_schema_components,L1,0,no_method,0.0,,[],1,16384,length,112.78763729699858
+c0k,C0k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,,[],1,16384,length,112.76422738900146
+c0ks1,C0k,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,,[],1,3011,stop,19.038175310997758
+c0ks1,C0k,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,3065,stop,19.427665495000838
+c0ks1,C0k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,3867,stop,24.83505447999778
+c0ks1,C0k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,4058,stop,26.185057976996177
+c0ks1,C0k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,4201,stop,27.146607939001115
+c0ks1,C0k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,4210,stop,27.208045017003315
+c0ks1,C0k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.5,,[],1,5827,stop,38.32433618199866
+c0ks1,C0k,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,6292,stop,41.62512469300418
+c0ks1,C0k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,6970,stop,46.536871475000225
+c0ks1,C0k,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,7917,stop,53.512805468002625
+c0ks1,C0k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,8178,stop,55.43389728900365
+c0ks1,C0k,rwt2_949afa411914,rewind_body,L2,0,test_failed,0.833,,[],1,8735,stop,59.53367139700276
+c0ks1,C0k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.25,,[],1,9388,stop,64.31752608099487
+c0ks1,C0k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,,[],1,9541,stop,65.4637916730062
+c0ks1,C0k,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,10133,stop,69.76567528099986
+c0ks1,C0k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,,[],1,10370,stop,71.44282390899752
+c0ks1,C0k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,10862,stop,75.00232243700157
+c0ks1,C0k,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,[],1,11108,stop,76.67835951599409
+c0ks1,C0k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,11196,stop,77.29568452400417
+c0ks1,C0k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,11278,stop,77.88604543600377
+c0ks1,C0k,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,11919,stop,82.28115675899608
+c0ks1,C0k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,12169,stop,84.03748689899658
+c0ks1,C0k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,12448,stop,85.75970307499665
+c0ks1,C0k,rwt2_27767686474f,_is_fitted,L0,1,pass,1.0,,[],1,13799,stop,94.1250224989999
+c0ks1,C0k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,,[],1,13967,stop,95.17960159100039
+c0ks1,C0k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.8,,[],1,14583,stop,98.89188739000383
+c0ks1,C0k,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.0,,[],1,15108,stop,101.9176299039973
+c0ks1,C0k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,test_failed,0.1,,[],1,15650,stop,104.90332456299802
+c0ks1,C0k,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,108.82141740199586
+c0ks1,C0k,rwt2_354f47f132b4,collect_schema_components,L1,0,no_method,0.0,,[],1,16384,length,108.81872043699695
+c0ks2,C0k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,2824,stop,17.828985948995978
+c0ks2,C0k,rwt2_218891a8ae7f,_require_owner,L2,0,test_failed,0.6,,[],1,3335,stop,21.184452929002873
+c0ks2,C0k,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,,[],1,3765,stop,24.0564226350034
+c0ks2,C0k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,4460,stop,28.864623094996205
+c0ks2,C0k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,5036,stop,32.978865886994754
+c0ks2,C0k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,5818,stop,38.601916072002496
+c0ks2,C0k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,5829,stop,38.629329146999225
+c0ks2,C0k,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,6206,stop,41.31475631699868
+c0ks2,C0k,rwt2_7e61434b8338,infer_filename,L1,0,test_failed,0.667,,[],1,6690,stop,44.771366357999796
+c0ks2,C0k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,7140,stop,47.99025132999668
+c0ks2,C0k,rwt2_949afa411914,rewind_body,L2,0,test_failed,0.833,,[],1,7832,stop,53.05482226300228
+c0ks2,C0k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,,[],1,8106,stop,54.97211262500059
+c0ks2,C0k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,8191,stop,55.58602573000098
+c0ks2,C0k,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,8977,stop,61.10007344600308
+c0ks2,C0k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,,[],1,9271,stop,63.26208581699757
+c0ks2,C0k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,10155,stop,69.52836217699951
+c0ks2,C0k,rwt2_49608b91b9ef,load_task_with_state,L3,1,pass,1.0,,[],1,10429,stop,71.4685766879993
+c0ks2,C0k,rwt2_5c97a3dc9d25,load,L1,0,no_method,0.0,,[],1,10813,stop,74.17930873399746
+c0ks2,C0k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.2,,[],1,11036,stop,75.6678257990061
+c0ks2,C0k,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.889,,[],1,11114,stop,76.22570569899835
+c0ks2,C0k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,no_method,0.0,,[],1,12140,stop,83.16953781499615
+c0ks2,C0k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,12378,stop,84.86062283000501
+c0ks2,C0k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,13051,stop,89.05578353199962
+c0ks2,C0k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.8,,[],1,13340,stop,90.84131502899982
+c0ks2,C0k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,,[],1,13724,stop,93.17931842300459
+c0ks2,C0k,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,109.47856382699683
+c0ks2,C0k,rwt2_61138d4c0847,peek_filelike_length,L1,0,no_method,0.0,,[],1,16384,length,109.54200367199519
+c0ks2,C0k,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,16384,length,109.54157525399933
+c0ks2,C0k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,109.53506567900331
+c0ks2,C0k,rwt2_3a43538335fb,parse_header_links,L1,0,no_method,0.0,,[],1,16384,length,109.5627589700016
+c0s1,C0,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,1806,stop,11.3388687619954
+c0s1,C0,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,,[],1,2164,stop,13.556702579997364
+c0s1,C0,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,2424,stop,15.215510394002195
+c0s1,C0,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,2710,stop,17.021879302999878
+c0s1,C0,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,2778,stop,17.48362967400317
+c0s1,C0,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,2884,stop,18.175095022001187
+c0s1,C0,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,3313,stop,20.814342081001087
+c0s1,C0,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,3781,stop,23.796535772002244
+c0s1,C0,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,3776,stop,23.808541721002257
+c0s1,C0,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,5085,stop,32.32678063899948
+c0s1,C0,rwt2_5c97a3dc9d25,load,L1,0,test_failed,0.75,,[],1,5711,stop,36.4661521740054
+c0s1,C0,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,6456,stop,41.48871002199303
+c0s1,C0,rwt2_949afa411914,rewind_body,L2,0,test_failed,0.833,,[],1,7065,stop,45.64821102099813
+c0s1,C0,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,[],1,7917,stop,51.45889031799743
+c0s1,C0,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,,[],1,8160,stop,53.15255608900043
+c0s1,C0,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,,[],1,8928,stop,58.41958823800087
+c0s1,C0,rwt2_163d4effb723,from_dict,L1,0,test_failed,0.2,,[],1,9416,stop,61.82827176599676
+c0s1,C0,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,9689,stop,63.72087402499892
+c0s1,C0,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,10071,stop,66.19877991099929
+c0s1,C0,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,,[],1,10088,stop,66.37095873399812
+c0s1,C0,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,10125,stop,66.58259633099806
+c0s1,C0,rwt2_27767686474f,_is_fitted,L0,1,pass,1.0,,[],1,10624,stop,69.96748997399845
+c0s1,C0,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,11064,stop,72.64082769800007
+c0s1,C0,rwt2_38a6c633f4a5,convert_pending_invites,L3,1,pass,1.0,,[],1,11172,stop,73.27946602999873
+c0s1,C0,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.0,,[],1,12468,stop,81.07176713999797
+c0s1,C0,rwt2_c3cecdc1ff09,near_vector,L0,0,test_failed,0.833,,[],1,15424,stop,99.0325541409984
+c0s1,C0,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,,[],1,16145,stop,103.1743952570032
+c0s1,C0,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,16384,length,104.4956750190031
+c0s1,C0,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,104.48998703500547
+c0s1,C0,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,16384,length,104.50170434800384
+c0s2,C0,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,1496,stop,9.436653185999603
+c0s2,C0,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,,[],1,1825,stop,11.42813845800265
+c0s2,C0,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,2404,stop,15.055396067997208
+c0s2,C0,rwt2_7e61434b8338,infer_filename,L1,0,test_failed,0.667,,[],1,3344,stop,21.161137762996077
+c0s2,C0,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,3638,stop,23.07455289900099
+c0s2,C0,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,4012,stop,25.596066050005902
+c0s2,C0,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,4312,stop,27.570196209999267
+c0s2,C0,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,4418,stop,28.27463527900545
+c0s2,C0,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,5723,stop,37.00308502300322
+c0s2,C0,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,,[],1,5792,stop,37.505376979002904
+c0s2,C0,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,,[],1,5807,stop,37.60327342399978
+c0s2,C0,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,5912,stop,38.287725559996034
+c0s2,C0,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,7099,stop,46.27619330500602
+c0s2,C0,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,7199,stop,46.966311488999054
+c0s2,C0,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,7357,stop,48.004833809995034
+c0s2,C0,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,7955,stop,52.05730697800027
+c0s2,C0,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,,[],1,8471,stop,55.43909311400057
+c0s2,C0,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.4,,[],1,9446,stop,62.0400284379939
+c0s2,C0,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,9623,stop,63.19628760600608
+c0s2,C0,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,10405,stop,68.365894620998
+c0s2,C0,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,[],1,11858,stop,78.1471536800018
+c0s2,C0,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,12238,stop,80.79228293900087
+c0s2,C0,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,12485,stop,82.34450124399882
+c0s2,C0,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.0,,[],1,13044,stop,85.7713992429999
+c0s2,C0,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.286,,[],1,13746,stop,90.10133190899796
+c0s2,C0,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,,[],1,13974,stop,91.43619202899572
+c0s2,C0,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.6,,[],1,14452,stop,94.14241195900104
+c0s2,C0,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,test_failed,0.5,,[],1,15576,stop,100.42532442799711
+c0s2,C0,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,104.68019716499839
+c0s2,C0,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,16384,length,104.67804994399921
+c1,C1,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,12084,stop,91.21588667399192
+c1,C1,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,16791,stop,132.29031240200857
+c1,C1,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,17823,stop,139.29858280099143
+c1,C1,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,19711,stop,152.74768089800637
+c1,C1,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,21297,stop,164.73801750299754
+c1,C1,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.8,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,24777,stop,191.27474860700022
+c1,C1,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,25499,stop,196.7761002900006
+c1,C1,rwt2_3874ea867139,get_deleted_tallies,L3,0,no_method,0.0,,[],2,26938,stop,207.83280441100214
+c1,C1,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],2,26945,stop,207.89965812299488
+c1,C1,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,27650,stop,213.08902575299726
+c1,C1,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,29711,stop,227.82440695999685
+c1,C1,rwt2_c3cecdc1ff09,near_vector,L0,0,test_failed,0.333,,[],2,30898,stop,236.14766897799564
+c1,C1,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,32750,stop,248.49425196299853
+c1,C1,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,33596,stop,253.85281597299763
+c1,C1,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,33643,stop,254.09612862900394
+c1,C1,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,34432,stop,259.10137372199824
+c1,C1,rwt2_b6312ef8c6dc,_load_config,L2,0,import_error,0.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,35757,stop,267.41723019300116
+c1,C1,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,37043,stop,275.6750960200079
+c1,C1,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.8,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,38159,stop,282.72546500999306
+c1,C1,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,39758,stop,292.94702501500433
+c1,C1,rwt2_163d4effb723,from_dict,L1,0,test_failed,0.8,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,40343,stop,296.6902401269981
+c1,C1,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,46145,stop,333.1107248089975
+c1,C1,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,48780,stop,348.50086884199845
+c1,C1,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,51325,stop,362.5296650500022
+c1,C1,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.429,,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,53121,stop,372.59770041799493
+c1,C1,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.2,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,54286,stop,378.9009187360134
+c1,C1,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,61624,length,419.5402581820017
+c1,C1,rwt2_27767686474f,_is_fitted,L0,1,pass,1.0,,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,62012,stop,421.61977868300164
+c1,C1,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,63115,stop,427.4740401989984
+c1,C1,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': False}]",4,65355,length,437.7837807879987
+c2,C2,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,999,stop,6.4373813979982515
+c2,C2,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,,[],1,1150,stop,7.320877803002077
+c2,C2,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,2713,stop,16.98023481400014
+c2,C2,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,2977,stop,18.67568752999796
+c2,C2,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,3504,stop,22.142788666998968
+c2,C2,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,3592,stop,22.713283972996578
+c2,C2,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,4380,stop,27.83515417900344
+c2,C2,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,4859,stop,31.07694792500115
+c2,C2,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,,[],1,5005,stop,32.07387769800698
+c2,C2,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,5497,stop,35.37114939700405
+c2,C2,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,5976,stop,38.63819225000043
+c2,C2,rwt2_49608b91b9ef,load_task_with_state,L3,1,pass,1.0,,[],1,6037,stop,39.02335287800088
+c2,C2,rwt2_7e61434b8338,infer_filename,L1,0,test_failed,0.667,,[],1,6943,stop,45.174410003994126
+c2,C2,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,8005,stop,52.39006672499818
+c2,C2,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,8454,stop,55.51818958799413
+c2,C2,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,,[],1,8853,stop,58.31268162299966
+c2,C2,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,8961,stop,58.98478764400352
+c2,C2,rwt2_570eaa20b3d9,get_gpu_status,L1,0,test_failed,0.857,,[],1,9230,stop,60.83231637100107
+c2,C2,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,9622,stop,63.445308188995114
+c2,C2,rwt2_3874ea867139,get_deleted_tallies,L3,1,pass,1.0,,[],1,9869,stop,64.99925049999729
+c2,C2,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,,[],1,10755,stop,70.9271302499983
+c2,C2,rwt2_651700ad3043,stubs,L2,0,test_failed,0.5,,[],1,10866,stop,71.62195951699687
+c2,C2,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,11205,stop,73.72836660900066
+c2,C2,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.889,,[],1,11673,stop,76.57415287700132
+c2,C2,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,,[],1,15138,stop,97.61021043199435
+c2,C2,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.0,,[],1,15151,stop,97.7142097879987
+c2,C2,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.2,,[],1,15465,stop,99.51550327999576
+c2,C2,rwt2_c3cecdc1ff09,near_vector,L0,0,test_failed,0.833,,[],1,16384,length,104.6663126429994
+c2,C2,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,104.64923079899745
+c2,C2,rwt2_354f47f132b4,collect_schema_components,L1,0,no_method,0.0,,[],1,16384,length,104.68470445500134
+c2k,C2k,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,,[],1,2894,stop,18.364254474996415
+c2k,C2k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,2978,stop,18.911862208995444
+c2k,C2k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,3268,stop,20.860077148994606
+c2k,C2k,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,3391,stop,21.722725952000474
+c2k,C2k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,4356,stop,28.289693329003057
+c2k,C2k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,6155,stop,41.21843269400415
+c2k,C2k,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,6907,stop,46.76843415199983
+c2k,C2k,rwt2_910927285dd0,_reput_alarm_with_description,L0,0,test_failed,0.75,,[],1,7104,stop,48.200282455996785
+c2k,C2k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,7360,stop,50.07077972799743
+c2k,C2k,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.5,,[],1,8170,stop,56.12598481600435
+c2k,C2k,rwt2_949afa411914,rewind_body,L2,0,test_failed,0.833,,[],1,8560,stop,59.06143753300421
+c2k,C2k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,8605,stop,59.43371314199612
+c2k,C2k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,8746,stop,60.38660319000337
+c2k,C2k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,8829,stop,61.039264594001
+c2k,C2k,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,9882,stop,68.60823041300318
+c2k,C2k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,9930,stop,68.92385502300021
+c2k,C2k,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,10356,stop,71.93175973100006
+c2k,C2k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,,[],1,10475,stop,72.74391327700141
+c2k,C2k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.8,,[],1,11215,stop,77.88757381200412
+c2k,C2k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.714,,[],1,11602,stop,80.51885544000106
+c2k,C2k,rwt2_27767686474f,_is_fitted,L0,1,pass,1.0,,[],1,11690,stop,81.08199270000478
+c2k,C2k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,12354,stop,85.66113075099565
+c2k,C2k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.25,,[],1,12439,stop,86.17100335899886
+c2k,C2k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,14843,stop,101.16336972599674
+c2k,C2k,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,110.86631626300368
+c2k,C2k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,no_method,0.0,,[],1,16384,length,110.82897341399803
+c2k,C2k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,110.8531488150038
+c2k,C2k,rwt2_3a43538335fb,parse_header_links,L1,0,no_method,0.0,,[],1,16384,length,110.87980150699877
+c2k,C2k,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,16384,length,110.88384986399615
+c2k,C2k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,,[],1,16384,length,110.8686717120072
+c2ks1,C2k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,3102,stop,19.71154927900352
+c2ks1,C2k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,3256,stop,20.77450752099685
+c2ks1,C2k,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,,[],1,3551,stop,22.700218798003334
+c2ks1,C2k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,3800,stop,24.48039010300272
+c2ks1,C2k,rwt2_218891a8ae7f,_require_owner,L2,0,test_failed,0.6,,[],1,3898,stop,25.08058027700463
+c2ks1,C2k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,4198,stop,27.145566102000885
+c2ks1,C2k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,,[],1,5363,stop,35.04661313399993
+c2ks1,C2k,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,,[],1,6124,stop,40.43600609999703
+c2ks1,C2k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,6162,stop,40.633806137004285
+c2ks1,C2k,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,7759,stop,52.1391603880038
+c2ks1,C2k,rwt2_49608b91b9ef,load_task_with_state,L3,1,pass,1.0,,[],1,7797,stop,52.39879185099562
+c2ks1,C2k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,8211,stop,55.468358609999996
+c2ks1,C2k,rwt2_38372942255c,list_graphs,L0,1,pass,1.0,,[],1,8410,stop,56.89381475799746
+c2ks1,C2k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,8765,stop,59.40160477899917
+c2ks1,C2k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,8858,stop,60.043350592000934
+c2ks1,C2k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,,[],1,9777,stop,66.54816465000476
+c2ks1,C2k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,,[],1,10819,stop,73.93084006299614
+c2ks1,C2k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.25,,[],1,11607,stop,79.5235462579949
+c2ks1,C2k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,11641,stop,79.73225260600157
+c2ks1,C2k,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,12402,stop,84.98414930400031
+c2ks1,C2k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.5,,[],1,12642,stop,86.63659002300119
+c2ks1,C2k,rwt2_570eaa20b3d9,get_gpu_status,L1,0,test_failed,0.857,,[],1,14481,stop,99.68657372699818
+c2ks1,C2k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,,[],1,16384,length,112.27201603499998
+c2ks1,C2k,rwt2_c3cecdc1ff09,near_vector,L0,0,test_failed,0.0,,[],1,16384,length,112.31654913099919
+c2ks1,C2k,rwt2_27767686474f,_is_fitted,L0,0,no_method,0.0,,[],1,16384,length,112.32470054700389
+c2ks1,C2k,rwt2_5c97a3dc9d25,load,L1,0,no_method,0.0,,[],1,16384,length,112.32721080800547
+c2ks1,C2k,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,16384,length,112.32916117099376
+c2ks1,C2k,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.0,,[],1,16384,length,112.33706575199903
+c2ks1,C2k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,112.32046843699936
+c2ks1,C2k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,no_method,0.0,,[],1,16384,length,112.30336640300084
+c2ks2,C2k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,3194,stop,20.439782809000462
+c2ks2,C2k,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,,[],1,3593,stop,23.11761501499859
+c2ks2,C2k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,3699,stop,23.85634925100021
+c2ks2,C2k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,4605,stop,30.169306736999715
+c2ks2,C2k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,4981,stop,32.794015163999575
+c2ks2,C2k,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,5071,stop,33.47805514300126
+c2ks2,C2k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,1,pass,1.0,,[],1,5274,stop,34.88290262400551
+c2ks2,C2k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,7687,stop,52.310526900000696
+c2ks2,C2k,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,7812,stop,53.2447926639943
+c2ks2,C2k,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,7906,stop,53.959309387006215
+c2ks2,C2k,rwt2_949afa411914,rewind_body,L2,0,test_failed,0.833,,[],1,8374,stop,57.425911307000206
+c2ks2,C2k,rwt2_9f8cc7f24703,close,L1,0,test_failed,0.8,,[],1,9374,stop,64.82890844099893
+c2ks2,C2k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,,[],1,10243,stop,71.32170381399919
+c2ks2,C2k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,,[],1,10670,stop,74.60926245299925
+c2ks2,C2k,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.6,,[],1,10949,stop,76.65397676700377
+c2ks2,C2k,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,[],1,11189,stop,78.44631451299938
+c2ks2,C2k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,,[],1,11466,stop,80.46417622100125
+c2ks2,C2k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,11629,stop,81.60373793900362
+c2ks2,C2k,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.889,,[],1,11758,stop,82.52819178400387
+c2ks2,C2k,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,12238,stop,85.83748747000209
+c2ks2,C2k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,12931,stop,90.69954054200207
+c2ks2,C2k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,,[],1,12940,stop,90.74594494199846
+c2ks2,C2k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,13366,stop,93.43594339099946
+c2ks2,C2k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.5,,[],1,14723,stop,101.97369851000258
+c2ks2,C2k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.2,,[],1,14935,stop,103.23185431000456
+c2ks2,C2k,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,15484,stop,106.64821662900067
+c2ks2,C2k,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.571,,[],1,16230,stop,110.95005013400078
+c2ks2,C2k,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,111.82456971299689
+c2ks2,C2k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,111.8020199409948
+c2ks2,C2k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,,[],1,16384,length,111.79437486500683
+c2s1,C2,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,1583,stop,9.954247801004385
+c2s1,C2,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,1733,stop,10.922240088999388
+c2s1,C2,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,,[],1,1787,stop,11.25096444600058
+c2s1,C2,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,2129,stop,13.37540118600009
+c2s1,C2,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,2745,stop,17.26984829200228
+c2s1,C2,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,3713,stop,23.558629719998862
+c2s1,C2,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,3828,stop,24.312945789002697
+c2s1,C2,rwt2_c430dd19ad31,get_tool_call_visibility,L2,1,pass,1.0,,[],1,4010,stop,25.47927433300356
+c2s1,C2,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,4729,stop,30.2287974580031
+c2s1,C2,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,4806,stop,30.714304102002643
+c2s1,C2,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,4971,stop,31.76666170899989
+c2s1,C2,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,6513,stop,42.12440142500418
+c2s1,C2,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,,[],1,7143,stop,46.43694967900228
+c2s1,C2,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,,[],1,8382,stop,55.037493990996154
+c2s1,C2,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,,[],1,9150,stop,60.49013213500439
+c2s1,C2,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.889,,[],1,9249,stop,61.174880290003784
+c2s1,C2,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,[],1,9531,stop,63.11233913199976
+c2s1,C2,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.714,,[],1,10480,stop,69.60440118800034
+c2s1,C2,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,10579,stop,70.34770102400216
+c2s1,C2,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,,[],1,11040,stop,73.43054239299818
+c2s1,C2,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,,[],1,11409,stop,75.99066414099798
+c2s1,C2,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,,[],1,11681,stop,77.81376328799524
+c2s1,C2,rwt2_570eaa20b3d9,get_gpu_status,L1,0,test_failed,0.857,,[],1,12138,stop,80.68511718300579
+c2s1,C2,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,12756,stop,84.45222035999905
+c2s1,C2,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.286,,[],1,13838,stop,91.10395359299582
+c2s1,C2,rwt2_3874ea867139,get_deleted_tallies,L3,1,pass,1.0,,[],1,13956,stop,91.81703769700107
+c2s1,C2,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.0,,[],1,14773,stop,96.3955786890001
+c2s1,C2,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.5,,[],1,16260,stop,104.7409723430028
+c2s1,C2,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,105.40913835400715
+c2s1,C2,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,105.42747620700538
+c2s2,C2,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,,[],1,1209,stop,7.736772469994321
+c2s2,C2,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,,[],1,1731,stop,10.860016241000267
+c2s2,C2,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,,[],1,2073,stop,12.971495294004853
+c2s2,C2,rwt2_c430dd19ad31,get_tool_call_visibility,L2,1,pass,1.0,,[],1,2963,stop,18.646313420998922
+c2s2,C2,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,,[],1,3021,stop,19.020253746995877
+c2s2,C2,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,,[],1,3419,stop,21.606101838995528
+c2s2,C2,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,,[],1,3835,stop,24.28541089299688
+c2s2,C2,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,,[],1,4046,stop,25.692593209001643
+c2s2,C2,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,,[],1,5764,stop,37.161136741997325
+c2s2,C2,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,,[],1,6059,stop,39.20892124400416
+c2s2,C2,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.75,,[],1,6799,stop,44.33184631400218
+c2s2,C2,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,,[],1,7093,stop,46.40336593200482
+c2s2,C2,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.8,,[],1,7724,stop,50.78713394700026
+c2s2,C2,rwt2_5c97a3dc9d25,load,L1,0,test_failed,0.75,,[],1,7751,stop,51.03457072899619
+c2s2,C2,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.889,,[],1,8152,stop,53.748261552005715
+c2s2,C2,rwt2_949afa411914,rewind_body,L2,0,test_failed,0.833,,[],1,8262,stop,54.52380467400508
+c2s2,C2,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,,[],1,8408,stop,55.44915198699891
+c2s2,C2,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,,[],1,8882,stop,58.62108900999738
+c2s2,C2,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.714,,[],1,9481,stop,62.53050021699892
+c2s2,C2,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,,[],1,10066,stop,66.47638264200214
+c2s2,C2,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,,[],1,10936,stop,72.161092069
+c2s2,C2,rwt2_163d4effb723,from_dict,L1,0,test_failed,0.4,,[],1,11003,stop,72.64818058300443
+c2s2,C2,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,,[],1,11254,stop,74.24297651399684
+c2s2,C2,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.8,,[],1,11965,stop,78.47689463899587
+c2s2,C2,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,,[],1,16384,length,105.65984148799907
+c2s2,C2,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,,[],1,16384,length,105.68394180999894
+c2s2,C2,rwt2_3a43538335fb,parse_header_links,L1,0,no_method,0.0,,[],1,16384,length,105.69065458800469
+c2s2,C2,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,,[],1,16384,length,105.66272863299673
+c2s2,C2,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,,[],1,16384,length,105.67038978000346
+c2s2,C2,rwt2_651700ad3043,stubs,L2,0,no_method,0.0,,[],1,16384,length,105.69577824600128
+c3,C3,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,19027,stop,158.4021284019982
+c3,C3,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,24994,stop,206.48245439299353
+c3,C3,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,33279,stop,281.4199035790007
+c3,C3,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,False,[],3,33453,stop,282.76668212199
+c3,C3,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,33550,stop,283.34143381600006
+c3,C3,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,False,[],3,35304,stop,295.73113010200177
+c3,C3,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,35708,stop,298.5048414799967
+c3,C3,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,False,[],3,36540,stop,304.33599817199865
+c3,C3,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,False,[],3,36629,stop,304.99038698700315
+c3,C3,rwt2_7e61434b8338,infer_filename,L1,0,test_failed,0.333,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,38463,stop,318.1038293599995
+c3,C3,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,False,[],3,39464,stop,325.537732047007
+c3,C3,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,39867,stop,328.5759717119945
+c3,C3,rwt2_27767686474f,_is_fitted,L0,1,pass,1.0,False,[],3,40899,stop,336.4177284269972
+c3,C3,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.4,False,[],3,41274,stop,339.2226105410009
+c3,C3,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.714,False,[],3,42312,stop,346.7630518369915
+c3,C3,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,42314,stop,346.7440444300082
+c3,C3,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,False,[],3,43044,stop,351.95148202799464
+c3,C3,rwt2_354f47f132b4,collect_schema_components,L1,0,no_method,0.0,False,[],3,43696,length,356.430436427996
+c3,C3,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,False,[],3,44302,stop,360.4359190999967
+c3,C3,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,False,[],3,45376,stop,367.46673076900333
+c3,C3,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.25,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,47599,stop,381.9621334629919
+c3,C3,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,49018,stop,391.22440262501186
+c3,C3,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,False,[],3,49152,length,392.18089991898887
+c3,C3,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,52449,stop,410.9859381300121
+c3,C3,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.333,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,53118,stop,414.85028721198614
+c3,C3,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.429,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,53166,stop,415.1117246179929
+c3,C3,rwt2_5c97a3dc9d25,load,L1,0,no_method,0.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': False}]",4,58137,length,442.53341985899897
+c3,C3,rwt2_c3cecdc1ff09,near_vector,L0,0,test_failed,0.333,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,63540,stop,472.2474754799987
+c3,C3,rwt2_38a6c633f4a5,convert_pending_invites,L3,1,pass,1.0,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,64684,stop,478.2131144590021
+c3,C3,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': False}]",5,81920,length,556.7918774009959
+c3k,C3k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,22341,stop,184.99478993099183
+c3k,C3k,rwt2_38372942255c,list_graphs,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,32907,stop,284.1807469600026
+c3k,C3k,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,False,[],3,36271,stop,307.97037569399254
+c3k,C3k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,False,[],3,37204,stop,315.0538933180069
+c3k,C3k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,False,[],3,38295,stop,323.4845196890019
+c3k,C3k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,False,[],3,39206,stop,330.6435747459909
+c3k,C3k,rwt2_49608b91b9ef,load_task_with_state,L3,1,pass,1.0,False,[],3,39937,stop,336.1832996410012
+c3k,C3k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,41410,stop,347.49785293999594
+c3k,C3k,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,43695,stop,364.9884207459909
+c3k,C3k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,False,[],3,45371,stop,377.7265883989967
+c3k,C3k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.5,False,[],3,45671,stop,380.06112066900823
+c3k,C3k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,46023,stop,382.68215726500785
+c3k,C3k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,False,[],3,46967,stop,389.60949487900507
+c3k,C3k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.2,False,[],3,46981,stop,389.70257317300275
+c3k,C3k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,46968,stop,389.6373207800061
+c3k,C3k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,47080,stop,390.3451415469972
+c3k,C3k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,False,[],3,48438,stop,399.85123478799505
+c3k,C3k,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,False,[],3,49152,length,404.7274338069983
+c3k,C3k,rwt2_3a43538335fb,parse_header_links,L1,0,no_method,0.0,False,[],3,49152,length,404.7262391030017
+c3k,C3k,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,False,[],3,49152,length,404.7416399529975
+c3k,C3k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,49964,stop,409.7212937229997
+c3k,C3k,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,50355,stop,412.08364854400133
+c3k,C3k,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,52444,stop,424.1892196329936
+c3k,C3k,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,53613,stop,430.8665644809953
+c3k,C3k,rwt2_27767686474f,_is_fitted,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,56314,stop,446.40202876100375
+c3k,C3k,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,56396,stop,446.74464337500103
+c3k,C3k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,57899,stop,455.13145591899956
+c3k,C3k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,61399,stop,474.27068615899043
+c3k,C3k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,62549,stop,480.4699958719866
+c3k,C3k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': False}]",4,63277,length,484.0366596479944
+c3ks1,C3k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,22651,stop,184.90956330799236
+c3ks1,C3k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,29356,stop,247.16214437899907
+c3ks1,C3k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,False,[],3,31123,stop,264.44086082300055
+c3ks1,C3k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,False,[],3,33243,stop,283.2038633140037
+c3ks1,C3k,rwt2_3c4119d291b2,is_fsspec_url,L3,0,test_failed,0.833,False,[],3,35635,stop,299.48033163799846
+c3ks1,C3k,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,False,[],3,35868,stop,301.19204788300704
+c3ks1,C3k,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,False,[],3,36497,stop,305.64331381100055
+c3ks1,C3k,rwt2_949afa411914,rewind_body,L2,1,pass,1.0,False,[],3,36546,stop,305.97173431199917
+c3ks1,C3k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,False,[],3,38309,stop,318.67473756000254
+c3ks1,C3k,rwt2_910927285dd0,_reput_alarm_with_description,L0,1,pass,1.0,False,[],3,38968,stop,323.62633105699206
+c3ks1,C3k,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.25,False,[],3,40445,stop,334.712939842997
+c3ks1,C3k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,False,[],3,40515,stop,335.33727838699997
+c3ks1,C3k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,1,pass,1.0,False,[],3,41379,stop,341.9190350620047
+c3ks1,C3k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,False,[],3,41467,stop,342.6220073329969
+c3ks1,C3k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,False,[],3,42326,stop,349.1086163279979
+c3ks1,C3k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.25,False,[],3,43762,stop,359.7023051750002
+c3ks1,C3k,rwt2_163d4effb723,from_dict,L1,1,pass,1.0,False,[],3,43882,stop,360.5786500079994
+c3ks1,C3k,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.444,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,46701,stop,379.40958259899344
+c3ks1,C3k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,False,[],3,48086,length,388.7185873530034
+c3ks1,C3k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,test_failed,0.667,False,[],3,48299,stop,390.0883410650058
+c3ks1,C3k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,False,[],3,48545,stop,391.6730351760052
+c3ks1,C3k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,no_method,0.0,False,[],3,49152,length,395.39694840300217
+c3ks1,C3k,rwt2_61138d4c0847,peek_filelike_length,L1,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,56094,stop,437.45066575600504
+c3ks1,C3k,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,56212,stop,438.2086548770094
+c3ks1,C3k,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.286,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,56587,stop,440.56452625199745
+c3ks1,C3k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.4,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,57570,stop,446.039780219995
+c3ks1,C3k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,59090,stop,454.5136146359946
+c3ks1,C3k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,63988,stop,480.18101736999233
+c3ks1,C3k,rwt2_354f47f132b4,collect_schema_components,L1,0,no_method,0.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': False}]",5,74783,length,535.5003961259936
+c3ks1,C3k,rwt2_c3cecdc1ff09,near_vector,L0,0,no_method,0.0,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': False}]",5,80339,length,561.0593439709992
+c3ks2,C3k,rwt2_1da9d503f7bb,is_sdk_control_response,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,19505,stop,160.25984896199952
+c3ks2,C3k,rwt2_3c4119d291b2,is_fsspec_url,L3,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,25136,stop,206.21658908599784
+c3ks2,C3k,rwt2_90dddace1e79,print_algo_params,L2,1,pass,1.0,False,[],3,27049,stop,223.4556384489988
+c3ks2,C3k,rwt2_c430dd19ad31,get_tool_call_visibility,L2,0,test_failed,0.6,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,30016,stop,251.78148085800058
+c3ks2,C3k,rwt2_7e61434b8338,infer_filename,L1,1,pass,1.0,False,[],3,30799,stop,258.89786408800137
+c3ks2,C3k,rwt2_218891a8ae7f,_require_owner,L2,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,31530,stop,265.69844972599094
+c3ks2,C3k,rwt2_b6312ef8c6dc,_load_config,L2,0,test_failed,0.75,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,34693,stop,288.4732897470094
+c3ks2,C3k,rwt2_38372942255c,list_graphs,L0,0,test_failed,0.833,False,[],3,36808,stop,302.6625073539981
+c3ks2,C3k,rwt2_49608b91b9ef,load_task_with_state,L3,0,test_failed,0.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,39434,stop,321.4444136300008
+c3ks2,C3k,rwt2_949afa411914,rewind_body,L2,0,no_method,0.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': False}]",4,39931,stop,325.1391782100036
+c3ks2,C3k,rwt2_5c97a3dc9d25,load,L1,1,pass,1.0,False,[],3,41579,stop,337.8294790390064
+c3ks2,C3k,rwt2_9f8cc7f24703,close,L1,1,pass,1.0,False,[],3,42574,stop,345.2942420390027
+c3ks2,C3k,rwt2_ae78eaf6b9f7,_render_config_health,L0,0,test_failed,0.2,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,42960,stop,348.32466860899876
+c3ks2,C3k,rwt2_eb1891bc86df,validate_shape_expression,L3,0,test_failed,0.857,False,[],3,43875,stop,355.0114567530036
+c3ks2,C3k,rwt2_c3cecdc1ff09,near_vector,L0,0,test_failed,0.0,False,[],3,46664,length,376.0436128479996
+c3ks2,C3k,rwt2_3ade07b5e9f9,save,L2,0,test_failed,0.6,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,47330,stop,381.0481474030021
+c3ks2,C3k,rwt2_3874ea867139,get_deleted_tallies,L3,0,test_failed,0.5,False,[],3,47969,stop,385.8742656930044
+c3ks2,C3k,rwt2_354f47f132b4,collect_schema_components,L1,0,test_failed,0.0,False,[],3,48913,length,392.3459734739954
+c3ks2,C3k,rwt2_570eaa20b3d9,get_gpu_status,L1,1,pass,1.0,False,[],3,49152,length,393.9231947130029
+c3ks2,C3k,rwt2_238daa8a05cf,discover_and_register_transcript,L3,0,no_method,0.0,False,[],3,49152,length,393.89498131800065
+c3ks2,C3k,rwt2_12a782a830b8,cmd_sync_receipt,L3,0,no_method,0.0,False,[],3,49152,length,393.9573969000048
+c3ks2,C3k,rwt2_651700ad3043,stubs,L2,0,test_failed,0.0,False,[],3,49152,length,393.9784896479978
+c3ks2,C3k,rwt2_61138d4c0847,peek_filelike_length,L1,0,test_failed,0.8,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,50002,stop,398.49281837900344
+c3ks2,C3k,rwt2_38a6c633f4a5,convert_pending_invites,L3,0,test_failed,0.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",4,53501,stop,418.14916573299706
+c3ks2,C3k,rwt2_ddd85f02d9ee,isfile,L0,1,pass,1.0,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,54659,stop,424.77379662601015
+c3ks2,C3k,rwt2_910927285dd0,_reput_alarm_with_description,L0,0,no_method,0.0,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': False}]",4,64315,length,478.45065543600504
+c3ks2,C3k,rwt2_0cde1dfc1c11,_index_device_tokens,L0,0,test_failed,0.167,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,68915,stop,503.26305161500204
+c3ks2,C3k,rwt2_27767686474f,_is_fitted,L0,0,test_failed,0.889,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,69614,stop,506.9951852380109
+c3ks2,C3k,rwt2_163d4effb723,from_dict,L1,0,test_failed,0.4,True,"[{'round': 0, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 1, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,71101,stop,514.5924789449928
+c3ks2,C3k,rwt2_3a43538335fb,parse_header_links,L1,0,test_failed,0.143,True,"[{'round': 0, 'spliced': False}, {'round': 1, 'spliced': False}, {'round': 2, 'spliced': True, 'passed': False, 'reason': 'test_failed', 'tests_passed': None, 'tests_total': None}]",5,80973,length,559.4486962040028
