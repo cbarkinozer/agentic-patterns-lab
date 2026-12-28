@@ -1,5 +1,5 @@
 Unit: is_sdk_control_response(value: object) -> bool
-Class: Solution
+Class: none
 Async: no
 Purpose: Recognize dictionaries that carry SDK control responses.
 

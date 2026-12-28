@@ -1,5 +1,5 @@
 Unit: near_vector(near_vector: List[float], filters: Optional[Filter]=None, limit: int=10, return_metadata: Optional[MetadataQuery]=None) -> QueryResult
-Class: Solution
+Class: MockQuery
 Async: no
 Purpose: Return eligible stored vector-search objects with optional distance metadata.
 

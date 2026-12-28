@@ -1,0 +1,61 @@
+reference: wrapped (class Solution)
+
+specs0hccr1_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 108 tests
+  setup accuracy  36/108 = 33%
+  oracle accuracy 25/36 = 69%
+  rows right      5/30
+
+specs1ccr1_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 127 tests
+  setup accuracy  40/127 = 31%
+  oracle accuracy 36/40 = 90%
+  rows right      3/30
+
+specs2ccr1_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 77 tests
+  setup accuracy  24/77 = 31%
+  oracle accuracy 14/24 = 58%
+  rows right      1/30
+
+codec1fix_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 157 tests
+  setup accuracy  15/157 = 10%
+  oracle accuracy 14/15 = 93%
+  rows right      1/30
+
+codec1fixs1_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 165 tests
+  setup accuracy  25/165 = 15%
+  oracle accuracy 22/25 = 88%
+  rows right      3/30
+
+codec1fixs2_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 118 tests
+  setup accuracy  19/118 = 16%
+  oracle accuracy 18/19 = 95%
+  rows right      2/30
+
+codec3fix_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 73 tests
+  setup accuracy  30/73 = 41%
+  oracle accuracy 13/30 = 43%
+  rows right      1/30
+
+codec3fixs1_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 96 tests
+  setup accuracy  36/96 = 38%
+  oracle accuracy 15/36 = 42%
+  rows right      1/30
+
+codec3fixs2_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 99 tests
+  setup accuracy  38/99 = 38%
+  oracle accuracy 19/38 = 50%
+  rows right      2/30
+
+codec3kfix_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 85 tests
+  setup accuracy  35/85 = 41%
+  oracle accuracy 15/35 = 43%
+  rows right      1/30
+
+codec3kfixs1_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 79 tests
+  setup accuracy  30/79 = 38%
+  oracle accuracy 12/30 = 40%
+  rows right      1/30
+
+codec3kfixs2_lfm3-1.7b-oai_smoke.jsonl: 30 rows, 87 tests
+  setup accuracy  35/87 = 40%
+  oracle accuracy 12/35 = 34%
+  rows right      1/30

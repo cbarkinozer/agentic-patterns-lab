@@ -1,4 +1,4 @@
-unit: {name: isfile, kind: method, owner: Solution}
+unit: {name: isfile, kind: function}
 dependencies:
   - {name: LocalFileSystem, value: {$class: LocalFileSystem}}
   - {name: _isdir, returns: true}

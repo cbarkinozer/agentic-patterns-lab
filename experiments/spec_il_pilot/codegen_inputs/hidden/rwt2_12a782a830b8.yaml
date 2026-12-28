@@ -1,4 +1,4 @@
-unit: {name: cmd_sync_receipt, kind: method, owner: Solution}
+unit: {name: cmd_sync_receipt, kind: function}
 dependencies:
   - {name: ensure_flow_exists, returns: true}
   - {name: error_exit, raises: {type: SystemExit, args: [3]}}

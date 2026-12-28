@@ -1,4 +1,4 @@
-unit: {name: _reput_alarm_with_description, kind: method, owner: Solution}
+unit: {name: _reput_alarm_with_description, kind: function}
 cases:
   - name: allowed keys copied, others dropped, description replaced
     call:

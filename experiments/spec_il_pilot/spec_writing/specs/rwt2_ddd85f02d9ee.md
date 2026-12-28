@@ -1,5 +1,5 @@
 Unit: isfile(fs: 'AbstractFileSystem', path: str) -> bool
-Class: Solution
+Class: none
 Async: no
 Purpose: Determine whether a filesystem path represents a file.
 

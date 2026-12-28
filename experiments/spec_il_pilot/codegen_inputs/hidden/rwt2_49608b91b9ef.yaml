@@ -1,4 +1,4 @@
-unit: {name: load_task_with_state, kind: method, owner: Solution}
+unit: {name: load_task_with_state, kind: function}
 dependencies:
   - {name: load_task_definition, returns: {status: todo, title: X, x: 1}}
   - {name: get_state_store, returns: {$obj: {"load_runtime()": {status: blocked, assignee: a}}}}

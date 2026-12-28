@@ -48,3 +48,50 @@ def test_load_tasks_is_identical_regardless_of_which_tier_file_is_loaded():
     sample_id = next(iter(tasks_b))
     assert tasks_b[sample_id].reference_module == tasks_c[sample_id].reference_module
     assert tasks_b[sample_id].context_cards == tasks_c[sample_id].context_cards
+
+
+# --- Solution wrapper removal (user, 2026-12-28: "forget Solution") -------------------
+
+from agentic_patterns_lab.domains.unit_test_generation.dataset import unwrap_solution_module  # noqa: E402
+
+WRAPPED = '''import json
+
+class Solution:
+    def parse(self, text: str, /, strict=True) -> dict:
+        """Parse it.
+
+        More text.
+        """
+        return json.loads(text)
+
+AFTER = 1
+'''
+
+
+def test_unwrap_turns_a_wrapped_function_back_into_a_module_function() -> None:
+    out = unwrap_solution_module(WRAPPED, "parse", None)
+    assert "Solution" not in out and "self" not in out
+    fn = out.split("def parse(", 1)[1]
+    assert fn.startswith("text: str, /, strict=True)")
+    assert '    """Parse it.\n\n    More text.\n    """' in out  # docstring back at function indent
+    assert out.endswith("AFTER = 1\n")
+    ns: dict[str, object] = {}
+    exec(compile(out, "<unwrapped>", "exec"), ns)  # noqa: S102
+    assert ns["parse"]('{"a": 1}') == {"a": 1}  # pyright: ignore[reportCallIssue, reportOptionalCall]
+
+
+def test_unwrap_renames_the_wrapper_to_the_real_class_for_a_method() -> None:
+    out = unwrap_solution_module(WRAPPED, "parse", "Parser")
+    assert "class Parser:" in out and "Solution" not in out and "def parse(self, text" in out
+
+
+def test_smoke_tasks_lose_solution_and_methods_get_their_recovered_class() -> None:
+    from agentic_patterns_lab.patterns.spec_first.codegen import owner_of
+
+    tasks = load_tasks(TIER_B_PATH, unwrap_solution=True)
+    smoke = [t for t in tasks if t.id in {"rwt2_1da9d503f7bb", "rwt2_9f8cc7f24703", "rwt2_c3cecdc1ff09"}]
+    owners = {t.id: owner_of(t.reference_module, t.func_name) for t in smoke}
+    assert owners == {"rwt2_1da9d503f7bb": "", "rwt2_9f8cc7f24703": "IOHandles",
+                      "rwt2_c3cecdc1ff09": "MockQuery"}
+    assert all("Solution" not in t.reference_module for t in smoke)
+    assert load_tasks(TIER_B_PATH)[0].reference_module.count("class Solution") == 1  # default unchanged

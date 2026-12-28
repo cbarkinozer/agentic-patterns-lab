@@ -1,4 +1,4 @@
-unit: {name: is_sdk_control_response, kind: method, owner: Solution}
+unit: {name: is_sdk_control_response, kind: function}
 cases:
   - {name: response may be None, call: {value: {type: control_response, response: null}}, expect: {returns: true}}
   - {name: missing response, call: {value: {type: control_response}}, expect: {returns: false}}

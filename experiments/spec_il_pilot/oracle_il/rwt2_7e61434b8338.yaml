@@ -1,4 +1,4 @@
-unit: {name: infer_filename, kind: method, owner: Solution}
+unit: {name: infer_filename, kind: method, owner: _BytesZipFile}
 cases:
   - {name: zip suffix removed, state: {buffer: {$obj: {filename: /a/data.csv.zip}}}, call: {}, expect: {returns: data.csv}}
   - name: path object and case-sensitive suffix

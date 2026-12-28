@@ -66,7 +66,7 @@ def grade(path: Path, tasks: dict, hidden: dict[str, str]) -> dict[str, bool]:
 
 
 def main(argv: list[str]) -> int:
-    tasks = {t.id: t for t in load_tasks(DATASET_PATH)}
+    tasks = {t.id: t for t in load_tasks(DATASET_PATH, unwrap_solution=True)}
     hidden = {f.stem: as_generation_text(compile_pytest(parse_spec(f.read_text(encoding="utf-8"))))
               for f in sorted(HIDDEN.glob("*.yaml"))}
     print(f"hidden test files: {len(hidden)}")

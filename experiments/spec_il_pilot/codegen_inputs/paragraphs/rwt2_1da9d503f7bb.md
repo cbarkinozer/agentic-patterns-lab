@@ -1,4 +1,4 @@
-Please write the method `is_sdk_control_response(value: object) -> bool` of the class `Solution`. Its purpose: recognize dictionaries that carry SDK control responses.
+Please write the function `is_sdk_control_response(value: object) -> bool`. Its purpose: recognize dictionaries that carry SDK control responses.
 
 When value is a dict with type equal to "control_response" and a response key, it returns True regardless of the response value. When value is not a dict, has a different or missing type, or lacks response, it returns False.
 

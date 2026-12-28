@@ -1,4 +1,4 @@
-unit: {name: _is_fitted, kind: method, owner: Solution}
+unit: {name: _is_fitted, kind: function}
 cases:
   - {name: tuple all present, call: {estimator: {$obj: {w_: 1, b_: 2}}, attributes: {$tuple: [w_, b_]}}, expect: {returns: true}}
   - {name: tuple one missing, call: {estimator: {$obj: {w_: 1}}, attributes: {$tuple: [w_, b_]}}, expect: {returns: false}}

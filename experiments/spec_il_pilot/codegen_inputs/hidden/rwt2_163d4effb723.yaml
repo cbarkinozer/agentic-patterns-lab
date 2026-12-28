@@ -1,4 +1,4 @@
-unit: {name: from_dict, kind: method, owner: Solution}
+unit: {name: from_dict, kind: method, owner: UserPreferences}
 state: {_schedule_save: null}  # calling it would raise TypeError: the method must not save
 cases:
   - name: offsets restored, missing favorites become empty

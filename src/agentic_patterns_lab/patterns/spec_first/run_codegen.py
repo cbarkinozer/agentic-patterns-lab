@@ -47,7 +47,7 @@ def main() -> int:
     label = os.environ.get("APL_LABEL", f"code{arm.lower()}")
     profile = MODEL_PROFILES[model_name]
 
-    tasks = load_tasks(DATASET_PATH)
+    tasks = load_tasks(DATASET_PATH, unwrap_solution=True)
     ids_path = SAMPLES[sample_name]
     if ids_path is not None:
         ids = set(json.loads(ids_path.read_text()))

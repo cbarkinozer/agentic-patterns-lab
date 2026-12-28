@@ -1,4 +1,4 @@
-unit: {name: load, kind: method, owner: Solution}
+unit: {name: load, kind: method, owner: GeneticEstimatorMixin}
 dependencies:
   - {name: open, returns: {$mock: {}}}
   - {name: pickle.load, returns: {estimator_state: {w_: 5, k: v}, logbook: [1]}}

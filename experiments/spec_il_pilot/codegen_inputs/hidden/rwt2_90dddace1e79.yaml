@@ -1,4 +1,4 @@
-unit: {name: print_algo_params, kind: method, owner: Solution}
+unit: {name: print_algo_params, kind: function}
 cases:
   - name: scalars printed with their value
     call: {function_parameters: {fwhm: 4.5, verbose: true, name: x}}

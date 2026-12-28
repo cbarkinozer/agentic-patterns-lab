@@ -1,4 +1,4 @@
-Please write the method `_index_device_tokens() -> None` of the class `Solution`. Its purpose: index device identifiers by their specific lowercase query tokens. It works with these attributes of the instance: self.docs: iterable of mappings - source documents with optional device keys; self._device_tokens: dict - replaced device-to-token-set index.
+Please write the method `_index_device_tokens() -> None` of the class `InfraIndex`. Its purpose: index device identifiers by their specific lowercase query tokens. It works with these attributes of the instance: self.docs: iterable of mappings - source documents with optional device keys; self._device_tokens: dict - replaced device-to-token-set index.
 
 After the call, self._device_tokens contains each distinct truthy device key mapped to its lowercase string and first dot-separated label, retaining only tokens of length at least two. When documents have missing or false device values or duplicate device keys, it returns None without adding entries for missing or false values or extra entries for duplicates. After the call, self._device_tokens no longer contains entries from the previous index.
 

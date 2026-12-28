@@ -1,4 +1,4 @@
-unit: {name: get_tool_call_visibility, kind: method, owner: Solution}
+unit: {name: get_tool_call_visibility, kind: function}
 dependencies:
   - {name: DEFAULT_TOOL_CALL_VISIBILITY, value: auto}
   - {name: TOOL_CALL_VISIBILITY_MODES, value: [auto, on, off]}

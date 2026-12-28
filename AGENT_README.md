@@ -36,6 +36,17 @@ history resets. Decisions live here; rationale and details live in the chat.
   with duplicate model precaching removed and longer development-only load wait.
   Official rerun startup limit is unchanged. Frozen retry is under `version2/`.
 
+- **Solution wrapper REMOVED + test correctness split (user, 2026-12-28: "the Solution structure was
+  there to use TestEval's harness; remove it, we forget Solution"; "you can split the measurement in
+  two").** Spec-first code and scorers use `load_tasks(unwrap_solution=True)` (functions module-level,
+  methods in their real class from `domains/unit_test_generation/original_owners.json`, smoke only so
+  far). Pattern runners P00-P22 still load the wrapped module so their frozen numbers stay comparable.
+  Pilot files migrated by `scripts/remove_solution_wrapper.py`; hidden 30/30, oracle IL 13/13, splice
+  30/30 re-verified. `scripts/test_correctness.py` splits **setup accuracy** (test reaches its check)
+  and **oracle accuracy** (right expected value when it does). On the old rows: plain pytest oracle is
+  about 90% (S1 36/40, C1 88-95%), setup only 10-33%; IL oracle 34-58%. The bottleneck is setup, not
+  the oracle. Old code rows: regrade with the hidden tests as of 9c5b015. Next: rerun test-gen arms on
+  the unwrapped modules for clean numbers, then attack setup.
 - **SANDBOX PATH BUG on Vast -> fix-loop arms C1/C3/C3k INVALID, rerun DONE (2026-12-28).** The sandbox
   exec'd `pytest` via PATH; on Vast the unactivated venv left system `/usr/local/bin/pytest` first, so every
   in-loop test run failed with empty output (`loop_passed=True` 0/81 rows): the loop arms got 2 blind

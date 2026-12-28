@@ -1,4 +1,4 @@
-unit: {name: parse_header_links, kind: method, owner: Solution}
+unit: {name: parse_header_links, kind: function}
 cases:
   - name: two links with several parameters
     call: {value: '<https://x/a.png>; rel=front; type="image/png", <https://x/b>; rel=back'}

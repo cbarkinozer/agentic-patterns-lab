@@ -1,4 +1,4 @@
-unit: {name: near_vector, kind: method, owner: Solution}
+unit: {name: near_vector, kind: method, owner: MockQuery}
 state:
   collection: {$obj: {_storage: {
     a: {properties: {n: 1}, vector: []},

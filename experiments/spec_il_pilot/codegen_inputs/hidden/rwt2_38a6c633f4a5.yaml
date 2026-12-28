@@ -1,4 +1,4 @@
-unit: {name: convert_pending_invites, kind: method, owner: Solution, async: true}
+unit: {name: convert_pending_invites, kind: function, async: true}
 dependencies:
   - {name: get_pool, returns: {$amock: {"execute()": null, "fetch()": []}}}
   - {name: _record_share_event, async: true, returns: null}

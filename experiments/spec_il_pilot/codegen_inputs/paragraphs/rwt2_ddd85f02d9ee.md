@@ -1,4 +1,4 @@
-Please write the method `isfile(fs: 'AbstractFileSystem', path: str) -> bool` of the class `Solution`. Its purpose: determine whether a filesystem path represents a file. It relies on these names from its module: LocalFileSystem: object - filesystem type routed directly to its isfile method; _isdir: function - non-local directory predicate accepting fs and path.
+Please write the function `isfile(fs: 'AbstractFileSystem', path: str) -> bool`. Its purpose: determine whether a filesystem path represents a file. It relies on these names from its module: LocalFileSystem: object - filesystem type routed directly to its isfile method; _isdir: function - non-local directory predicate accepting fs and path.
 
 When fs is a LocalFileSystem instance, it returns fs.isfile(path) unchanged and propagates its errors. When fs is non-local and _isdir(fs, path) succeeds, it returns the boolean negation of that result. When fs is non-local and _isdir raises FileNotFoundError, it returns False. When fs is non-local and _isdir raises another exception, it raises that exception.
 

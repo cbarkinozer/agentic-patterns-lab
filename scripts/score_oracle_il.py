@@ -18,7 +18,7 @@ from agentic_patterns_lab.spec_il.consistency import check_consistency
 
 def main(argv: list[str]) -> int:
     folder, verbose = Path(argv[0]), "-v" in argv
-    tasks = {t.id: t for t in load_tasks(DATASET_PATH)}
+    tasks = {t.id: t for t in load_tasks(DATASET_PATH, unwrap_solution=True)}
     passed = killed = total_mut = 0
     files = sorted(folder.glob("*.yaml"))
     for f in files:

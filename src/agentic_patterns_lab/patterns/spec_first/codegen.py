@@ -31,7 +31,7 @@ CODE_ARMS = ("C0", "C0k", "C1", "C2", "C2k", "C3", "C3k")
 FEEDBACK_CHARS = 2000
 
 CONTRACT_LINE = (
-    "In the docstring, state the method's contract as `pre:` lines (conditions on the "
+    "In the docstring, state its contract as `pre:` lines (conditions on the "
     "inputs and state before the call) and `post:` lines (conditions on `__return__` "
     "and the state after it), PEP 316 style, and write code that keeps that contract. "
 )
@@ -167,26 +167,27 @@ def code_prompt(request: str, module_skeleton: str, owner: str, tests: str | Non
                 contracts: bool) -> str:
     where = f"It belongs to class `{owner}` in the existing module shown below; " if owner \
         else "It is a function in the existing module shown below; "
+    unit = "method" if owner else "function"
     p = (
-        "Implement the method described in the request. " + where
+        f"Implement the {unit} described in the request. " + where
         + "module-level names the request mentions are already imported or defined there. "
         + (CONTRACT_LINE if contracts else "")
-        + "Output the complete method (its def line with the exact signature, a docstring "
+        + f"Output the complete {unit} (its def line with the exact signature, a docstring "
         "and the body) in a single fenced python block, and nothing else.\n\n"
         f"Request:\n{request.strip()}\n\n"
-        f"Existing module (the method's body is missing):\n```python\n{module_skeleton.rstrip()}\n```\n"
+        f"Existing module (the {unit}'s body is missing):\n```python\n{module_skeleton.rstrip()}\n```\n"
     )
     if tests:
-        p += f"\nThe method must pass these tests:\n```python\n{tests.rstrip()}\n```\n"
+        p += f"\nThe {unit} must pass these tests:\n```python\n{tests.rstrip()}\n```\n"
     return p
 
 
 def repair_prompt(base: str, previous: str, failure: str) -> str:
     return (
         base
-        + f"\nYour previous method:\n```python\n{previous.rstrip()}\n```\n"
+        + f"\nYour previous answer:\n```python\n{previous.rstrip()}\n```\n"
         + f"Running the tests against it failed:\n```text\n{failure[-FEEDBACK_CHARS:].rstrip()}\n```\n"
-        + "Output the corrected complete method in a single fenced python block.\n"
+        + "Output the corrected complete definition in a single fenced python block.\n"
     )
 
 
@@ -213,7 +214,7 @@ def _code_loop(provider: InferenceProvider, config: ModelConfig, base: str, modu
     for round_ in range(max_rounds + 1):
         spliced = splice(module_src, owner, name, out.code)
         if spliced is None:
-            failure = "Your answer had no complete, parsable definition of the method."
+            failure = "Your answer had no complete, parsable definition of it."
             passed = False
             info: dict[str, object] = {"round": round_, "spliced": False}
         else:

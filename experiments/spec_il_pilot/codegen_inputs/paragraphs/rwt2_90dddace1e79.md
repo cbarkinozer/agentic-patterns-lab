@@ -1,4 +1,4 @@
-Please write the method `print_algo_params(function_parameters: dict) -> None` of the class `Solution`. Its purpose: print algorithm parameters while hiding array and list contents. It relies on these names from its module: np.ndarray: object - array type whose contents are hidden.
+Please write the function `print_algo_params(function_parameters: dict) -> None`. Its purpose: print algorithm parameters while hiding array and list contents. It relies on these names from its module: np.ndarray: object - array type whose contents are hidden.
 
 When a parameter value is an np.ndarray or list, it returns None after printing "- <key> : np.ndarray or list (not shown)" for that entry. When a parameter value is neither array nor list, it returns None after printing "- <key> : <value>" using its string representation. When function_parameters is empty, it returns None without printing anything. When multiple parameters exist, it returns None after printing one newline-terminated line per entry in mapping order.
 

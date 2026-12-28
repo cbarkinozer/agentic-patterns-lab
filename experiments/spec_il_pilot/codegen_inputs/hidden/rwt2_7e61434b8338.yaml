@@ -1,4 +1,4 @@
-unit: {name: infer_filename, kind: method, owner: Solution}
+unit: {name: infer_filename, kind: method, owner: _BytesZipFile}
 cases:
   - {name: directory and zip suffix removed, state: {buffer: {$obj: {filename: /d/e/report.tar.zip}}}, call: {}, expect: {returns: report.tar}}
   - name: relative path object

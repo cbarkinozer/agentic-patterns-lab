@@ -1,5 +1,5 @@
 Unit: _load_config() -> object
-Class: Solution
+Class: Wordlists
 Async: no
 Purpose: Load JSON wordlist configuration or fall back to defaults on missing or invalid JSON.
 

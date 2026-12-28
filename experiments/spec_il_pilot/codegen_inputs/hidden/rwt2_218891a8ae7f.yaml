@@ -1,4 +1,4 @@
-unit: {name: _require_owner, kind: method, owner: Solution, async: true}
+unit: {name: _require_owner, kind: function, async: true}
 dependencies:
   - {name: permission_service.resolve_owner_user_id, async: true, returns: u-owner}
   - {name: user_scope_service.is_owner, async: true, returns: true}

@@ -1,4 +1,4 @@
-unit: {name: list_graphs, kind: method, owner: Solution}
+unit: {name: list_graphs, kind: method, owner: IInstance}
 dependencies:
   - {name: RedisError, value: {$class: {name: RedisError, base: Exception}}}
 cases:

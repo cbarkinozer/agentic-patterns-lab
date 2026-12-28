@@ -1,4 +1,4 @@
-unit: {name: peek_filelike_length, kind: method, owner: Solution}
+unit: {name: peek_filelike_length, kind: function}
 cases:
   - name: descriptor size
     dependencies: [{name: os.fstat, returns: {$obj: {st_size: 12}}}]

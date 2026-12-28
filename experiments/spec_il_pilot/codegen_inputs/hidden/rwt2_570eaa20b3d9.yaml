@@ -1,4 +1,4 @@
-unit: {name: get_gpu_status, kind: method, owner: Solution}
+unit: {name: get_gpu_status, kind: function}
 dependencies:
   - {name: subprocess.run, returns: {$obj: {returncode: 0, stdout: ""}}}
 cases:

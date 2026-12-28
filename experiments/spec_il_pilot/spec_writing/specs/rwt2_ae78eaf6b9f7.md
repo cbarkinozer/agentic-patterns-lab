@@ -1,5 +1,5 @@
 Unit: _render_config_health() -> Any
-Class: Solution
+Class: DoctorScreen
 Async: no
 Purpose: Render configuration health warnings as styled text.
 

@@ -324,3 +324,44 @@ def test_uses_this_interpreters_pytest_not_the_one_on_path(monkeypatch) -> None:
     monkeypatch.setenv("PATH", "/nonexistent")
     result = run_generated_test(PASSING_TEST, BARE_FUNCTION_SOURCE, "add")
     assert result.passed, result.stdout_tail
+
+
+IMPORTED_CLASS_WITH_SAME_METHOD = """
+from io import BytesIO
+
+class Handles:
+    def close(self):
+        return "mine"
+"""
+
+
+def test_a_class_defined_in_the_module_wins_over_an_imported_one() -> None:
+    # Without the Solution wrapper the unit's class has its real name; an imported class
+    # with the same method (BytesIO.close) must not be picked instead.
+    test = '```python\ndef test_close():\n    assert close() == "mine"\n```'
+    result = run_generated_test(test, IMPORTED_CLASS_WITH_SAME_METHOD, "close")
+    assert result.passed, result.stdout_tail
+
+
+def test_per_test_outcomes_split_setup_errors_from_oracle_errors() -> None:
+    test = """```python
+def test_right():
+    assert add(2, 3) == 5
+
+def test_wrong_oracle():
+    assert add(2, 3) == 6
+
+def test_broken_setup():
+    obj = Missing()
+    assert add(obj, 1) == 2
+```"""
+    result = run_generated_test(test, BARE_FUNCTION_SOURCE, "add", per_test=True)
+    assert dict(result.test_outcomes or []) == {
+        "test_right": "pass", "test_wrong_oracle": "oracle", "test_broken_setup": "setup"}
+
+
+def test_a_module_that_does_not_collect_is_one_setup_failure() -> None:
+    result = run_generated_test("```python\ndef test_x(:\n    pass\n```", BARE_FUNCTION_SOURCE, "add",
+                                per_test=True)
+    outcomes = result.test_outcomes or []
+    assert len(outcomes) == 1 and outcomes[0][1] == "setup"

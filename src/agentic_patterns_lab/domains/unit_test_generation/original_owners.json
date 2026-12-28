@@ -1,0 +1,15 @@
+{
+  "_note": "Real class of each method task, recovered 2026-12-28 from the public repos (default branch or file history; body matched to the reference). Smoke sample only so far. Used by load_tasks(unwrap_solution=True).",
+  "rwt2_38372942255c": {"owner": "IInstance", "source": "rocketride-org/rocketride-server nodes/src/nodes/graph_falkordb/IInstance.py"},
+  "rwt2_c3cecdc1ff09": {"owner": "MockQuery", "source": "rocketride-org/rocketride-server nodes/test/mocks/weaviate/__init__.py (body match 1.0)"},
+  "rwt2_ae78eaf6b9f7": {"owner": "DoctorScreen", "source": "agentforce314/clawcodex src/tui/screens/doctor.py @5d4af9fda3 (removed later)"},
+  "rwt2_0cde1dfc1c11": {"owner": "InfraIndex", "source": "tyxak/remotepower server/cgi-bin/rag_index.py"},
+  "rwt2_7e61434b8338": {"owner": "_BytesZipFile", "source": "pandas-dev/pandas pandas/io/common.py (local real_world/pandas_common.py, body match 1.0)"},
+  "rwt2_9f8cc7f24703": {"owner": "IOHandles", "source": "pandas-dev/pandas pandas/io/common.py (local real_world/pandas_common.py, body match 1.0)"},
+  "rwt2_163d4effb723": {"owner": "UserPreferences", "source": "alexei-led/ccgram src/ccgram/user_preferences.py"},
+  "rwt2_5c97a3dc9d25": {"owner": "GeneticEstimatorMixin", "source": "rodrigo-arenas/Sklearn-genetic-opt sklearn_genetic/_base.py"},
+  "rwt2_354f47f132b4": {"owner": "DataFrameSchemaBackend", "source": "unionai-oss/pandera pandera/backends/ibis/container.py (body match 1.0)"},
+  "rwt2_3ade07b5e9f9": {"owner": "Saveable", "source": "vortex-exoplanet/VIP src/vip_hci/config/utils_conf.py"},
+  "rwt2_b6312ef8c6dc": {"owner": "Wordlists", "source": "BlessedRebuS/Krawl src/wordlists.py @5ba25f3614 (removed later)"},
+  "rwt2_3874ea867139": {"owner": "AnalyticsRepo", "source": "BlessedRebuS/Krawl src/database/analytics.py"}
+}

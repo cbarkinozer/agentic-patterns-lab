@@ -1,5 +1,5 @@
 Unit: print_algo_params(function_parameters: dict) -> None
-Class: Solution
+Class: none
 Async: no
 Purpose: Print algorithm parameters while hiding array and list contents.
 

@@ -1,5 +1,5 @@
 Unit: validate_shape_expression(shape_expression: ShapeExpression | tuple[str, ...] | Any) -> str
-Class: Solution
+Class: none
 Async: no
 Purpose: Validate a shape string using the configured expression pattern and optional tuple normalization.
 

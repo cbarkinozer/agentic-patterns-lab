@@ -1,5 +1,5 @@
 Unit: _index_device_tokens() -> None
-Class: Solution
+Class: InfraIndex
 Async: no
 Purpose: Index device identifiers by their specific lowercase query tokens.
 

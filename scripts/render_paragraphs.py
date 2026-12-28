@@ -53,8 +53,9 @@ def render(text: str) -> str:
     head, body = sections(text)
     unit, cls = head.get("Unit", ""), head.get("Class", "")
     is_async = head.get("Async", "no").lower().startswith("y")
-    p1 = (f"Please write the {'async ' if is_async else ''}method `{unit}`"
-          + (f" of the class `{cls}`" if cls and cls.lower() != "none" else "")
+    has_cls = bool(cls) and cls.lower() != "none"
+    p1 = (f"Please write the {'async ' if is_async else ''}{'method' if has_cls else 'function'} `{unit}`"
+          + (f" of the class `{cls}`" if has_cls else "")
           + f". Its purpose: {sentence(head.get('Purpose', '')[0:1].lower() + head.get('Purpose', '')[1:])}")
     state = [s for s in bullets(body.get("State", [])) if s.lower() != "none"]
     if state:

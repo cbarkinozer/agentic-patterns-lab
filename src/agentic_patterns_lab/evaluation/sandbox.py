@@ -36,14 +36,15 @@ SANDBOX_TIMEOUT_SECONDS = 120  # matches the paper's sandbox timeout
 _REFERENCE_RESOLVER_TEMPLATE = '''
 
 # --- sandbox-injected: resolve {func_name} whether it's a bare function or a
-# class method. `Solution` (the dataset's wrapper) is tried first; other classes
-# only as a fallback -- a stdlib/base class that happens to have the same method
-# name (e.g. BufferedIOBase.close) must not win. Private `__name` methods are
-# name-mangled inside the class, so `_<Class>__name` is tried too. ---
+# class method. Classes defined in `_reference` itself come first (`Solution`, the
+# TestEval-style wrapper, before others; with the wrapper removed, the unit's real
+# class), imported classes only as a fallback -- a stdlib/base class that happens to
+# have the same method name (e.g. BufferedIOBase.close) must not win. Private
+# `__name` methods are name-mangled inside the class, so `_<Class>__name` is tried too. ---
 if "{func_name}" not in globals() or not callable(globals().get("{func_name}")):
     import inspect as _sandbox_inspect
     _sandbox_classes = [o for o in list(globals().values()) if _sandbox_inspect.isclass(o)]
-    _sandbox_classes.sort(key=lambda c: c.__name__ != "Solution")
+    _sandbox_classes.sort(key=lambda c: (getattr(c, "__module__", "") != __name__, c.__name__ != "Solution"))
     for _sandbox_obj in _sandbox_classes:
         _sandbox_attr = "{func_name}"
         if not hasattr(_sandbox_obj, _sandbox_attr) and _sandbox_attr.startswith("__") \
@@ -164,6 +165,48 @@ class SandboxResult:
     # is module-level Pass@1, since developers expect a whole suite to pass.
     tests_passed: int | None = None
     tests_total: int | None = None
+    # Only with per_test=True: one (test name, outcome) per collected test, outcome
+    # "pass" | "oracle" | "setup" (see classify_test_outcome). A module that fails to
+    # collect gives [("<collection>", "setup")].
+    test_outcomes: list[tuple[str, str]] | None = None
+
+
+# How a failing test failed, to split test correctness in two (user, 2026-12-28):
+# "oracle" = the test reached its check and the expected value was wrong (an assert,
+# pytest.raises that saw no exception or a different message); "setup" = it crashed
+# before or around the call (wrong construction, patch target, mock, import, syntax).
+# A test that expects exception X while the code raises Y counts as setup: Y is far
+# more often a broken double than a wrong oracle in these runs.
+_ORACLE_MARKERS = ("AssertionError", "assert ", "Failed: DID NOT RAISE", "Regex pattern did not match")
+
+
+def classify_test_outcome(message: str) -> str:
+    return "oracle" if message.lstrip().startswith(_ORACLE_MARKERS) else "setup"
+
+
+def _junit_outcomes(path: Path) -> list[tuple[str, str]] | None:
+    import xml.etree.ElementTree as ET  # noqa: N817
+
+    if not path.exists():
+        return None
+    try:
+        root = ET.parse(path).getroot()  # noqa: S314  # our own pytest's report
+    except ET.ParseError:
+        return None
+    out: list[tuple[str, str]] = []
+    for case in root.iter("testcase"):
+        name = case.get("name", "?")
+        bad = case.find("failure")
+        err = case.find("error")
+        if case.find("skipped") is not None:
+            continue
+        if err is not None:
+            out.append((name, "setup"))
+        elif bad is not None:
+            out.append((name, classify_test_outcome(bad.get("message", ""))))
+        else:
+            out.append((name, "pass"))
+    return out
 
 
 def extract_code_block(raw_text: str) -> str | None:
@@ -387,7 +430,7 @@ def _no_real_pass(stdout: str) -> bool:
 
 def run_generated_test(
     raw_generation_text: str, reference_module_source: str, func_name: str,
-    require_focal_execution: bool = False,
+    require_focal_execution: bool = False, per_test: bool = False,
 ) -> SandboxResult:
     """Run a generated test module against the real reference code.
 
@@ -425,6 +468,7 @@ def run_generated_test(
                     # run failed with empty stdout and the C1/C3/C3k fix loops never saw a pass
                     sys.executable, "-m", "pytest", "test_generated.py", "-q", "--no-header", "-p", "no:cacheprovider",
                     "--cov=_reference", "--cov-report=json:coverage.json",
+                    *(["--junitxml=report.xml"] if per_test else []),
                 ],
                 cwd=tmp_path,
                 capture_output=True,
@@ -438,22 +482,25 @@ def run_generated_test(
         stdout_tail = proc.stdout[-2000:] if proc.stdout else ""
         covered, total = _measure_focal_coverage(tmp_path, reference_source)
         tests_passed, tests_total = _test_counts(proc.stdout or "")
+        outcomes = None
+        if per_test:
+            outcomes = _junit_outcomes(tmp_path / "report.xml") or [("<collection>", "setup")]
         counts = {"tests_passed": tests_passed, "tests_total": tests_total}
 
         if proc.returncode == 0:
             if require_focal_execution and _no_real_pass(proc.stdout or ""):
                 return SandboxResult(
                     passed=False, reason="no_real_pass", returncode=0,
-                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total, **counts,
+                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total, test_outcomes=outcomes, **counts,
                 )
             if require_focal_execution and covered is not None and covered <= 1:
                 return SandboxResult(
                     passed=False, reason="focal_not_executed", returncode=0,
-                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total, **counts,
+                    stdout_tail=stdout_tail, focal_lines_covered=covered, focal_lines_total=total, test_outcomes=outcomes, **counts,
                 )
             return SandboxResult(
                 passed=True, reason="pass", returncode=0, stdout_tail=stdout_tail,
-                focal_lines_covered=covered, focal_lines_total=total, **counts,
+                focal_lines_covered=covered, focal_lines_total=total, test_outcomes=outcomes, **counts,
             )
 
         combined = (proc.stdout or "") + (proc.stderr or "")
@@ -465,5 +512,5 @@ def run_generated_test(
             reason = "test_failed"
         return SandboxResult(
             passed=False, reason=reason, returncode=proc.returncode, stdout_tail=stdout_tail,
-            focal_lines_covered=covered, focal_lines_total=total, **counts,
+            focal_lines_covered=covered, focal_lines_total=total, test_outcomes=outcomes, **counts,
         )

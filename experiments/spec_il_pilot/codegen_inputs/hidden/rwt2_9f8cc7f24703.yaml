@@ -1,4 +1,4 @@
-unit: {name: close, kind: method, owner: Solution}
+unit: {name: close, kind: method, owner: IOHandles}
 cases:
   - name: wrapper flushed and detached, other handles closed
     vars: {w: {$instance: TextIOWrapper}, h1: {$mock: {}}, h2: {$mock: {}}}

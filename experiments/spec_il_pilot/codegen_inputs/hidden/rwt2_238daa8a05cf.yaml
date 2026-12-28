@@ -1,4 +1,4 @@
-unit: {name: discover_and_register_transcript, kind: method, owner: Solution, async: true}
+unit: {name: discover_and_register_transcript, kind: function, async: true}
 dependencies:
   - {name: identity_state.get_identity, side_effect: [{$obj: {cwd: /work, provider_name: codex}}, {$obj: {cwd: /work, provider_name: codex}}]}
   - {name: thread_router, module: "...thread_router", value: {$obj: {"resolve_chat_id()": 99}}}

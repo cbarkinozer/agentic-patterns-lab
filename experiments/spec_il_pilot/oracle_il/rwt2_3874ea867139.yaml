@@ -1,5 +1,5 @@
 # The spec does not say how rows are queried (query().filter().all() is a guess).
-unit: {name: get_deleted_tallies, kind: method, owner: Solution}
+unit: {name: get_deleted_tallies, kind: method, owner: AnalyticsRepo}
 dependencies:
   - {name: applogger.error, returns: null}
 cases:

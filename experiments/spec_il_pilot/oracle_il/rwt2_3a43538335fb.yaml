@@ -1,4 +1,4 @@
-unit: {name: parse_header_links, kind: method, owner: Solution}
+unit: {name: parse_header_links, kind: function}
 cases:
   - {name: only quotes and spaces, call: {value: "  ' "}, expect: {returns: []}}
   - name: two links

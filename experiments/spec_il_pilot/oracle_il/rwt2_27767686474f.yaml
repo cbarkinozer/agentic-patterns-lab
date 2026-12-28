@@ -1,4 +1,4 @@
-unit: {name: _is_fitted, kind: method, owner: Solution}
+unit: {name: _is_fitted, kind: function}
 cases:
   - name: attribute name string ignores hook
     call: {estimator: {$obj: {coef_: null, "__sklearn_is_fitted__()": false}}, attributes: coef_}

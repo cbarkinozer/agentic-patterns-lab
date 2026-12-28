@@ -1,4 +1,4 @@
-unit: {name: _index_device_tokens, kind: method, owner: Solution}
+unit: {name: _index_device_tokens, kind: method, owner: InfraIndex}
 cases:
   - name: full id and first label lowercased
     state: {docs: [{device: Srv01.Lab.Net}, {device: db}], _device_tokens: {z: {$set: [z]}}}

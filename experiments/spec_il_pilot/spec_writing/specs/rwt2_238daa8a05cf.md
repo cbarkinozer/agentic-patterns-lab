@@ -1,5 +1,5 @@
 Unit: discover_and_register_transcript(window_id: str, *, _window: 'TmuxWindow | None'=None, client: TelegramClient | None=None, user_id: int=0, thread_id: int=0) -> None
-Class: Solution
+Class: none
 Async: yes
 Purpose: Discover a window transcript after refreshing provider identity and handling shell transitions.
 

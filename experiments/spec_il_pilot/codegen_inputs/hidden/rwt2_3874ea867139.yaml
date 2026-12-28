@@ -1,6 +1,6 @@
 # Spec gap: the spec does not say how the session is queried, so the success path
 # (rows -> {metric: int(value)}) is not tested here; only the error/cleanup rules are.
-unit: {name: get_deleted_tallies, kind: method, owner: Solution}
+unit: {name: get_deleted_tallies, kind: method, owner: AnalyticsRepo}
 dependencies:
   - {name: applogger.error, returns: null}
 cases:

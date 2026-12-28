@@ -147,6 +147,49 @@ C3 solved 19/54 with valid IL and 14/36 without it; C3k 19/47 vs 17/43.
 - **Not affected.** Code grading with the hidden tests (they do not use `Solution`), so the code-arm
   scores stand.
 
+**Solution removed, measurement split (user, 2026-12-28: "remove it, we forget Solution"; "you can
+split the measurement in two").**
+- **The wrapper is removed.** `load_tasks(unwrap_solution=True)` (used by all spec-first runners and
+  scorers) gives the real shape:
+  - functions are module-level again: cut from the reference method with `self` removed, AST-identical
+    to it apart from docstring and string indentation, which now match the original source;
+  - methods live in their **real class**, recovered from the public repos (`original_owners.json`;
+    12/12 smoke methods: body match 1.0 or found in the file history).
+- **Checks after the change:**
+  - hidden tests 30/30 strict on the new modules;
+  - oracle IL 13/13 (mutants 55/82, unchanged);
+  - splice round-trip 30/30.
+  - The specs, paragraphs, hidden tests and oracle IL were migrated by
+    `scripts/remove_solution_wrapper.py`: `Class: none` for functions, the real class name for methods
+    (also in values that print the class name).
+  - The sandbox now prefers classes defined in the module over imported ones, so `BytesIO.close` no
+    longer competes with `IOHandles.close`.
+- **The measurement is split** (`scripts/test_correctness.py`, sandbox `per_test=True`, junit per
+  test):
+  - **setup accuracy** = tests that reach their check / all tests;
+  - **oracle accuracy** = tests that pass / tests that reached their check.
+
+On the existing rows (run on the old `Solution` modules, graded with `--wrapped`;
+`test_correctness_split.out`):
+
+| Rows | setup accuracy | oracle accuracy | rows right |
+|---|---|---|---|
+| S0h task card → pytest | 33% | 69% (25/36) | 5/30 |
+| S1 template → pytest | 31% | **90%** (36/40) | 3/30 |
+| S2 template → IL → pytest | 31% | 58% (14/24) | 1/30 |
+| C1 paragraph → own pytest (3 seeds) | 10-16% | **88-95%** | 1-3/30 |
+| C3 template → IL (3 seeds) | 38-41% | 42-50% | 1-2/30 |
+| C3k (3 seeds) | 38-41% | 34-43% | 1/30 |
+
+**What this shows.** When a model-written pytest test runs at all, its expected value is right about
+90% of the time. The model can largely predict the oracle; **setup is the bottleneck**: 60-90% of
+tests crash before their check, partly from the `Solution` artefact.
+
+IL improves setup somewhat (about 40% vs 10-16% for C1) but makes the oracle much worse (34-58%).
+
+Caveat: few tests reach their check (15-40 per file), and they are probably the easier ones, so the
+90% is an upper estimate. The next runs on the unwrapped modules give the clean numbers.
+
 ### Q1 test generation (strict Pass@1, call contract on)
 
 | Arm | Pass@1 /30 | Notes |
@@ -181,7 +224,8 @@ These arms do not use the sandbox during generation; scoring ran on the Mac, so 
 
 1. **H1 (template vs paragraph): not supported** at the size that matters. +4%, p=0.52.
 2. **H2 (contracts without IL): not supported.** +3% with a paragraph, −4% with a template.
-3. **H5 (IL for test generation): rejected for this model.** S2 1/30 vs S1 3/30 vs S0h 5/30; IL makes
+3. **H5 (IL for test generation): rejected for this model.** The split measurement shows why: IL
+   helps setup a little but hurts the oracle (34-58% vs about 90% for plain pytest). S2 1/30 vs S1 3/30 vs S0h 5/30; IL makes
    it worse, mainly through invalid IL and token-cap hits.
 4. **H3/H4 (fix against tests): not supported.** With working loops, C1 +3% vs C0, C3 −3% vs C2,
    C3k +4% vs C2k. The tests the 1.7B model writes, directly or through IL, are wrong about 93% of the

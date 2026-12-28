@@ -1,4 +1,4 @@
-unit: {name: is_fsspec_url, kind: method, owner: Solution}
+unit: {name: is_fsspec_url, kind: function}
 dependencies:
   - {name: _FSSPEC_URL_PATTERN, value: {$obj: {"match()": {m: 1}}}}
 cases:

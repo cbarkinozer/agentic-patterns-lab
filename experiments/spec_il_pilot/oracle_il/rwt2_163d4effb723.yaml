@@ -1,4 +1,4 @@
-unit: {name: from_dict, kind: method, owner: Solution}
+unit: {name: from_dict, kind: method, owner: UserPreferences}
 cases:
   - name: missing mappings default to empty
     state: {user_window_offsets: {1: [9]}, user_dir_favorites: {1: [/x]}}

@@ -1,6 +1,10 @@
 """Grade every code arm file here with the hidden tests; write per_task.csv and summary.txt.
 
 Run from repo root: PYTHONPATH=src uv run python experiments/vast_2026-12-28/grade_all.py
+
+These rows were generated on the TestEval `class Solution` modules. The hidden tests were
+migrated to the unwrapped modules afterwards (scripts/remove_solution_wrapper.py), so to
+regrade these rows check out the hidden tests as of commit 9c5b015 first.
 """
 
 from __future__ import annotations

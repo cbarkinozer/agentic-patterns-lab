@@ -1,5 +1,5 @@
 Unit: save(filename: str | os.PathLike) -> None
-Class: Solution
+Class: Saveable
 Async: no
 Purpose: Persist selected object attributes in a compressed NumPy archive.
 
@@ -34,7 +34,7 @@ Examples:
 3. Given: self._saved_attributes = ["a", "missing", "b"]; self.a = 2; self.b is np.ndarray([3]); version("vip_hci") = "1.2"
    Call: save(filename="x.npz")
    Result: None
-   Also: three save calls; first two contain a=2, _item_a=True; last also contains b without _item_b; all have _vip_version="1.2", _vip_object="Solution"
+   Also: three save calls; first two contain a=2, _item_a=True; last also contains b without _item_b; all have _vip_version="1.2", _vip_object="Saveable"
 4. Given: self._saved_attributes = ["a"]; self.a = 2; save dependency raises OSError
    Call: save(filename="x.npz")
    Raises: OSError

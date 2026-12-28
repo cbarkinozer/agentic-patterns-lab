@@ -1,4 +1,4 @@
-unit: {name: validate_shape_expression, kind: method, owner: Solution}
+unit: {name: validate_shape_expression, kind: function}
 dependencies:
   - {name: _REGEX_SHAPE_EXPRESSION, value: "^[0-9a-z*, ]+$"}
   - {name: _normalize_tuple, returns: "1, 2"}

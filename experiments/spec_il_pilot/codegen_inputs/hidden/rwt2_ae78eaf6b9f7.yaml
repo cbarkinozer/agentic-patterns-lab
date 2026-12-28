@@ -1,4 +1,4 @@
-unit: {name: _render_config_health, kind: method, owner: Solution}
+unit: {name: _render_config_health, kind: method, owner: DoctorScreen}
 dependencies:
   - {name: collect_config_warnings, module: src.services.config_health, returns: []}
 cases:

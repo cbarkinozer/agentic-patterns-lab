@@ -44,7 +44,7 @@ def main(argv: list[str]) -> int:
         print("pick a sample with a task list (smoke or light)")
         return 1
     ids = json.loads(ids_path.read_text())
-    tasks = {t.id: t for t in load_tasks(DATASET_PATH)}
+    tasks = {t.id: t for t in load_tasks(DATASET_PATH, unwrap_solution=True)}
     OUT.mkdir(parents=True, exist_ok=True)
     index: list[str] = []
     for task_id in ids:

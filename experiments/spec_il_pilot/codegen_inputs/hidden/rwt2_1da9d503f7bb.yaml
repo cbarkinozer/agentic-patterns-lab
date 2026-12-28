@@ -1,4 +1,4 @@
-unit: {name: is_sdk_control_response, kind: method, owner: Solution}
+unit: {name: is_sdk_control_response, kind: function}
 cases:
   - {name: extra keys allowed, call: {value: {type: control_response, response: {ok: 1}, extra: 2}}, expect: {returns: true}}
   - {name: falsy response still counts, call: {value: {type: control_response, response: 0}}, expect: {returns: true}}

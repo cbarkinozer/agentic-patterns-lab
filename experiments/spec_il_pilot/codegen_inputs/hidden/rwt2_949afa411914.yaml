@@ -1,4 +1,4 @@
-unit: {name: rewind_body, kind: method, owner: Solution}
+unit: {name: rewind_body, kind: function}
 dependencies:
   - {name: integer_types, value: {$tuple: [{$ref: builtins.int}]}}
   - {name: UnrewindableBodyError, value: {$class: {name: UnrewindableBodyError, base: Exception}}}

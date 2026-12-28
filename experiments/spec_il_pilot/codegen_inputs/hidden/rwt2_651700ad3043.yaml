@@ -1,6 +1,6 @@
 # Spec gap: the branch with stub files (prek install/run) needs .pyi files on disk under
 # Path(__file__).parent/python/aigverse; only the no-stubs path is tested.
-unit: {name: stubs, kind: method, owner: Solution}
+unit: {name: stubs, kind: function}
 dependencies:
   - {name: __file__, value: /proj/noxfile.py}
   - {name: shutil.which, returns: null}
