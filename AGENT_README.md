@@ -8,6 +8,19 @@ history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **Spec-first arms ready (2026-12-28, not yet run; waiting for specs).** `patterns/spec_first/`:
+  `APL_SPEC_ARM` = S0h (tier-A card) | S1 (template spec) -> model writes tests, both with
+  HARNESS_LINE (patch via `_reference.<name>`, instance = `<name>.__self__`; facts the S2 compiler
+  knows, so S1 vs S2 is not harness trivia; tested in the sandbox) | S2 (template spec -> model
+  writes Spec IL -> compiler; `APL_IL_REPAIRS=N` validator-feedback rounds, default 0 = single shot).
+  Row `tier` = arm name (scorer and resume work unchanged); invalid IL -> text "" -> scored as fail;
+  rows also keep il_text / il_valid / il_problems / consistency_problems / raw_texts. Default labels
+  `specs0hcc`, `specs1cc`, `specs2cc[rN]`. Spec writer: user's own agent (Sonnet) runs
+  `experiments/spec_il_pilot/spec_writing/PROMPT.md` over `inputs/` (git-ignored, from
+  `scripts/export_spec_inputs.py`) into `specs/<task_id>.md`. Before running: check every spec
+  follows the template and its examples agree with the reference code.
+  Run: `APL_MODEL=lfm3-1.7b APL_SAMPLE=smoke APL_CALL_CONTRACT=1 APL_SPEC_ARM=S2 uv run python -m
+  agentic_patterns_lab.patterns.spec_first.run`, then `evaluation.score` on the jsonl.
 - **Spec IL v0 built (user, 2026-12-28: "IL is your design; first trial on our benchmark").**
   Research direction (user): controlled-English spec (a TEMPLATE) -> verifiable IL -> tests/contracts
   compiled DETERMINISTICALLY -> SLM writes code. Package `src/agentic_patterns_lab/spec_il/` (strict
