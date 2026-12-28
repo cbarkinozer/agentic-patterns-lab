@@ -1225,3 +1225,26 @@ and that decoy, so it never matters which one you load from.
       scaling up.
 
 Update this list after each task; update the decisions section above if decisions change.
+
+## 2026-12-28 — Spec IL pilot: behavior specifications
+
+Hypothesis: the controlled-English template can convey the reference methods'
+observable behavior to a test-writing model without exposing their implementations.
+Wrote all 30 `experiments/spec_il_pilot/spec_writing/specs/<task_id>.md` files,
+using the supplied inputs and PROMPT.md. Every spec identifies Solution, state,
+controlled dependencies, rules and 3–8 examples. No S1/S2 experiment was launched.
+
+Validation: all 30 IDs, signatures, parameter names, async flags and template
+sections were checked. All 131 examples were executed against the reference method
+bodies with controlled dependencies; none remain unverified. This is isolated
+example validation, not original-project integration or proof of completeness.
+Missing production constants/helpers remain explicit dependencies rather than
+assumed values. See `experiments/spec_il_pilot/spec_writing/VERIFICATION.md` for
+four tasks with missing context and the temporary driver/report paths.
+
+Findings: `save` writes once per selected attribute, including missing attributes;
+`near_vector` preserves storage order without requested distance metadata; the
+shape validator accesses `.replace` before its `typing.Any` identity check; and
+`_is_fitted` may return a non-bool hook result. Conclusion: outputs are ready for
+human review before S1/S2 with lfm3; comparative benchmark conclusions remain open.
+Only Markdown artifacts changed, with no repository code or contract edits.
