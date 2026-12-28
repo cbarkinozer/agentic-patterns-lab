@@ -13,3 +13,6 @@ langfuse/
 
 # mutmut working copy
 mutants/
+
+# Spec IL pilot: benchmark code copied for the spec writer (regenerate with scripts/export_spec_inputs.py)
+experiments/spec_il_pilot/spec_writing/inputs/
