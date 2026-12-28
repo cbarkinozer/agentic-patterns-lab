@@ -1,0 +1,23 @@
+{
+  "status": "running",
+  "model_compute": "Kaggle RTX Pro 6000 only; no local model inference",
+  "conditions": [
+    "prompt",
+    "functions",
+    "budgeted"
+  ],
+  "seconds": 45,
+  "seeds": [
+    0,
+    1
+  ],
+  "game_fps": 20,
+  "input_hz": 5,
+  "launch_helper": "off for all conditions",
+  "warmup": "CLEF and all three supervisor protocols outside measured episodes",
+  "notebook_sha256": "2360ea8c718836e680adc3a7fe574afbc5d69d04ca8f9f32bac4ee98dbd9f303",
+  "official_submissions": 0,
+  "kernel": "cbarkinozer/gga-budget-aware-v3",
+  "kernel_version": 1,
+  "local_tests": "50/50 experiment tests and root gate passed; live-browser smoke used mocked models"
+}

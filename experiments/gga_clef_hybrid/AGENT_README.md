@@ -123,6 +123,33 @@ This changes Qwen latency and is not identical to the 0.429 serving setup.
 
 ## Next actions
 
+### V3 follow-up launched (2026-12-28)
+
+User requested a real rerun of the proposed general architecture, including
+budget awareness and distinctive/detailed tool descriptions. Implemented as a
+separate `budgeted` arm; details in [BUDGETED.md](gga-skills/clef/BUDGETED.md).
+Exact uploaded source/configuration is frozen in `runs/budgeted_v3/`.
+
+Actual GPU job: https://www.kaggle.com/code/cbarkinozer/gga-budget-aware-v3,
+version 1, private, currently running. Thirty matched episodes: five games,
+three arms (prompt/functions/budgeted), two seeds, 45 seconds, 20 FPS / 5 Hz.
+Automatic launch helpers are off in ALL arms. Real supervisor protocol checks
+and warmup precede measurements. No official submission; no local model load.
+
+Changes: real parameter bounds in the supervisor catalog; required purpose,
+applicability, avoidance, observable outcomes and cost contracts; pixel guards;
+short interruptible function leases; compact CLEF context; preview budgets and
+cost diagnostics; remaining-time/call-aware event-driven coach; longer visual
+history for the coach. Components are bundled, so individual effects are not
+isolated. The old supervisor request matches frozen v2 byte-for-byte in a test.
+
+Validation: 50 experiment tests pass (17 skills, 25 CLEF/hybrid, 8 benchmark),
+root gate passes, mocked eight-second browser smoke exercises leased execution.
+Do not substitute that mock result for real GPU outcomes. Wait for the actual
+run, examine errors/selection/latency and compare paired game/seed outcomes.
+
+### Remaining work after V3
+
 1. V2 collection, summary and diagnosis are complete. Keep the exact raw JSON
    and frozen notebook; the default source builder may have evolved afterward.
 2. Expose tool parameter bounds/applicability and test guarded actions (the

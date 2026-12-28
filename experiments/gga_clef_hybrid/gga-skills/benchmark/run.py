@@ -169,6 +169,8 @@ class Coach:
         )
         if self.args.mode == 'hybrid':
             from clef.hybrid import coach_instructions
+            if getattr(self.args,'hybrid_variant','functions')=='budgeted':
+                from clef.budgeted import coach_instructions
             system = coach_instructions(self.brief)
             if getattr(self.args,'hybrid_variant','functions') == 'prompt':
                 system += '\nEXPERIMENT CONSTRAINT: command options ONLY. Do not supply skill or code; guide CLEF through instructions and immediate input choices.\n'
@@ -180,6 +182,8 @@ class Coach:
                    {'role': 'user', 'content': content}], 'max_tokens': 2600 if self.args.mode == 'hybrid' else 700,
                    'temperature': 0}
         headers = {'Content-Type': 'application/json'}
+        if self.args.mode=='hybrid' and getattr(self.args,'hybrid_variant','functions')=='budgeted':
+            payload['response_format']={'type':'json_object'}
         if self.args.backend == 'openrouter':
             payload['reasoning'] = {'enabled': False}
             headers['Authorization'] = 'Bearer ' + os.environ['OPENROUTER_API_KEY']
@@ -200,6 +204,8 @@ class Coach:
         proposal = json.loads(text)
         if self.args.mode == 'hybrid':
             from clef.hybrid import validate_proposal
+            if getattr(self.args,'hybrid_variant','functions')=='budgeted':
+                from clef.budgeted import validate_proposal
             return validate_proposal(proposal), data.get('usage', {})
         if not isinstance(proposal, dict) or set(proposal) - {'skill', 'action', 'code'} or 'skill' in proposal and 'code' in proposal:
             raise ValueError('reply must contain skill OR code, and optional action')
@@ -312,7 +318,11 @@ async def run_episode(browser, args, runtime, game, seed, output, clef_loaded=No
 
     if args.mode not in ('idle', 'clef', 'hybrid'):
         activate(config['skill'], 0)
-    coach = Coach(args, config['brief'], None if args.mode == 'hybrid' else config['skill']) if args.mode in ('coach', 'mock', 'hybrid') else None
+    coach_class=Coach
+    if args.mode=='hybrid' and args.hybrid_variant=='budgeted':
+        from clef.budgeted import BudgetCoach
+        coach_class=BudgetCoach
+    coach = coach_class(args, config['brief'], None if args.mode == 'hybrid' else config['skill']) if args.mode in ('coach', 'mock', 'hybrid') else None
     decision = None
     hybrid = None
     if args.mode == 'clef':
@@ -322,10 +332,12 @@ async def run_episode(browser, args, runtime, game, seed, output, clef_loaded=No
     if args.mode == 'hybrid':
         sys.path.insert(0, str(HERE.parent / 'clef'))
         from clef.hybrid import HybridPlayer
+        if args.hybrid_variant=='budgeted':
+            from clef.budgeted import BudgetedPlayer as HybridPlayer
         hybrid = HybridPlayer(clef_loaded,runtime,config['brief'],args.image_side,args.decision_max_age,
-                              allow_functions=args.hybrid_variant == 'functions')
+                              allow_functions=args.hybrid_variant != 'prompt')
         decision = hybrid.decision
-    if game == 'breakout' and args.mode != 'idle':
+    if game == 'breakout' and args.mode != 'idle' and getattr(args,'launch_helper','shared')=='shared':
         await inputs.apply('tap Space')
     initial_frames = await page.evaluate('window.__bench.frames')
     start = time.monotonic()
@@ -356,6 +368,8 @@ async def run_episode(browser, args, runtime, game, seed, output, clef_loaded=No
                     controller = None
                     command = 'wait 100'
             if coach:
+                if args.hybrid_variant=='budgeted':
+                    hybrid.set_budget(args.seconds-elapsed,args.seconds)
                 # No scoring state is included in this runtime context.
                 feedback = {'last_actions': actions[-5:]}
                 feedback.update(hybrid.feedback() if hybrid else {'active_skill': active,
@@ -400,7 +414,7 @@ async def run_episode(browser, args, runtime, game, seed, output, clef_loaded=No
             pending_ticks += int(pending_this_tick)
             # Visible-only restart probe; it does not inspect hidden ball state.
             # Space only launches a stopped ball in this sample and is harmless while playing.
-            if game == 'breakout' and args.mode != 'idle' and ticks % 10 == 0:
+            if game == 'breakout' and args.mode != 'idle' and ticks % 10 == 0 and getattr(args,'launch_helper','shared')=='shared':
                 await page.keyboard.press('Space')
             try:
                 await inputs.apply(command)
@@ -443,6 +457,7 @@ async def run_episode(browser, args, runtime, game, seed, output, clef_loaded=No
             result['coach_backend'] = args.backend
             result['hybrid'] = hybrid.feedback()
             result['hybrid_variant'] = args.hybrid_variant
+        result['launch_helper']=getattr(args,'launch_helper','shared')
         if last_screenshot:
             (output / f'{game}-seed{seed}-{args.mode}.png').write_bytes(last_screenshot)
         return result
@@ -491,7 +506,8 @@ def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mode', choices=['idle', 'skills', 'mock', 'coach', 'clef', 'hybrid'], default='skills')
     p.add_argument('--clef-path', default=None)
-    p.add_argument('--hybrid-variant',choices=['prompt','functions'],default='functions')
+    p.add_argument('--hybrid-variant',choices=['prompt','functions','budgeted'],default='functions')
+    p.add_argument('--launch-helper',choices=['shared','off'],default='shared')
     p.add_argument('--image-side', type=int, default=384)
     p.add_argument('--decision-max-age', type=float, default=2)
     p.add_argument('--games', nargs='+', choices=list(GAMES), default=['breakout','pong','snake'])

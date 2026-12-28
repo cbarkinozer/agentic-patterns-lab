@@ -25,6 +25,13 @@ history resets. Decisions live here; rationale and details live in the chat.
   `runs/co_resident_v2/RESULTS.md`. No official submission or reproduced 0.429. The user's
   priority is public/custom validation before spending a daily submission. Actual GGA
   model runs MUST use Kaggle/Colab: the Mac Mini GPU is occupied (user, 2026-12-28).
+  **V3 follow-up now running:** private `cbarkinozer/gga-budget-aware-v3`, 30 matched
+  episodes (45 s, seeds 0/1, five games, prompt/functions/budgeted arms), 20 FPS / 5 Hz,
+  launch helpers off for every arm. New treatment: detailed unique contracts and actual
+  parameter bounds for the coach, compact choices for CLEF, pixel guards, short function
+  leases, measured scheduling budgets and remaining-time/event-aware supervision. Frozen
+  artifact/config at `experiments/gga_clef_hybrid/runs/budgeted_v3/`; 50 local experiment
+  tests + root gate pass. No official submission; real outcome pending.
 
 - **Q3 + Q1 pilot result (Vast RTX 4090, vLLM 0.36, LFM3-1.7B bf16, smoke 30, 2026-12-28; rows in
   `experiments/vast_2026-12-28/`).** Code arms, hidden tests solved: C0 paragraph 12/30, C2 template 12/30,

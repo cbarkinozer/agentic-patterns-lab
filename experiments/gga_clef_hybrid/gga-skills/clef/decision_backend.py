@@ -78,7 +78,7 @@ class ClefDecision:
                          'choice': answer['choice'], 'confidence': answer['confidence'],
                          'usage': response.get('usage', {})}
 
-    def poll(self, now, frames):
+    def poll(self, now, frames, request=True):
         result=None
         if self.future is not None and self.future.done():
             try:
@@ -98,13 +98,18 @@ class ClefDecision:
                     result = 'wait 100'
             self.events.append(event)
             self.future=None
+        if request:
+            self.request(now,frames)
+        return result
+
+    def request(self, now, frames):
+        """Submit only; never consume a just-completed response as a side effect."""
         if self.future is None and not self.disabled:
             self.calls+=1
             self.started=now
             self.pending_version = self.policy['version']
             snapshot = dict(self.policy, previous_action=self.last_action)
             self.future=self.pool.submit(self.infer, list(frames), snapshot)
-        return result
 
     def close(self):
         # The scored episode has ended. Avoid overlapping GPU inference between games.

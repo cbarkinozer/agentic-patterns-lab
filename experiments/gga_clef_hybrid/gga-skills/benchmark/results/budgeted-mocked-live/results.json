@@ -1,0 +1,308 @@
+{
+  "kind": "BOTH MODELS MOCKED; live browser plumbing only",
+  "results": [
+    {
+      "game": "breakout",
+      "seed": 0,
+      "mode": "hybrid",
+      "duration_s": 8.04,
+      "raw": {
+        "frames": 163,
+        "progress": 0,
+        "failures": 0,
+        "returns": 0,
+        "total": 112
+      },
+      "metric": "fraction of original bricks cleared",
+      "proxy_index": 0.0,
+      "ticks": 40,
+      "controller_hz": 4.98,
+      "game_fps": 20.02,
+      "max_tick_gap_s": 0.201,
+      "median_tick_work_s": 0.0488,
+      "ticks_while_coach_pending": 14,
+      "events": [],
+      "coach": [
+        {
+          "latency_s": 0.402,
+          "request": 1,
+          "usage": {
+            "mock": true
+          },
+          "status": "accepted"
+        }
+      ],
+      "api_calls": 1,
+      "model": "MOCK decision head; no CLEF loaded",
+      "backend": "joint_schema_head",
+      "decision": {
+        "calls": 14,
+        "events": [
+          {
+            "latency_s": 0.025018625000000072,
+            "choice": "space",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02501979199999993,
+            "choice": "space",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "superseded"
+          },
+          {
+            "latency_s": 0.022424458000000147,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024637291999999977,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.025025459000000083,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.0250213330000002,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.025029916999999458,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02158158300000057,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.025017000000000067,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02503337500000047,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.023469624999999716,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02376945900000038,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024967999999999435,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          }
+        ],
+        "median_latency_s": 0.025017000000000067,
+        "p95_latency_s": 0.025031300199999863
+      },
+      "coach_model": "MOCK supervisor",
+      "coach_backend": "local",
+      "hybrid": {
+        "plan_version": 1,
+        "plan": {
+          "instructions": "Track visible ball; otherwise release.",
+          "options": [
+            {
+              "name": "follow_ball",
+              "description": "Move paddle to track the visible ball",
+              "skill": {
+                "name": "paddle_follow",
+                "params": {
+                  "player_rgb": [
+                    0,
+                    255,
+                    255
+                  ],
+                  "target_rgb": [
+                    211,
+                    211,
+                    211
+                  ],
+                  "tol": 20,
+                  "deadband": 15,
+                  "min_n": 1,
+                  "target_max_w": 40,
+                  "target_max_h": 40
+                }
+              }
+            }
+          ]
+        },
+        "function_observations": {
+          "follow_ball": {
+            "available": true,
+            "proposed_input": "hold ArrowLeft",
+            "error": "",
+            "guards": [
+              {
+                "kind": "visible",
+                "count": 1,
+                "displacement": null,
+                "ready": true
+              }
+            ],
+            "queries": [
+              {
+                "query": "('me',)",
+                "count": 0
+              },
+              {
+                "query": "('find', (0, 255, 255), 20)",
+                "count": 1
+              },
+              {
+                "query": "('find', (211, 211, 211), 20)",
+                "count": 2
+              }
+            ],
+            "features": {}
+          }
+        },
+        "function_sources": {
+          "follow_ball": "P = {'player_rgb': [0, 255, 255], 'target_rgb': [211, 211, 211], 'tol': 20, 'min_n': 1, 'axis': 'x', 'deadband': 15, 'player_x': 500, 'player_y': 850, 'target_max_w': 40, 'target_max_h': 40, 'negative': 'ArrowLeft', 'positive': 'ArrowRight', 'lead_s': 0.2, 'missing_limit': 5}\ndef control(s):\n    p = s.me() or s.nearest(s.find(P['player_rgb'], tol=P['tol'], min_n=P['min_n']), P['player_x'], P['player_y'])\n    targets = [b for b in s.find(P['target_rgb'], tol=P['tol'], min_n=P['min_n']) if not b.static and b.w <= P['target_max_w'] and b.h <= P['target_max_h']]\n    target = s.nearest(targets, p.x, p.y) if p else None\n    if not p or not target:\n        s.mem['missing'] = s.mem.get('missing', 0) + 1\n        return 'DONE' if s.mem['missing'] >= P['missing_limit'] else 'wait 100'\n    s.mem['missing'] = 0\n    x,y = s.lead(target, P['lead_s'])\n    delta = x-p.x if P['axis'] == 'x' else y-p.y\n    if abs(delta) <= P['deadband']:\n        return 'wait 100'\n    return 'hold ' + (P['negative'] if delta < 0 else P['positive'])"
+        },
+        "recent_choices": [
+          {
+            "latency_s": 0.02158158300000057,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.025017000000000067,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02503337500000047,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.023469624999999716,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02376945900000038,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024967999999999435,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          }
+        ],
+        "recent_events": [
+          {
+            "t": 0.40167395800000005,
+            "event": "plan_applied",
+            "version": 1
+          }
+        ],
+        "experience": [],
+        "contracts": {
+          "follow_ball": {
+            "purpose": "Track the ball with the controlled paddle",
+            "when": "One visible ball and a controlled paddle",
+            "avoid": "Menus or lost ball observations",
+            "success": "Paddle approaches the ball intercept",
+            "failure": "Ball is lost or paddle becomes stuck",
+            "effect": "control",
+            "lease_s": 0.6,
+            "max_eval_ms": 30
+          }
+        },
+        "guards": {
+          "follow_ball": [
+            {
+              "kind": "visible",
+              "rgb": [
+                211,
+                211,
+                211
+              ],
+              "max_w": 40,
+              "max_h": 40
+            }
+          ]
+        },
+        "counters": {
+          "command_executions": 1,
+          "function_executions": 25,
+          "leases_granted": 9,
+          "lease_ticks": 16,
+          "lease_aborts": 1,
+          "guard_rejections": 2,
+          "wait_choices": 2
+        },
+        "budget": {
+          "remaining_s": 0.16,
+          "tick_ms": 200,
+          "preview_budget_ms": 40,
+          "tool_cost_ms": {
+            "follow_ball": 4.3
+          },
+          "clef_median_ms": 24.99,
+          "lease_remaining_s": 0
+        },
+        "replan_reasons": [
+          "guard_or_function_handback",
+          "no_available_tools"
+        ]
+      },
+      "hybrid_variant": "budgeted",
+      "launch_helper": "off"
+    }
+  ]
+}

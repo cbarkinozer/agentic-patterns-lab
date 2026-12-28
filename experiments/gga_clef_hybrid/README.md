@@ -25,6 +25,8 @@ There is no official competition score for this derivative. The starting
 notebook's reported **0.429** has not been independently reproduced. Small-game
 progress counts must not be converted into a Kaggle score. The v2 screening
 is complete; see [actual results and interpretation](runs/co_resident_v2/RESULTS.md).
+The [V3 budget-aware follow-up](gga-skills/clef/BUDGETED.md) is now running;
+its exact source and configuration are frozen under `runs/budgeted_v3/`.
 
 ## Local validation
 
