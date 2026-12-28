@@ -1,0 +1,32 @@
+unit: {name: _index_device_tokens, kind: method, owner: Solution}
+cases:
+  - name: full id and first label lowercased
+    state: {docs: [{device: Srv01.Lab.Net}, {device: db}], _device_tokens: {z: {$set: [z]}}}
+    call: {}
+    expect: {returns: null}
+    state_after: {_device_tokens: {Srv01.Lab.Net: {$set: [srv01.lab.net, srv01]}, db: {$set: [db]}}}
+  - name: tokens shorter than two dropped
+    state: {docs: [{device: B}, {device: q.r}]}
+    call: {}
+    expect: {returns: null}
+    state_after: {_device_tokens: {B: {$set: []}, q.r: {$set: [q.r]}}}
+  - name: first occurrence kept once
+    state: {docs: [{device: Web7.x}, {device: Web7.x, other: 1}]}
+    call: {}
+    expect: {returns: null}
+    state_after: {_device_tokens: {Web7.x: {$set: [web7.x, web7]}}}
+  - name: missing and false devices skipped
+    state: {docs: [{other: 1}, {device: false}, {device: []}, {device: ab}]}
+    call: {}
+    expect: {returns: null}
+    state_after: {_device_tokens: {ab: {$set: [ab]}}}
+  - name: non-string device uses its string form
+    state: {docs: [{device: 77}, {device: 3.5}]}
+    call: {}
+    expect: {returns: null}
+    state_after: {_device_tokens: {77: {$set: ["77"]}, 3.5: {$set: ["3.5"]}}}
+  - name: empty docs clear the index
+    state: {docs: [], _device_tokens: {old: {$set: [old]}}}
+    call: {}
+    expect: {returns: null}
+    state_after: {_device_tokens: {}}

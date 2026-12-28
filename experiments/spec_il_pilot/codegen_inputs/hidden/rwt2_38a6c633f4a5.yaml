@@ -1,0 +1,44 @@
+unit: {name: convert_pending_invites, kind: method, owner: Solution, async: true}
+dependencies:
+  - {name: get_pool, returns: {$amock: {"execute()": null, "fetch()": []}}}
+  - {name: _record_share_event, async: true, returns: null}
+  - {name: security_audit_service.hash_value, returns: H}
+cases:
+  - name: no email means nothing to do
+    call: {user_id: u-1, email: ""}
+    expect: {returns: 0}
+    calls: [{name: get_pool, called: false}]
+  - name: no invitations
+    call: {user_id: u-1, email: a@x.io}
+    expect: {returns: 0}
+    calls: [{name: _record_share_event, called: false}]
+  - name: invitations from others converted, own invitation dropped
+    dependencies:
+      - name: get_pool
+        returns: {$amock: {"execute()": null, "fetch()": [
+          {id: 1, owner_user_id: own1, object_type: doc, object_id: o1, email: A@x.io, permission: read, created_by: bob, expires_at: null},
+          {id: 2, owner_user_id: own2, object_type: folder, object_id: o2, email: a@x.io, permission: edit, created_by: u-1, expires_at: null},
+          {id: 3, owner_user_id: own3, object_type: doc, object_id: o3, email: a@x.io, permission: edit, created_by: eve, expires_at: "2030"}]}}
+    call: {user_id: u-1, email: a@x.io}
+    expect: {returns: 2}
+    calls:
+      - name: _record_share_event
+        with: {kwargs: {action: share.invite_converted, actor_user_id: bob, owner_user_id: own1, object_type: doc,
+                        object_id: o1, metadata: {permission: read, recipient_email_hash: H, recipient_user_hash: H}}}
+      - name: _record_share_event
+        with: {kwargs: {action: share.invite_converted, actor_user_id: eve, owner_user_id: own3, object_type: doc,
+                        object_id: o3, metadata: {permission: edit, recipient_email_hash: H, recipient_user_hash: H}}}
+      - {name: security_audit_service.hash_value, with: {args: [A@x.io]}}
+      - {name: security_audit_service.hash_value, with: {args: [u-1]}}
+  - name: only own invitations
+    dependencies:
+      - name: get_pool
+        returns: {$amock: {"execute()": null, "fetch()": [
+          {id: 9, owner_user_id: o, object_type: doc, object_id: d, email: b@y.io, permission: read, created_by: u-2, expires_at: null}]}}
+    call: {user_id: u-2, email: b@y.io}
+    expect: {returns: 0}
+    calls: [{name: _record_share_event, called: false}]
+  - name: database errors propagate
+    dependencies: [{name: get_pool, returns: {$amock: {"execute()": {$raises: {type: RuntimeError, args: [db]}}}}}]
+    call: {user_id: u-1, email: a@x.io}
+    expect: {raises: RuntimeError}

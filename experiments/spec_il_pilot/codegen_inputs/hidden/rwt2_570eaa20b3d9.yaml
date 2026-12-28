@@ -1,0 +1,38 @@
+unit: {name: get_gpu_status, kind: method, owner: Solution}
+dependencies:
+  - {name: subprocess.run, returns: {$obj: {returncode: 0, stdout: ""}}}
+cases:
+  - name: six fields, no fan
+    dependencies: [{name: subprocess.run, returns: {$obj: {returncode: 0, stdout: "GPU X ,55.56,100,200,40,120.04\n"}}}]
+    call: {}
+    expect: {returns: [{vendor: nvidia, name: GPU X, util_pct: 55.6, mem_used_mb: 100.0, mem_total_mb: 200.0,
+                        temp_c: 40.0, power_w: 120.0, fan_pct: null}]}
+    calls:
+      - name: subprocess.run
+        with:
+          args: [[nvidia-smi, "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,fan.speed",
+                  "--format=csv,noheader,nounits"]]
+          kwargs: {capture_output: true, text: true, timeout: 10}
+  - name: extra fields ignored, bad numbers are None, order kept
+    dependencies: [{name: subprocess.run, returns: {$obj: {returncode: 0, stdout: "a,1,2,3,4,5,6,7\nb,,x,3,4,5,9.99\nc,1\n"}}}]
+    call: {}
+    expect: {returns: [
+      {vendor: nvidia, name: a, util_pct: 1.0, mem_used_mb: 2.0, mem_total_mb: 3.0, temp_c: 4.0, power_w: 5.0, fan_pct: 6.0},
+      {vendor: nvidia, name: b, util_pct: null, mem_used_mb: null, mem_total_mb: 3.0, temp_c: 4.0, power_w: 5.0, fan_pct: 10.0}]}
+  - name: long names truncated to 96
+    dependencies: [{name: subprocess.run, returns: {$obj: {returncode: 0, stdout: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,0,0,0,0,0"}}}]
+    call: {}
+    expect: {satisfies: "len(result) == 1 and len(result[0]['name']) == 96"}
+  - name: nonzero exit
+    dependencies: [{name: subprocess.run, returns: {$obj: {returncode: 9, stdout: "a,1,2,3,4,5"}}}]
+    call: {}
+    expect: {returns: []}
+  - name: tool missing
+    dependencies: [{name: subprocess.run, raises: FileNotFoundError}]
+    call: {}
+    expect: {returns: []}
+  - name: subprocess failure
+    dependencies: [{name: subprocess.run, raises: subprocess.SubprocessError}]
+    call: {}
+    expect: {returns: []}
+  - {name: no output, call: {}, expect: {returns: []}}

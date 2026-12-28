@@ -1,0 +1,27 @@
+{
+  "purpose": "30s/seed0 first co-residency screening; not official score",
+  "game_fps": 60,
+  "decision_hz": 5,
+  "games": {
+    "breakout": {
+      "brief": "Clear the bricks with the ball. ArrowLeft/ArrowRight move the cyan paddle. Space launches a stopped ball. Keep returning the ball.",
+      "sha256": "7fbddb01ae47cd6c6097405434e26f62bcd927dba3e9dbffb8287e771e6b887f"
+    },
+    "pong": {
+      "brief": "Control the RIGHT white paddle with ArrowUp/ArrowDown. Return the small white ball. The left paddle is an automatic opponent.",
+      "sha256": "45aef2119189bd6211112702a195ff54536a4fc9f648280799cc43a466ef1606"
+    },
+    "snake": {
+      "brief": "Arrow keys turn the green snake. Eat red apples to grow. Edges wrap. Hitting your own body resets the snake. Do not reverse into yourself.",
+      "sha256": "fa65725a01e221c13d6b5c5ee5cef01db289fd8a266b59df5453262e72b78773"
+    },
+    "snake_reverse": {
+      "brief": "Custom Snake: green snake eats red apples, edges wrap, body collisions reset. ALL direction keys are reversed: ArrowLeft moves RIGHT, ArrowRight moves LEFT, ArrowUp moves DOWN, ArrowDown moves UP. No immediate reversal into the body.",
+      "sha256": "e6755a1b64ae90040497493b2fc87c6456cfb1f225dd7472475317451815a023"
+    },
+    "snake_edges": {
+      "brief": "Custom Snake: Arrow keys steer the green snake to red apples. Edges are lethal: crossing any screen boundary resets the snake. There is NO wraparound. Body collisions also reset; do not reverse.",
+      "sha256": "1e4265975b9a4557a2ff0bd86c9ff3343d8ec232a6543b434ba88863a2ba9bd3"
+    }
+  }
+}

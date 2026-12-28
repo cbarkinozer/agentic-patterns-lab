@@ -1,0 +1,24 @@
+# Spec gap: the spec does not say how the session is queried, so the success path
+# (rows -> {metric: int(value)}) is not tested here; only the error/cleanup rules are.
+unit: {name: get_deleted_tallies, kind: method, owner: Solution}
+dependencies:
+  - {name: applogger.error, returns: null}
+cases:
+  - name: query failure is logged and returns empty
+    state: {_db: {$obj: {session: {$obj: {}}, "close_session()": null}}}
+    call: {}
+    expect: {returns: {}}
+    calls: [{name: applogger.error, called: true}]
+  - name: close failure propagates
+    state: {_db: {$obj: {session: {$obj: {}}, "close_session()": {$raises: {type: RuntimeError, args: [close]}}}}}
+    call: {}
+    expect: {raises: RuntimeError}
+  - name: logging failure propagates
+    dependencies: [{name: applogger.error, raises: {type: LookupError, args: [log]}}]
+    state: {_db: {$obj: {session: {$obj: {}}, "close_session()": null}}}
+    call: {}
+    expect: {raises: LookupError}
+  - name: session acquisition failure skips close
+    state: {_db: {$obj: {"close_session()": {$raises: ValueError}}}}
+    call: {}
+    expect: {raises: AttributeError}

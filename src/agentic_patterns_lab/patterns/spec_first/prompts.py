@@ -69,6 +69,7 @@ Values: YAML scalars, lists and mappings, plus
   {$obj: {<attr>: <value>, "<method>()": <return value>}}    # object with ONLY these attributes
   {$mock: {<attr>: <value>, "<method>()": <return value>}}   # mock: any other attribute exists too
   {"<method>()": {$raises: <Exception>}}                      # inside $obj/$mock: the method raises
+  {$amock: {"<method>()": <return value>}}                   # object whose methods are async (await)
   {$new: {type: io.BytesIO, args: [..]}}                      # a real object, e.g. pathlib.Path
   {$instance: <ClassName>}                                    # passes isinstance(x, ClassName)
   {$ref: <Name.MEMBER>}                                       # a name from the module, e.g. an enum member

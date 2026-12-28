@@ -1,0 +1,8 @@
+gga-skills/*.ipynb
+__pycache__/
+*.pyc
+.venv/
+.env
+*.safetensors
+*.whl
+*.tar.gz

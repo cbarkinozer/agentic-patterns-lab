@@ -1,0 +1,27 @@
+{
+  "source_notebook": {
+    "url": "https://www.kaggle.com/code/ozertuu/gga-agent-0-429",
+    "sha256": "98ad710001edd27abb6e090bd9018c4d396350ed639f8ec9923ce270d771ad87",
+    "reported_score": 0.429,
+    "score_reproduced": false
+  },
+  "experiment": {
+    "url": "https://www.kaggle.com/code/cbarkinozer/gga-hybrid-local-experiment",
+    "version": 2,
+    "notebook_sha256": "1545b0feb4da8acce89895fdc641f484f5ea425ef2aabd78009742bfe12bf3db",
+    "game_fps": 20,
+    "input_hz": 5,
+    "seconds_per_episode": 30,
+    "seeds": [
+      0
+    ],
+    "conditions": [
+      "direct",
+      "prompt",
+      "functions"
+    ],
+    "status": "running",
+    "official_submissions": 0
+  },
+  "clef_revision": "22b75507981345858dd152fbd9a6f8c0c4068b0a"
+}

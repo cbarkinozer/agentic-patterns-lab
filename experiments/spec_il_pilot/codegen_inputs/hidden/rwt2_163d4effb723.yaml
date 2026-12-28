@@ -1,0 +1,23 @@
+unit: {name: from_dict, kind: method, owner: Solution}
+state: {_schedule_save: null}  # calling it would raise TypeError: the method must not save
+cases:
+  - name: offsets restored, missing favorites become empty
+    state: {user_dir_favorites: {5: [/x]}}
+    call: {data: {user_window_offsets: {"3": [4], "10": []}}}
+    expect: {returns: null}
+    state_after: {user_window_offsets: {3: [4], 10: []}, user_dir_favorites: {}}
+  - name: favorites restored, missing offsets become empty
+    state: {user_window_offsets: {1: [1]}}
+    call: {data: {user_dir_favorites: {"8": [/p, /q]}}}
+    expect: {returns: null}
+    state_after: {user_window_offsets: {}, user_dir_favorites: {8: [/p, /q]}}
+  - name: int keys stay ints and values are unchanged
+    call: {data: {user_window_offsets: {6: {a: 1}}, user_dir_favorites: {"-2": []}}}
+    expect: {returns: null}
+    state_after: {user_window_offsets: {6: {a: 1}}, user_dir_favorites: {-2: []}}
+  - {name: bad offset key, call: {data: {user_window_offsets: {x1: [1]}}}, expect: {raises: ValueError}}
+  - name: favorites failure keeps new offsets and old favorites
+    state: {user_dir_favorites: {2: [/o]}}
+    call: {data: {user_window_offsets: {"4": [1]}, user_dir_favorites: {null: [/n]}}}
+    expect: {raises: TypeError}
+    state_after: {user_window_offsets: {4: [1]}, user_dir_favorites: {2: [/o]}}

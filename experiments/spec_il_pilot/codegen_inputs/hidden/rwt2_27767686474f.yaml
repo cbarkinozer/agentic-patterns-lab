@@ -1,0 +1,15 @@
+unit: {name: _is_fitted, kind: method, owner: Solution}
+cases:
+  - {name: tuple all present, call: {estimator: {$obj: {w_: 1, b_: 2}}, attributes: {$tuple: [w_, b_]}}, expect: {returns: true}}
+  - {name: tuple one missing, call: {estimator: {$obj: {w_: 1}}, attributes: {$tuple: [w_, b_]}}, expect: {returns: false}}
+  - {name: single missing name, call: {estimator: {$obj: {x: 1}}, attributes: missing_}, expect: {returns: false}}
+  - name: any with none present
+    call: {estimator: {$obj: {}}, attributes: [p_, q_], all_or_any: {$ref: builtins.any}}
+    expect: {returns: false}
+  - name: attributes given ignores the hook
+    call: {estimator: {$obj: {"__sklearn_is_fitted__()": true}}, attributes: [fit_]}
+    expect: {returns: false}
+  - {name: hook result unchanged, call: {estimator: {$obj: {"__sklearn_is_fitted__()": 0, coef_: 1}}}, expect: {returns: 0}}
+  - {name: single underscore prefix counts, call: {estimator: {$obj: {_private_: 1}}}, expect: {returns: true}}
+  - {name: dunder names do not count, call: {estimator: {$obj: {__x__: 1, plain: 2}}}, expect: {returns: false}}
+  - {name: no instance dict, call: {estimator: abc}, expect: {raises: TypeError}}

@@ -1,0 +1,30 @@
+unit: {name: _require_owner, kind: method, owner: Solution, async: true}
+dependencies:
+  - {name: permission_service.resolve_owner_user_id, async: true, returns: u-owner}
+  - {name: user_scope_service.is_owner, async: true, returns: true}
+  - {name: HTTPException, value: {$class: {name: HTTPException, base: Exception}}}
+cases:
+  - name: owner returned
+    call: {object_type: folder, object_id: f-1, user_id: u-9}
+    expect: {returns: u-owner}
+    calls:
+      - {name: permission_service.resolve_owner_user_id, with: {args: [folder, f-1]}}
+      - {name: user_scope_service.is_owner, with: {args: [u-owner, u-9]}}
+  - name: unresolved owner
+    dependencies: [{name: permission_service.resolve_owner_user_id, async: true, returns: null}]
+    call: {object_type: folder, object_id: f-2, user_id: u-9}
+    expect: {raises: HTTPException}
+    calls: [{name: user_scope_service.is_owner, called: false}]
+  - name: falsy ownership denied
+    dependencies: [{name: user_scope_service.is_owner, async: true, returns: 0}]
+    call: {object_type: doc, object_id: d-3, user_id: u-1}
+    expect: {raises: HTTPException}
+  - name: truthy ownership accepted
+    dependencies: [{name: user_scope_service.is_owner, async: true, returns: "yes"}]
+    call: {object_type: doc, object_id: d-3, user_id: u-1}
+    expect: {returns: u-owner}
+  - name: empty owner id is still an owner id
+    dependencies: [{name: permission_service.resolve_owner_user_id, async: true, returns: ""}]
+    call: {object_type: doc, object_id: d-4, user_id: u-1}
+    expect: {returns: ""}
+    calls: [{name: user_scope_service.is_owner, with: {args: ["", u-1]}}]

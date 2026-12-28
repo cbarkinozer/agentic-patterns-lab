@@ -1,0 +1,112 @@
+# Research context and handoff
+
+## Question
+
+Can a generative model create and maintain useful executable functions while a
+separate, fast decision model plays a live game more effectively than either
+direct decision-making or a slow code-writing agent alone?
+
+The user proposed this after inspecting a public GGA notebook reporting 0.429.
+Its general agent uses a Qwen3.8-Flash-Next thinker/actor and runtime-written
+Python controllers; four official practice games have dedicated scripted
+solvers. The user selected Cloudflare/CLEF-Flash as the real-time player. It is
+not the user's own Reflex model and we must not silently substitute one.
+
+## Agentic pattern being tested
+
+This combines hierarchical control, dynamic tool creation, skill retrieval,
+routing and execution-feedback revision:
+
+1. The main model infers controls, mechanics and priorities from the brief and
+   screenshots. It configures starter skills or writes functions.
+2. It gives CLEF a versioned instruction and a bounded menu of named behaviors.
+3. Functions provide speculative observations/action proposals. CLEF chooses a
+   behavior from current images and those observations.
+4. The selected function runs again on the newest pixels and emits input.
+5. The supervisor receives errors, object-query diagnostics, recent choices,
+   current source and bounded experience notes, and can revise the plan.
+
+Previews isolate mutable memory and globals; unchanged functions preserve
+committed memory across plan updates. Superseded/stale decisions are discarded.
+Slow model calls run in workers; an input lease releases stale held controls.
+Execution checks do not prove strategic correctness. Reviews are model-written
+observations, not a learned accuracy estimate or a verified reward signal.
+
+## Hypotheses
+
+- **H1:** Game-specific supervisor instructions and choices improve a pretrained
+  choice head's action quality relative to a fixed raw-input menu.
+- **H2:** Reusable/calibrated functions improve precision or planning beyond
+  prompting alone, while CLEF retains real-time behavior selection.
+- **H3:** Supervisor edits adapt to custom mechanics that invalidate familiar
+  game assumptions; a standard Snake solver need not work on custom Snake.
+- **H4:** GPU contention, inference delay and unnecessary/incorrect code may
+  cancel any strategic gain. Measure this rather than assuming the hierarchy wins.
+
+## Implementation and evidence as of 2026-12-28
+
+Ten executable primitives and 32 archetype recipes are implemented. A recipe
+is guidance, not a solved game; Sokoban/Tetris/strategy require additional state
+extraction and planning. The actual hybrid harness, supervisor JSON protocol,
+versioned updates and GGA protocol adapter are implemented.
+
+Earlier **separate** experiments, whose raw outputs are archived:
+
+- Qwen compact-protocol coach: 60 seconds/game, two seeds. Configured skills
+  cleared 15/19 Breakout bricks and returned 9/10 Pong balls; coach-written
+  controllers cleared 12/11 and returned 13/13. Snake remained at zero. Mixed
+  result, not the complete original thinker/actor protocol.
+- CLEF direct action smoke: 30 seconds/game, one seed, 60 FPS development
+  environment. Median inference 110–120 ms. Snake collected three apples;
+  Breakout chose Space repeatedly and cleared no bricks. Pong chose Up
+  repeatedly, so its four returns do not establish competent tracking.
+- A five-second live-browser integration with both models mocked applied a
+  starter and then a code edit at about 60 FPS. This verifies plumbing only.
+
+**Actual co-resident v2 experiment is running privately** at
+https://www.kaggle.com/code/cbarkinozer/gga-hybrid-local-experiment/2.
+Both actual models loaded together: about 92,907 MiB of 97,887 MiB occupied.
+Qwen became ready at notebook ~421 seconds; both loaded by ~10m23s. This is
+within the 15-minute model-loading budget in this commit. Official rerun server
+startup has not been exercised; only that rerun skips the development games.
+
+V2: 20 FPS, target 5 Hz, 30 seconds/game, seed 0, five games, three conditions
+(15 episodes). CLEF warmup is outside measured episodes. Condition order can be
+rotated in multi-seed follow-ups. Do not claim a winner before results finish.
+
+V1 never reached gameplay: Mamba cache size four could not serve a request
+requiring five state slots. V2 uses eight. Qwen disables its MTP drafter,
+caps KV at 32768 tokens, uses 16k context and one request, to fit beside CLEF.
+This changes Qwen latency and is not identical to the 0.429 serving setup.
+
+## Evaluation decisions and constraints
+
+- User wants public/custom tests **before** official submission; keep Kaggle
+  notebooks private. No official submission has been made. One submission/day
+  is available; official scoring takes about six hours.
+- A tiny change above 0.429 is not automatically reliable: official documentation
+  reports repeat variation around 0.001–0.01. The public score averages 16 games;
+  the private score uses the other 16. Local examples cannot predict that score.
+- The current suite uses three public CC0 examples, not the four official
+  practice games. Custom variants change controls or edge rules, not game identity.
+  This is a mechanism test, not held-out-genre generalization.
+- Compare raw progress jointly with failures, decision latency, control gaps,
+  accepted coach replies and applied plans. Never average arbitrary raw counts
+  across genres or call their proxy a Kaggle score.
+- Before choosing an official candidate: longer episodes, multiple seeds,
+  counterbalanced order, broader game identities and the complete base-agent
+  comparison remain necessary. Keep shared hardware/timing assumptions explicit.
+- User explicitly requested this separate folder and commit in agentic-patterns-lab:
+  this is a new domain/pattern study, not a change to the test-generation prompts.
+
+## Next actions
+
+1. Collect v2 `hybrid-experiment.json`, summarize with
+   `gga-skills/benchmark/summarize_hybrid.py`, and update this note/provenance.
+2. Inspect actual code selection/rejections, not just final score counts.
+3. Only if the screening supports the hypothesis, run a longer paired follow-up
+   (`build_submission(seconds=60, seeds=(0,1,2), game_fps=20)`).
+4. Keep exact uploaded notebooks frozen separately from current source. Preserve
+   attribution to the public starting notebook and the original sample solvers.
+5. Run the experiment's tests explicitly; the main repository gate excludes
+   `experiments/` by its existing configuration. No checks were weakened here.

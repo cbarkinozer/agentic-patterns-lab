@@ -1,0 +1,29 @@
+[
+  {
+    "game": "breakout",
+    "author": "Steven Lambert (straker)",
+    "source": "https://gist.github.com/straker/98a2aed6a7686d26c04810f08bfaf66b/9e2eb0baf8cc542ae08f21bb8f543a093da3fc3d",
+    "revision": "9e2eb0baf8cc542ae08f21bb8f543a093da3fc3d",
+    "license": "CC0-1.0",
+    "sha256": "e38b230ee0e979102bca5870587711babd2ad3bc83081eaa0cbeefaf91fa814f",
+    "changes": "Original source preserved on disk; runtime adds scoring, seeded starts, 60Hz cap and fixed Pong opponent. No external assets or audio."
+  },
+  {
+    "game": "snake",
+    "author": "Steven Lambert (straker)",
+    "source": "https://gist.github.com/straker/ff00b4b49669ad3dec890306d348adc4/728aa4da4835c0d321a22ea4ccbe588a8c28c418",
+    "revision": "728aa4da4835c0d321a22ea4ccbe588a8c28c418",
+    "license": "CC0-1.0",
+    "sha256": "808a2772e668cd9fc5d837317417c4da0c0bc67a303b664c14a2959d2ffa7746",
+    "changes": "Original source preserved on disk; runtime adds scoring, seeded starts, 60Hz cap and fixed Pong opponent. No external assets or audio."
+  },
+  {
+    "game": "pong",
+    "author": "Steven Lambert (straker)",
+    "source": "https://gist.github.com/straker/81b59eecf70da93af396f963596dfdc5/e802bb2019453a4c6a8fb87a2cc8ef6d261615d7",
+    "revision": "e802bb2019453a4c6a8fb87a2cc8ef6d261615d7",
+    "license": "CC0-1.0",
+    "sha256": "ae620fd0795cb786138287aa9c1e1eb7cc8235cebaf7b714ca15fbac320fdc53",
+    "changes": "Original source preserved on disk; runtime adds scoring, seeded starts, 60Hz cap and fixed Pong opponent. No external assets or audio."
+  }
+]

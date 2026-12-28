@@ -1,0 +1,11 @@
+unit: {name: parse_header_links, kind: method, owner: Solution}
+cases:
+  - name: two links with several parameters
+    call: {value: '<https://x/a.png>; rel=front; type="image/png", <https://x/b>; rel=back'}
+    expect: {returns: [{url: "https://x/a.png", rel: front, type: image/png}, {url: "https://x/b", rel: back}]}
+  - {name: empty string, call: {value: ""}, expect: {returns: []}}
+  - {name: only quotes, call: {value: '" "'}, expect: {returns: []}}
+  - {name: comma without space, call: {value: "<u1>,<u2>"}, expect: {returns: [{url: u1}, {url: u2}]}}
+  - {name: keys and values stripped, call: {value: "<a>; k = ' v '"}, expect: {returns: [{url: a, k: v}]}}
+  - {name: url parameter replaces url, call: {value: "<a>; url=z"}, expect: {returns: [{url: z}]}}
+  - {name: empty parameter stops parsing, call: {value: "<a>;;k=1"}, expect: {returns: [{url: a}]}}

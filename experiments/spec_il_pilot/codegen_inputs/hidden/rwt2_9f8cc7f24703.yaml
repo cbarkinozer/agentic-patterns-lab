@@ -1,0 +1,30 @@
+unit: {name: close, kind: method, owner: Solution}
+cases:
+  - name: wrapper flushed and detached, other handles closed
+    vars: {w: {$instance: TextIOWrapper}, h1: {$mock: {}}, h2: {$mock: {}}}
+    state: {is_wrapped: true, handle: {$var: w}, created_handles: [{$var: h1}, {$var: w}, {$var: h2}]}
+    call: {}
+    expect:
+      satisfies: >-
+        result is None and w.flush.call_count == 1 and w.detach.call_count == 1 and w.close.call_count == 0
+        and h1.close.call_count == 1 and h2.close.call_count == 1
+    state_after: {created_handles: [], is_wrapped: false}
+  - name: not wrapped closes everything
+    vars: {h: {$mock: {}}}
+    state: {is_wrapped: false, handle: null, created_handles: [{$var: h}]}
+    call: {}
+    expect: {satisfies: "result is None and h.close.call_count == 1"}
+    state_after: {created_handles: [], is_wrapped: false}
+  - name: wrapped flag with a non-wrapper handle
+    state: {is_wrapped: true, handle: {$obj: {}}, created_handles: []}
+    call: {}
+    expect: {raises: AssertionError}
+  - name: close errors propagate
+    state: {is_wrapped: false, created_handles: [{$mock: {"close()": {$raises: {type: OSError, args: [busy]}}}}]}
+    call: {}
+    expect: {raises: OSError}
+  - name: nothing to close
+    state: {is_wrapped: false, created_handles: []}
+    call: {}
+    expect: {returns: null}
+    state_after: {created_handles: [], is_wrapped: false}

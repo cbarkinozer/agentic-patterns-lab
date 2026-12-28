@@ -1,0 +1,28 @@
+unit: {name: isfile, kind: method, owner: Solution}
+dependencies:
+  - {name: LocalFileSystem, value: {$class: LocalFileSystem}}
+  - {name: _isdir, returns: true}
+cases:
+  - name: local fs answer returned
+    call: {fs: {$instance: {type: LocalFileSystem, attrs: {"isfile()": false}}}, path: /tmp/x}
+    expect: {returns: false}
+    calls: [{name: _isdir, called: false}]
+  - name: remote directory
+    call: {fs: {$obj: {kind: s3}}, path: bucket/dir}
+    expect: {returns: false}
+    calls: [{name: _isdir, with: {args: [{$obj: {kind: s3}}, bucket/dir]}}]
+  - name: remote non-directory
+    dependencies: [{name: _isdir, returns: 0}]
+    call: {fs: {$obj: {kind: gcs}}, path: b/file.txt}
+    expect: {returns: true}
+  - name: remote missing path
+    dependencies: [{name: _isdir, raises: FileNotFoundError}]
+    call: {fs: {$obj: {}}, path: gone}
+    expect: {returns: false}
+  - name: remote other error
+    dependencies: [{name: _isdir, raises: {type: TimeoutError, args: [slow]}}]
+    call: {fs: {$obj: {}}, path: p}
+    expect: {raises: TimeoutError}
+  - name: local errors propagate
+    call: {fs: {$instance: {type: LocalFileSystem, attrs: {"isfile()": {$raises: PermissionError}}}}, path: p}
+    expect: {raises: PermissionError}

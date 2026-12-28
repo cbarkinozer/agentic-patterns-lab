@@ -1,0 +1,379 @@
+{
+  "kind": "live browser integration, BOTH MODELS MOCKED; not a gameplay-quality benchmark",
+  "results": [
+    {
+      "game": "breakout",
+      "seed": 0,
+      "mode": "hybrid",
+      "duration_s": 5.04,
+      "raw": {
+        "frames": 305,
+        "progress": 1,
+        "failures": 0,
+        "returns": 0,
+        "total": 112
+      },
+      "metric": "fraction of original bricks cleared",
+      "proxy_index": 0.00893,
+      "ticks": 25,
+      "controller_hz": 4.96,
+      "game_fps": 59.92,
+      "max_tick_gap_s": 0.202,
+      "median_tick_work_s": 0.0569,
+      "ticks_while_coach_pending": 25,
+      "events": [],
+      "coach": [
+        {
+          "latency_s": 0.402,
+          "request": 1,
+          "usage": {
+            "mock": true
+          },
+          "status": "accepted"
+        },
+        {
+          "latency_s": 0.404,
+          "request": 2,
+          "usage": {
+            "mock": true
+          },
+          "status": "accepted"
+        }
+      ],
+      "api_calls": 2,
+      "model": "MOCK choice head; no CLEF model loaded",
+      "backend": "mock",
+      "decision": {
+        "calls": 25,
+        "events": [
+          {
+            "latency_s": 0.034136874999999955,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03372920899999998,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "superseded"
+          },
+          {
+            "latency_s": 0.03501791600000004,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.035033041000000154,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.029750582999999997,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.028188709000000145,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02898420799999979,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.025443749999999987,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.028524834000000165,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.034254084000000073,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.027662166999999904,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.031163082999999592,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.031557459000000065,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.034772458000000395,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03234508300000005,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.034169040999999734,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03181308299999985,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "superseded"
+          },
+          {
+            "latency_s": 0.03373045799999996,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03472679199999984,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.035034000000000454,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.032264292000000694,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03467262499999979,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02626704199999974,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03501691600000001,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          }
+        ],
+        "median_latency_s": 0.03303714600000002,
+        "p95_latency_s": 0.03503077225000013
+      },
+      "coach_model": "mock-supervisor",
+      "coach_backend": "local",
+      "hybrid": {
+        "plan_version": 2,
+        "plan": {
+          "instructions": "Keep the ball in play. Follow it when visible; otherwise wait.",
+          "options": [
+            {
+              "name": "follow_ball",
+              "description": "Track the visible ball with the paddle",
+              "code": "P = {'player_rgb': [0, 255, 255], 'target_rgb': [211, 211, 211], 'tol': 20, 'min_n': 1, 'axis': 'x', 'deadband': 10, 'player_x': 500, 'player_y': 850, 'target_max_w': 40, 'target_max_h': 40, 'negative': 'ArrowLeft', 'positive': 'ArrowRight', 'lead_s': 0.2, 'missing_limit': 5}\ndef control(s):\n    p = s.me() or s.nearest(s.find(P['player_rgb'], tol=P['tol'], min_n=P['min_n']), P['player_x'], P['player_y'])\n    targets = [b for b in s.find(P['target_rgb'], tol=P['tol'], min_n=P['min_n']) if not b.static and b.w <= P['target_max_w'] and b.h <= P['target_max_h']]\n    target = s.nearest(targets, p.x, p.y) if p else None\n    if not p or not target:\n        s.mem['missing'] = s.mem.get('missing', 0) + 1\n        return 'DONE' if s.mem['missing'] >= P['missing_limit'] else 'wait 100'\n    s.mem['missing'] = 0\n    x,y = s.lead(target, P['lead_s'])\n    delta = x-p.x if P['axis'] == 'x' else y-p.y\n    if abs(delta) <= P['deadband']:\n        return 'wait 100'\n    return 'hold ' + (P['negative'] if delta < 0 else P['positive'])"
+            }
+          ]
+        },
+        "function_observations": {
+          "follow_ball": {
+            "available": true,
+            "proposed_input": "hold ArrowLeft",
+            "error": ""
+          }
+        },
+        "function_sources": {
+          "follow_ball": "P = {'player_rgb': [0, 255, 255], 'target_rgb': [211, 211, 211], 'tol': 20, 'min_n': 1, 'axis': 'x', 'deadband': 10, 'player_x': 500, 'player_y': 850, 'target_max_w': 40, 'target_max_h': 40, 'negative': 'ArrowLeft', 'positive': 'ArrowRight', 'lead_s': 0.2, 'missing_limit': 5}\ndef control(s):\n    p = s.me() or s.nearest(s.find(P['player_rgb'], tol=P['tol'], min_n=P['min_n']), P['player_x'], P['player_y'])\n    targets = [b for b in s.find(P['target_rgb'], tol=P['tol'], min_n=P['min_n']) if not b.static and b.w <= P['target_max_w'] and b.h <= P['target_max_h']]\n    target = s.nearest(targets, p.x, p.y) if p else None\n    if not p or not target:\n        s.mem['missing'] = s.mem.get('missing', 0) + 1\n        return 'DONE' if s.mem['missing'] >= P['missing_limit'] else 'wait 100'\n    s.mem['missing'] = 0\n    x,y = s.lead(target, P['lead_s'])\n    delta = x-p.x if P['axis'] == 'x' else y-p.y\n    if abs(delta) <= P['deadband']:\n        return 'wait 100'\n    return 'hold ' + (P['negative'] if delta < 0 else P['positive'])"
+        },
+        "recent_choices": [
+          {
+            "latency_s": 0.03472679199999984,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.035034000000000454,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.032264292000000694,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03467262499999979,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02626704199999974,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.03501691600000001,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {
+              "mock": true
+            },
+            "status": "accepted"
+          }
+        ],
+        "recent_events": [
+          {
+            "t": 0.402266167,
+            "event": "plan_applied",
+            "version": 1
+          },
+          {
+            "t": 3.427050917,
+            "event": "plan_applied",
+            "version": 2
+          }
+        ],
+        "experience": [
+          {
+            "decision": "switch",
+            "evidence": "MOCK supervisor: exercising the update protocol, no quality claim.",
+            "t": 0.402266167,
+            "version": 1
+          },
+          {
+            "decision": "edit",
+            "evidence": "MOCK supervisor: exercising the update protocol, no quality claim.",
+            "t": 3.427050917,
+            "version": 2
+          }
+        ]
+      },
+      "hybrid_variant": "functions"
+    }
+  ]
+}

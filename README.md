@@ -1,14 +1,17 @@
 # agentic-patterns-lab
 
 A local lab for implementing and measuring **agentic design patterns** with LangGraph. The
-current and only domain is **Python unit-test generation with small language models (SLMs)**.
+primary domain is **Python unit-test generation with small language models (SLMs)**.
+An isolated [real-time game-control experiment](experiments/gga_clef_hybrid/README.md)
+also tests an LLM supervisor, a fast CLEF player and dynamically maintained tools.
 
 This project follows up on the paper *"Tests that run but don't test"*. That paper showed
 that SLM-generated tests often execute and pass but assert nothing meaningful. Here we ask
 whether wrapping the same small models in agentic workflows (reflection, execution-feedback
 repair, best-of-N, ReAct, …) produces tests that actually test. Everything runs on-device
-(Mac Mini M4, MLX), so no source code leaves the machine. The one exception is the optional
-frontier calibration run, which sends benchmark prompts to the Anthropic API.
+(Mac Mini M4, MLX), so its source code stays on the machine. An exception is the optional
+frontier calibration run, which sends benchmark prompts to the Anthropic API. The separate
+game-control experiment runs on Kaggle GPUs and has no measured competition improvement yet.
 
 > Working notes, decisions and the full experiment log live in
 > [`AGENT_README.md`](AGENT_README.md). This file is the short human-facing overview.

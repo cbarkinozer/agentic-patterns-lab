@@ -1,0 +1,20 @@
+unit: {name: validate_shape_expression, kind: method, owner: Solution}
+dependencies:
+  - {name: _REGEX_SHAPE_EXPRESSION, value: "^[0-9a-z*, ]+$"}
+  - {name: _normalize_tuple, returns: "1, 2"}
+  - {name: InvalidShapeError, value: {$class: {name: InvalidShapeError, base: Exception}}}
+cases:
+  - {name: valid string returned, call: {shape_expression: "3, 4"}, expect: {returns: "3, 4"}}
+  - {name: quotes ignored for matching but kept, call: {shape_expression: "'x', 5"}, expect: {returns: "'x', 5"}}
+  - name: tuple normalized first
+    call: {shape_expression: {$tuple: ["1", "2"]}}
+    expect: {returns: "1, 2"}
+    calls: [{name: _normalize_tuple, with: {args: [{$tuple: ["1", "2"]}]}}]
+  - name: invalid expression
+    call: {shape_expression: "bad!"}
+    expect: {raises: InvalidShapeError, match: "'bad!' is not a valid shape expression."}
+  - name: message uses the expression with its quotes
+    call: {shape_expression: '"Q"'}
+    expect: {raises: InvalidShapeError, match: "'\"Q\"' is not a valid shape expression."}
+  - {name: none has no replace, call: {shape_expression: null}, expect: {raises: AttributeError}}
+  - {name: integer has no replace, call: {shape_expression: 7}, expect: {raises: AttributeError}}

@@ -1,0 +1,35 @@
+unit: {name: load_task_with_state, kind: method, owner: Solution}
+dependencies:
+  - {name: load_task_definition, returns: {status: todo, title: X, x: 1}}
+  - {name: get_state_store, returns: {$obj: {"load_runtime()": {status: blocked, assignee: a}}}}
+  - {name: RUNTIME_FIELDS, value: [status, owner]}
+  - {name: normalize_task, returns: N}
+cases:
+  - name: saved runtime overlays the definition
+    call: {task_id: t7}
+    expect: {returns: N}
+    calls:
+      - {name: load_task_definition, with: {args: [t7], kwargs: {use_json: true}}}
+      - {name: normalize_task, with: {args: [{status: blocked, title: X, x: 1, assignee: a}]}}
+  - name: empty runtime keeps the definition
+    dependencies: [{name: get_state_store, returns: {$obj: {"load_runtime()": {}}}}]
+    call: {task_id: t8, use_json: false}
+    expect: {returns: N}
+    calls:
+      - {name: load_task_definition, with: {args: [t8], kwargs: {use_json: false}}}
+      - {name: normalize_task, with: {args: [{status: todo, title: X, x: 1}]}}
+  - name: legacy fields used when no runtime is saved
+    dependencies:
+      - {name: get_state_store, returns: {$obj: {"load_runtime()": null}}}
+      - {name: load_task_definition, returns: {title: T, owner: o}}
+    call: {task_id: t9}
+    expect: {returns: N}
+    calls: [{name: normalize_task, with: {args: [{title: T, owner: o}]}}]
+  - name: default status when nothing is eligible
+    dependencies:
+      - {name: get_state_store, returns: {$obj: {"load_runtime()": null}}}
+      - {name: load_task_definition, returns: {title: T, status: x}}
+      - {name: RUNTIME_FIELDS, value: [phase]}
+    call: {task_id: t10}
+    expect: {returns: N}
+    calls: [{name: normalize_task, with: {args: [{title: T, status: todo}]}}]

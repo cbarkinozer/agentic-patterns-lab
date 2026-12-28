@@ -1,0 +1,67 @@
+{
+  "kind": "development proxy; not Kaggle or human-normalized",
+  "created_at": "2026-12-28T07:28:52.923256+00:00",
+  "mean_proxy_index": 0.04464,
+  "results": [
+    {
+      "game": "breakout",
+      "seed": 0,
+      "mode": "mock",
+      "duration_s": 12.06,
+      "raw": {
+        "frames": 726,
+        "progress": 5,
+        "failures": 0,
+        "returns": 0,
+        "total": 112
+      },
+      "metric": "fraction of original bricks cleared",
+      "proxy_index": 0.04464,
+      "ticks": 60,
+      "controller_hz": 4.98,
+      "game_fps": 59.95,
+      "max_tick_gap_s": 0.201,
+      "median_tick_work_s": 0.0445,
+      "ticks_while_coach_pending": 20,
+      "events": [
+        {
+          "t": 4.02,
+          "event": "activate",
+          "skill": {
+            "name": "paddle_follow",
+            "params": {
+              "player_rgb": [
+                0,
+                255,
+                255
+              ],
+              "target_rgb": [
+                211,
+                211,
+                211
+              ],
+              "tol": 20,
+              "deadband": 15,
+              "min_n": 1,
+              "target_max_w": 40,
+              "target_max_h": 40
+            }
+          }
+        }
+      ],
+      "coach": [
+        {
+          "latency_s": 4.019,
+          "request": 1,
+          "usage": {
+            "mock": true
+          },
+          "status": "accepted"
+        }
+      ],
+      "api_calls": 1,
+      "model": null,
+      "backend": null
+    }
+  ]
+}

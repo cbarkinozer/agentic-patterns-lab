@@ -1,0 +1,4304 @@
+{
+  "kind": "development proxy; not Kaggle or human-normalized",
+  "created_at": "2026-12-28T08:23:49.376030+00:00",
+  "mean_proxy_index": 0.16666666666666666,
+  "results": [
+    {
+      "game": "breakout",
+      "seed": 0,
+      "mode": "clef",
+      "duration_s": 30.115,
+      "raw": {
+        "frames": 1811,
+        "progress": 0,
+        "failures": 13,
+        "returns": 0,
+        "total": 112
+      },
+      "metric": "fraction of original bricks cleared",
+      "proxy_index": 0.0,
+      "ticks": 150,
+      "controller_hz": 4.98,
+      "game_fps": 60.0,
+      "max_tick_gap_s": 0.202,
+      "median_tick_work_s": 0.0886,
+      "ticks_while_coach_pending": 150,
+      "events": [],
+      "coach": [],
+      "api_calls": 0,
+      "model": "Cloudflare/clef-flash",
+      "backend": "joint_schema_head",
+      "decision": {
+        "calls": 123,
+        "events": [
+          {
+            "latency_s": 5.447421980999934,
+            "choice": "space",
+            "confidence": 0.8554,
+            "usage": {
+              "input_tokens": 472,
+              "output_tokens": 0
+            },
+            "status": "stale"
+          },
+          {
+            "latency_s": 0.13154148800003895,
+            "choice": "space",
+            "confidence": 0.8572,
+            "usage": {
+              "input_tokens": 594,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11362811799995143,
+            "choice": "space",
+            "confidence": 0.665,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11454665799988106,
+            "choice": "space",
+            "confidence": 0.5746,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11437587800014626,
+            "choice": "space",
+            "confidence": 0.6228,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11691840800017417,
+            "choice": "space",
+            "confidence": 0.6303,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11488538799994785,
+            "choice": "space",
+            "confidence": 0.5748,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11396665799998118,
+            "choice": "space",
+            "confidence": 0.5734,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11535526800003026,
+            "choice": "space",
+            "confidence": 0.4151,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11435254799994254,
+            "choice": "space",
+            "confidence": 0.4198,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1132880180000484,
+            "choice": "space",
+            "confidence": 0.4139,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1143634480001765,
+            "choice": "space",
+            "confidence": 0.5154,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11507526800005508,
+            "choice": "space",
+            "confidence": 0.5158,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11445119800009707,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11542521799992755,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11581524799998988,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11563981799986323,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11675312800002757,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11716850799984968,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1142658979999851,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11125403799997002,
+            "choice": "space",
+            "confidence": 0.4279,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11183455800005504,
+            "choice": "space",
+            "confidence": 0.4267,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11121070800004418,
+            "choice": "space",
+            "confidence": 0.6012,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11110363800003142,
+            "choice": "space",
+            "confidence": 0.5931,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11124396799982605,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11380031800013057,
+            "choice": "space",
+            "confidence": 0.5823,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11392796799987082,
+            "choice": "space",
+            "confidence": 0.6303,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1139151380000385,
+            "choice": "space",
+            "confidence": 0.5748,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11347617699993862,
+            "choice": "space",
+            "confidence": 0.5734,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11420926799996778,
+            "choice": "space",
+            "confidence": 0.4151,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11444547799987959,
+            "choice": "space",
+            "confidence": 0.4198,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11286006800014547,
+            "choice": "space",
+            "confidence": 0.4139,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11301893800009566,
+            "choice": "space",
+            "confidence": 0.5154,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11294598800009226,
+            "choice": "space",
+            "confidence": 0.5158,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11386533800009602,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11429385799988268,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11360775799994371,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11364240800003245,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11586827800010724,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1156390480000482,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11651598800017382,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11626337699999567,
+            "choice": "space",
+            "confidence": 0.4279,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11755522800012841,
+            "choice": "space",
+            "confidence": 0.4267,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11571953800012125,
+            "choice": "space",
+            "confidence": 0.6012,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11051185800010899,
+            "choice": "space",
+            "confidence": 0.5931,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11009966799997528,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10988216800001283,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11099108799999158,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11001883800008727,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1104674979999345,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11067603799983772,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11071631800018622,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11371820799990928,
+            "choice": "space",
+            "confidence": 0.3898,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11358743799996773,
+            "choice": "space",
+            "confidence": 0.5154,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11379736799995044,
+            "choice": "space",
+            "confidence": 0.5158,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1162052469999253,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11431995800012373,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11276718799990704,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11280493799995384,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11260261799998261,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11485924799990244,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1145505280001089,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11585991800006923,
+            "choice": "space",
+            "confidence": 0.4279,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11293454800011204,
+            "choice": "space",
+            "confidence": 0.4267,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11655832800011012,
+            "choice": "space",
+            "confidence": 0.6012,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11573053799997979,
+            "choice": "space",
+            "confidence": 0.5931,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11261948800006394,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10969370800012257,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10966490800001338,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11005829800001266,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10969325800010665,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1097403779999695,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10973034800008463,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11461690800001634,
+            "choice": "space",
+            "confidence": 0.3898,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11446942800012039,
+            "choice": "space",
+            "confidence": 0.5154,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1149779679999483,
+            "choice": "space",
+            "confidence": 0.5158,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11471636800001761,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11478986699989946,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11362881800005198,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1137783080000645,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11391138800013323,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11364810800000669,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11480969800004459,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11351931800004422,
+            "choice": "space",
+            "confidence": 0.4279,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11536719800005812,
+            "choice": "space",
+            "confidence": 0.4267,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11560777800013966,
+            "choice": "space",
+            "confidence": 0.6012,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10964739800010648,
+            "choice": "space",
+            "confidence": 0.5931,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10968190800008415,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10953483800017239,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1100693579999188,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10957726799983902,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10963552799989884,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10962178800014044,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10951579800007494,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11364816799982691,
+            "choice": "space",
+            "confidence": 0.3898,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11377559800007475,
+            "choice": "space",
+            "confidence": 0.5154,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11541557700002159,
+            "choice": "space",
+            "confidence": 0.5158,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11451288800003567,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11295881799992458,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11252950800007966,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11395129799984716,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11483420900003694,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11453990800009706,
+            "choice": "space",
+            "confidence": 0.4134,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11327714799995192,
+            "choice": "space",
+            "confidence": 0.423,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1174750899999708,
+            "choice": "space",
+            "confidence": 0.4279,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11540041800003564,
+            "choice": "space",
+            "confidence": 0.4267,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10957452499997089,
+            "choice": "space",
+            "confidence": 0.6012,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11455614800001968,
+            "choice": "space",
+            "confidence": 0.5931,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10988494399998672,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11071493500003271,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11027125500004331,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11024810399999296,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11599093899985746,
+            "choice": "space",
+            "confidence": 0.5629,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11588652899990848,
+            "choice": "space",
+            "confidence": 0.4151,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11619345799999792,
+            "choice": "space",
+            "confidence": 0.4198,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11566999799993027,
+            "choice": "space",
+            "confidence": 0.4139,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11607005900009426,
+            "choice": "space",
+            "confidence": 0.5154,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11658018899993294,
+            "choice": "space",
+            "confidence": 0.5158,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1158581489999051,
+            "choice": "space",
+            "confidence": 0.6687,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11555759000020771,
+            "choice": "space",
+            "confidence": 0.4941,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11533659799988527,
+            "choice": "space",
+            "confidence": 0.6216,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11597238900003504,
+            "choice": "space",
+            "confidence": 0.5608,
+            "usage": {
+              "input_tokens": 591,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          }
+        ],
+        "median_latency_s": 0.11392155299995466,
+        "p95_latency_s": 0.11674448105002284
+      }
+    },
+    {
+      "game": "pong",
+      "seed": 0,
+      "mode": "clef",
+      "duration_s": 30.123,
+      "raw": {
+        "frames": 1811,
+        "progress": 4,
+        "failures": 7,
+        "returns": 4
+      },
+      "metric": "right paddle returns / 20, capped at 1 (engineering target)",
+      "proxy_index": 0.2,
+      "ticks": 150,
+      "controller_hz": 4.98,
+      "game_fps": 59.99,
+      "max_tick_gap_s": 0.202,
+      "median_tick_work_s": 0.0893,
+      "ticks_while_coach_pending": 150,
+      "events": [],
+      "coach": [],
+      "api_calls": 0,
+      "model": "Cloudflare/clef-flash",
+      "backend": "joint_schema_head",
+      "decision": {
+        "calls": 150,
+        "events": [
+          {
+            "latency_s": 0.10279116900005647,
+            "choice": "up",
+            "confidence": 0.4507,
+            "usage": {
+              "input_tokens": 458,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11199895499999002,
+            "choice": "up",
+            "confidence": 0.4547,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11124046500003715,
+            "choice": "up",
+            "confidence": 0.4233,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11071163600013278,
+            "choice": "up",
+            "confidence": 0.4734,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10997436499997093,
+            "choice": "up",
+            "confidence": 0.4031,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1097818340001595,
+            "choice": "up",
+            "confidence": 0.4506,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10623043100008545,
+            "choice": "up",
+            "confidence": 0.4499,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10974826500000745,
+            "choice": "up",
+            "confidence": 0.4657,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11109821600007308,
+            "choice": "up",
+            "confidence": 0.4296,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11067470499983756,
+            "choice": "up",
+            "confidence": 0.4294,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11055358499993417,
+            "choice": "up",
+            "confidence": 0.3969,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11056890500003647,
+            "choice": "up",
+            "confidence": 0.3973,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11052400499988835,
+            "choice": "up",
+            "confidence": 0.4029,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11074665499995717,
+            "choice": "up",
+            "confidence": 0.426,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11075386600009551,
+            "choice": "up",
+            "confidence": 0.435,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11062866499992197,
+            "choice": "up",
+            "confidence": 0.4113,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11055972500003008,
+            "choice": "up",
+            "confidence": 0.4146,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11057108499994683,
+            "choice": "up",
+            "confidence": 0.4212,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1120330759999888,
+            "choice": "up",
+            "confidence": 0.4073,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11073943500014138,
+            "choice": "up",
+            "confidence": 0.4242,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11078192500008299,
+            "choice": "up",
+            "confidence": 0.4244,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10969459499983714,
+            "choice": "up",
+            "confidence": 0.4408,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10999093399982485,
+            "choice": "up",
+            "confidence": 0.4665,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11136001499994563,
+            "choice": "up",
+            "confidence": 0.4223,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11100491599995621,
+            "choice": "up",
+            "confidence": 0.4461,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11095234599997639,
+            "choice": "up",
+            "confidence": 0.4358,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11197842499996113,
+            "choice": "up",
+            "confidence": 0.4469,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10964969499991639,
+            "choice": "up",
+            "confidence": 0.4292,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10597190299995418,
+            "choice": "up",
+            "confidence": 0.4927,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11087527499989847,
+            "choice": "up",
+            "confidence": 0.4516,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11126949599997715,
+            "choice": "up",
+            "confidence": 0.3874,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1124883160000536,
+            "choice": "up",
+            "confidence": 0.411,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11551233799991678,
+            "choice": "up",
+            "confidence": 0.4103,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11105870599999434,
+            "choice": "up",
+            "confidence": 0.4022,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11522473900004115,
+            "choice": "up",
+            "confidence": 0.4053,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11054603599995971,
+            "choice": "up",
+            "confidence": 0.4401,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11052814499998931,
+            "choice": "up",
+            "confidence": 0.4365,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10945274400000926,
+            "choice": "up",
+            "confidence": 0.4775,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11093006600003719,
+            "choice": "up",
+            "confidence": 0.4033,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11010024500001236,
+            "choice": "up",
+            "confidence": 0.4005,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11000402499985285,
+            "choice": "up",
+            "confidence": 0.4151,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1109338150001804,
+            "choice": "up",
+            "confidence": 0.4318,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1119397760000993,
+            "choice": "up",
+            "confidence": 0.4325,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10977965500001119,
+            "choice": "up",
+            "confidence": 0.4553,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10930130399992777,
+            "choice": "up",
+            "confidence": 0.4464,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10541924100016331,
+            "choice": "up",
+            "confidence": 0.4841,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10626142199998867,
+            "choice": "up",
+            "confidence": 0.4266,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1100220740001987,
+            "choice": "up",
+            "confidence": 0.428,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11012533500002064,
+            "choice": "up",
+            "confidence": 0.3975,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11025823500017395,
+            "choice": "up",
+            "confidence": 0.4187,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11055563500008248,
+            "choice": "up",
+            "confidence": 0.4064,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10990767499993126,
+            "choice": "up",
+            "confidence": 0.3939,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10999893500002145,
+            "choice": "up",
+            "confidence": 0.4213,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11043835500004207,
+            "choice": "up",
+            "confidence": 0.3825,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11096045499994034,
+            "choice": "up",
+            "confidence": 0.4594,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10994377399993027,
+            "choice": "up",
+            "confidence": 0.4176,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10992744400004995,
+            "choice": "up",
+            "confidence": 0.412,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1095211350000227,
+            "choice": "up",
+            "confidence": 0.3759,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1107921250002164,
+            "choice": "up",
+            "confidence": 0.4166,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11152455600017674,
+            "choice": "up",
+            "confidence": 0.4022,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10923934399988866,
+            "choice": "up",
+            "confidence": 0.4495,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1088858440000422,
+            "choice": "up",
+            "confidence": 0.4616,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10943949500006056,
+            "choice": "up",
+            "confidence": 0.4579,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1092814849998831,
+            "choice": "up",
+            "confidence": 0.4561,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10576496099997712,
+            "choice": "up",
+            "confidence": 0.4201,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11038562499993532,
+            "choice": "up",
+            "confidence": 0.4435,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11046507500009284,
+            "choice": "up",
+            "confidence": 0.4868,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11051447499994538,
+            "choice": "up",
+            "confidence": 0.4552,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11014443399994889,
+            "choice": "up",
+            "confidence": 0.3982,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11036146499986899,
+            "choice": "up",
+            "confidence": 0.4154,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1105378560000645,
+            "choice": "up",
+            "confidence": 0.4089,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1103705139998965,
+            "choice": "up",
+            "confidence": 0.3751,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11009874499995931,
+            "choice": "up",
+            "confidence": 0.4079,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10957131400004982,
+            "choice": "up",
+            "confidence": 0.4117,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11098797499994362,
+            "choice": "up",
+            "confidence": 0.4561,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11033571500001926,
+            "choice": "up",
+            "confidence": 0.4624,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10866413300004751,
+            "choice": "up",
+            "confidence": 0.4179,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.109255093999991,
+            "choice": "up",
+            "confidence": 0.3973,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11029717399992478,
+            "choice": "up",
+            "confidence": 0.4471,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11050382600001285,
+            "choice": "up",
+            "confidence": 0.4651,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11019022599998607,
+            "choice": "up",
+            "confidence": 0.4436,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11086603500007186,
+            "choice": "up",
+            "confidence": 0.4537,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1116138359998331,
+            "choice": "up",
+            "confidence": 0.4371,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.108682933999944,
+            "choice": "up",
+            "confidence": 0.5159,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10881534400004966,
+            "choice": "up",
+            "confidence": 0.4403,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10548458099992786,
+            "choice": "up",
+            "confidence": 0.4359,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10911450399999012,
+            "choice": "up",
+            "confidence": 0.4025,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10538713100004315,
+            "choice": "up",
+            "confidence": 0.409,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10546460199998364,
+            "choice": "up",
+            "confidence": 0.3978,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10999430399988341,
+            "choice": "up",
+            "confidence": 0.3972,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11065796499997305,
+            "choice": "up",
+            "confidence": 0.4481,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11018658500006495,
+            "choice": "up",
+            "confidence": 0.4285,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10982795500012799,
+            "choice": "up",
+            "confidence": 0.4012,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11027814399994895,
+            "choice": "up",
+            "confidence": 0.3932,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11036567500013916,
+            "choice": "up",
+            "confidence": 0.4074,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10951027400005842,
+            "choice": "up",
+            "confidence": 0.3982,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11037407499998153,
+            "choice": "up",
+            "confidence": 0.4107,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11024490400018294,
+            "choice": "up",
+            "confidence": 0.4365,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11092113500012601,
+            "choice": "up",
+            "confidence": 0.4443,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10995639499992649,
+            "choice": "up",
+            "confidence": 0.467,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10918851400015228,
+            "choice": "up",
+            "confidence": 0.4487,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.109338113999911,
+            "choice": "up",
+            "confidence": 0.4437,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10952127399991696,
+            "choice": "up",
+            "confidence": 0.4313,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10945420400003059,
+            "choice": "up",
+            "confidence": 0.4459,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1087238239999806,
+            "choice": "up",
+            "confidence": 0.3974,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11157035699989137,
+            "choice": "up",
+            "confidence": 0.4517,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11155448599993179,
+            "choice": "up",
+            "confidence": 0.4009,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10857766399999491,
+            "choice": "up",
+            "confidence": 0.3932,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10879764499986777,
+            "choice": "up",
+            "confidence": 0.4174,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10554197200008275,
+            "choice": "up",
+            "confidence": 0.4207,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11043002499991417,
+            "choice": "up",
+            "confidence": 0.4063,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10967055500009337,
+            "choice": "up",
+            "confidence": 0.4169,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10975871499999812,
+            "choice": "up",
+            "confidence": 0.4194,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11018765600010738,
+            "choice": "up",
+            "confidence": 0.4496,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11045846499996514,
+            "choice": "up",
+            "confidence": 0.4409,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10965374400007022,
+            "choice": "up",
+            "confidence": 0.3747,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10966013400002339,
+            "choice": "up",
+            "confidence": 0.4104,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1098985639998773,
+            "choice": "up",
+            "confidence": 0.4511,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11071525500005919,
+            "choice": "up",
+            "confidence": 0.4401,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10867376300006981,
+            "choice": "up",
+            "confidence": 0.4409,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10852326300005188,
+            "choice": "up",
+            "confidence": 0.4313,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10631912399981047,
+            "choice": "up",
+            "confidence": 0.5261,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10937938400002167,
+            "choice": "up",
+            "confidence": 0.418,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10972524599992539,
+            "choice": "up",
+            "confidence": 0.4459,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11034605399981956,
+            "choice": "up",
+            "confidence": 0.4037,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10954190400002517,
+            "choice": "up",
+            "confidence": 0.3923,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11154174499984038,
+            "choice": "up",
+            "confidence": 0.3889,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10860275499999261,
+            "choice": "up",
+            "confidence": 0.3853,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10888514500015845,
+            "choice": "up",
+            "confidence": 0.4509,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10534604300005412,
+            "choice": "up",
+            "confidence": 0.4567,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10593847099994491,
+            "choice": "up",
+            "confidence": 0.4257,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10644900299985238,
+            "choice": "up",
+            "confidence": 0.3957,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11096909599996252,
+            "choice": "up",
+            "confidence": 0.4338,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11106990600001154,
+            "choice": "up",
+            "confidence": 0.4157,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1108126760000232,
+            "choice": "up",
+            "confidence": 0.4206,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11013847399999577,
+            "choice": "up",
+            "confidence": 0.4756,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11047742499999913,
+            "choice": "up",
+            "confidence": 0.4459,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11062440499995319,
+            "choice": "up",
+            "confidence": 0.45,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11264412600007745,
+            "choice": "up",
+            "confidence": 0.4329,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11023051500001202,
+            "choice": "up",
+            "confidence": 0.4165,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10925822400008656,
+            "choice": "up",
+            "confidence": 0.3862,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10954475499988803,
+            "choice": "up",
+            "confidence": 0.3981,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11112089600010222,
+            "choice": "up",
+            "confidence": 0.4109,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11115156599998954,
+            "choice": "up",
+            "confidence": 0.4635,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10539748199994392,
+            "choice": "up",
+            "confidence": 0.419,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10892804400009481,
+            "choice": "up",
+            "confidence": 0.3868,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10944635399982872,
+            "choice": "up",
+            "confidence": 0.4277,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1055510209998829,
+            "choice": "up",
+            "confidence": 0.4185,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.10545142199998736,
+            "choice": "up",
+            "confidence": 0.366,
+            "usage": {
+              "input_tokens": 566,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          }
+        ],
+        "median_latency_s": 0.11014443399994889,
+        "p95_latency_s": 0.11180939999999281
+      }
+    },
+    {
+      "game": "snake",
+      "seed": 0,
+      "mode": "clef",
+      "duration_s": 30.119,
+      "raw": {
+        "frames": 1810,
+        "progress": 3,
+        "failures": 0,
+        "returns": 0
+      },
+      "metric": "best apples in one life / 10, capped at 1 (engineering target)",
+      "proxy_index": 0.3,
+      "ticks": 150,
+      "controller_hz": 4.98,
+      "game_fps": 60.0,
+      "max_tick_gap_s": 0.202,
+      "median_tick_work_s": 0.0858,
+      "ticks_while_coach_pending": 150,
+      "events": [],
+      "coach": [],
+      "api_calls": 0,
+      "model": "Cloudflare/clef-flash",
+      "backend": "joint_schema_head",
+      "decision": {
+        "calls": 150,
+        "events": [
+          {
+            "latency_s": 0.1028492489999735,
+            "choice": "up",
+            "confidence": 0.3742,
+            "usage": {
+              "input_tokens": 500,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12146158200016544,
+            "choice": "right",
+            "confidence": 0.2571,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12058609199993953,
+            "choice": "up",
+            "confidence": 0.3185,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12040191200003392,
+            "choice": "left",
+            "confidence": 0.4512,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1208959320001668,
+            "choice": "down",
+            "confidence": 0.3892,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12027889200021491,
+            "choice": "left",
+            "confidence": 0.4884,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11997047300019403,
+            "choice": "down",
+            "confidence": 0.4403,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12016543100003219,
+            "choice": "left",
+            "confidence": 0.5198,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11921175200018297,
+            "choice": "down",
+            "confidence": 0.3355,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11916360100008205,
+            "choice": "left",
+            "confidence": 0.5227,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12037686100006795,
+            "choice": "up",
+            "confidence": 0.4526,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12014805100011472,
+            "choice": "right",
+            "confidence": 0.2565,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12115366300008645,
+            "choice": "up",
+            "confidence": 0.4202,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12113120499998331,
+            "choice": "right",
+            "confidence": 0.3278,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1217599640001481,
+            "choice": "left",
+            "confidence": 0.2666,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12175655500004723,
+            "choice": "right",
+            "confidence": 0.327,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12302002500018716,
+            "choice": "right",
+            "confidence": 0.4025,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12178527499986558,
+            "choice": "right",
+            "confidence": 0.3302,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12177593399997022,
+            "choice": "left",
+            "confidence": 0.3404,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12176805500007504,
+            "choice": "left",
+            "confidence": 0.3174,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11951282499990157,
+            "choice": "left",
+            "confidence": 0.4037,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11899257499999294,
+            "choice": "right",
+            "confidence": 0.335,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11893573399993329,
+            "choice": "right",
+            "confidence": 0.3864,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12033125499988273,
+            "choice": "right",
+            "confidence": 0.5077,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12044368499982738,
+            "choice": "right",
+            "confidence": 0.4645,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12050779399987732,
+            "choice": "right",
+            "confidence": 0.3048,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12051100500002576,
+            "choice": "down",
+            "confidence": 0.3121,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12035623499991743,
+            "choice": "left",
+            "confidence": 0.5473,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12044261400001233,
+            "choice": "down",
+            "confidence": 0.3683,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12050413400015714,
+            "choice": "left",
+            "confidence": 0.5746,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12369882400003007,
+            "choice": "down",
+            "confidence": 0.3314,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12029207499995209,
+            "choice": "left",
+            "confidence": 0.5439,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11945254500005831,
+            "choice": "up",
+            "confidence": 0.3291,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11930782499985071,
+            "choice": "left",
+            "confidence": 0.51,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12022175399988555,
+            "choice": "up",
+            "confidence": 0.4467,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1219710049999776,
+            "choice": "left",
+            "confidence": 0.3493,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1211741049999091,
+            "choice": "up",
+            "confidence": 0.4186,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12232914500009429,
+            "choice": "left",
+            "confidence": 0.3489,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12308125399999881,
+            "choice": "up",
+            "confidence": 0.2969,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12402970499988442,
+            "choice": "right",
+            "confidence": 0.5079,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12505418499995358,
+            "choice": "down",
+            "confidence": 0.3285,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12206921500001044,
+            "choice": "left",
+            "confidence": 0.3132,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11902991499982818,
+            "choice": "down",
+            "confidence": 0.5666,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1197737950001283,
+            "choice": "left",
+            "confidence": 0.5663,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11967642399986289,
+            "choice": "down",
+            "confidence": 0.4812,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12045602399985,
+            "choice": "left",
+            "confidence": 0.5008,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12072542400005659,
+            "choice": "down",
+            "confidence": 0.3926,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12021515500009627,
+            "choice": "left",
+            "confidence": 0.307,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12031206500000735,
+            "choice": "left",
+            "confidence": 0.2556,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.119423893999965,
+            "choice": "left",
+            "confidence": 0.538,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11984373400014192,
+            "choice": "left",
+            "confidence": 0.3798,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12029950499982078,
+            "choice": "up",
+            "confidence": 0.3112,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11915937499998108,
+            "choice": "left",
+            "confidence": 0.3284,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.121854563999932,
+            "choice": "up",
+            "confidence": 0.4321,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1212238640000578,
+            "choice": "left",
+            "confidence": 0.3805,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.121579944999894,
+            "choice": "up",
+            "confidence": 0.3719,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12299263500017332,
+            "choice": "left",
+            "confidence": 0.4038,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12404184399997575,
+            "choice": "down",
+            "confidence": 0.3832,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12473335399999996,
+            "choice": "left",
+            "confidence": 0.2849,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12231794500007709,
+            "choice": "down",
+            "confidence": 0.5724,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11886491500013108,
+            "choice": "left",
+            "confidence": 0.4235,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11877829400009432,
+            "choice": "down",
+            "confidence": 0.4557,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11992959499980316,
+            "choice": "right",
+            "confidence": 0.3546,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12033178500018948,
+            "choice": "down",
+            "confidence": 0.4729,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12025365499994223,
+            "choice": "left",
+            "confidence": 0.329,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12085999399982938,
+            "choice": "down",
+            "confidence": 0.2819,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1202848550001363,
+            "choice": "left",
+            "confidence": 0.3748,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12036884500002998,
+            "choice": "up",
+            "confidence": 0.3294,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12112372399997184,
+            "choice": "left",
+            "confidence": 0.4176,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11911672399992312,
+            "choice": "up",
+            "confidence": 0.3787,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11926222500005679,
+            "choice": "left",
+            "confidence": 0.3852,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12019568499999878,
+            "choice": "up",
+            "confidence": 0.3894,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12121594499990351,
+            "choice": "left",
+            "confidence": 0.3275,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12193716399997356,
+            "choice": "up",
+            "confidence": 0.3022,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12297167499991701,
+            "choice": "left",
+            "confidence": 0.4007,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12358927400009634,
+            "choice": "up",
+            "confidence": 0.3791,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12459091499999886,
+            "choice": "left",
+            "confidence": 0.3418,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12228518400002031,
+            "choice": "down",
+            "confidence": 0.3726,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11887042400007886,
+            "choice": "left",
+            "confidence": 0.3033,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1188576849999663,
+            "choice": "down",
+            "confidence": 0.465,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12233026500007327,
+            "choice": "left",
+            "confidence": 0.4664,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11975798399998894,
+            "choice": "down",
+            "confidence": 0.4557,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1204674350001369,
+            "choice": "right",
+            "confidence": 0.3546,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12067126500005543,
+            "choice": "down",
+            "confidence": 0.42,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12053885499994976,
+            "choice": "left",
+            "confidence": 0.6291,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12046057399993515,
+            "choice": "down",
+            "confidence": 0.2474,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12086845499993615,
+            "choice": "up",
+            "confidence": 0.3585,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12034778500014909,
+            "choice": "left",
+            "confidence": 0.4611,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11916671500011944,
+            "choice": "up",
+            "confidence": 0.5983,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11933908400010296,
+            "choice": "left",
+            "confidence": 0.4578,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12003587499998503,
+            "choice": "up",
+            "confidence": 0.3078,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12099827499991989,
+            "choice": "left",
+            "confidence": 0.3858,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12122780499998953,
+            "choice": "up",
+            "confidence": 0.4659,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12171525399980965,
+            "choice": "left",
+            "confidence": 0.4817,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12292095399993741,
+            "choice": "up",
+            "confidence": 0.4324,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12395210499994391,
+            "choice": "left",
+            "confidence": 0.3209,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12454137500003526,
+            "choice": "up",
+            "confidence": 0.4284,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12198854400003256,
+            "choice": "left",
+            "confidence": 0.3762,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12221671400016021,
+            "choice": "up",
+            "confidence": 0.4145,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11872526499996638,
+            "choice": "left",
+            "confidence": 0.3394,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11880133499994372,
+            "choice": "down",
+            "confidence": 0.3734,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11980065399984596,
+            "choice": "left",
+            "confidence": 0.312,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11973613500003921,
+            "choice": "down",
+            "confidence": 0.5679,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12016722499993193,
+            "choice": "up",
+            "confidence": 0.2767,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12080028399986986,
+            "choice": "left",
+            "confidence": 0.3246,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12005651399999806,
+            "choice": "left",
+            "confidence": 0.3295,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12051017500016314,
+            "choice": "down",
+            "confidence": 0.2952,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11973388499995963,
+            "choice": "left",
+            "confidence": 0.5418,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11928186499994808,
+            "choice": "down",
+            "confidence": 0.3559,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11930153499997687,
+            "choice": "left",
+            "confidence": 0.3707,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12013697500015041,
+            "choice": "up",
+            "confidence": 0.3066,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12119157500001165,
+            "choice": "up",
+            "confidence": 0.4096,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12338493499987635,
+            "choice": "up",
+            "confidence": 0.586,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12426086400000713,
+            "choice": "down",
+            "confidence": 0.2738,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12413116399989121,
+            "choice": "left",
+            "confidence": 0.3908,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12175175500010482,
+            "choice": "up",
+            "confidence": 0.3996,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12173624499996549,
+            "choice": "left",
+            "confidence": 0.4545,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11876599399988663,
+            "choice": "down",
+            "confidence": 0.3413,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12207815400006439,
+            "choice": "left",
+            "confidence": 0.2864,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11882255499995154,
+            "choice": "down",
+            "confidence": 0.5361,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12020112400000471,
+            "choice": "left",
+            "confidence": 0.4366,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11980684500008465,
+            "choice": "down",
+            "confidence": 0.4388,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12032648499985044,
+            "choice": "left",
+            "confidence": 0.2659,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12021902500009674,
+            "choice": "down",
+            "confidence": 0.2431,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12068952399999944,
+            "choice": "left",
+            "confidence": 0.6464,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12018725500001892,
+            "choice": "down",
+            "confidence": 0.3611,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11973973499993917,
+            "choice": "left",
+            "confidence": 0.4462,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11976529499997923,
+            "choice": "up",
+            "confidence": 0.3387,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11918720400012717,
+            "choice": "left",
+            "confidence": 0.4793,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12038996500018584,
+            "choice": "up",
+            "confidence": 0.4142,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12248875499994938,
+            "choice": "left",
+            "confidence": 0.4381,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12043210500019086,
+            "choice": "up",
+            "confidence": 0.4549,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12140881499999523,
+            "choice": "left",
+            "confidence": 0.3509,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12214607400005661,
+            "choice": "up",
+            "confidence": 0.6142,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12165273499999785,
+            "choice": "left",
+            "confidence": 0.3464,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12184315499985132,
+            "choice": "down",
+            "confidence": 0.3594,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12297759399984898,
+            "choice": "left",
+            "confidence": 0.3413,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1242730940000456,
+            "choice": "down",
+            "confidence": 0.4367,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12169261500002904,
+            "choice": "left",
+            "confidence": 0.5739,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12502899499986597,
+            "choice": "down",
+            "confidence": 0.4296,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.1215869739999107,
+            "choice": "right",
+            "confidence": 0.3528,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11889784499999223,
+            "choice": "down",
+            "confidence": 0.5177,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12221476399986386,
+            "choice": "left",
+            "confidence": 0.4313,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11909282500005247,
+            "choice": "down",
+            "confidence": 0.2804,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12070564400005424,
+            "choice": "up",
+            "confidence": 0.3315,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.11960541500002364,
+            "choice": "up",
+            "confidence": 0.3465,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12019225500011999,
+            "choice": "left",
+            "confidence": 0.3376,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12020513499987828,
+            "choice": "down",
+            "confidence": 0.3144,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.12019067400001404,
+            "choice": "left",
+            "confidence": 0.6018,
+            "usage": {
+              "input_tokens": 644,
+              "output_tokens": 0
+            },
+            "status": "accepted"
+          }
+        ],
+        "median_latency_s": 0.12045602399985,
+        "p95_latency_s": 0.12409543599992504
+      }
+    }
+  ]
+}

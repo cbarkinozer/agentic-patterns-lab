@@ -1,0 +1,15 @@
+unit: {name: print_algo_params, kind: method, owner: Solution}
+cases:
+  - name: scalars printed with their value
+    call: {function_parameters: {fwhm: 4.5, verbose: true, name: x}}
+    expect: {returns: null}
+    stdout: "- fwhm : 4.5\n- verbose : True\n- name : x\n"
+  - name: lists and arrays hidden
+    call: {function_parameters: {angles: [1, 2], cube: {$new: {type: numpy.zeros, args: [3]}}, n: null}}
+    expect: {returns: null}
+    stdout: "- angles : np.ndarray or list (not shown)\n- cube : np.ndarray or list (not shown)\n- n : None\n"
+  - name: tuples and dicts are shown
+    call: {function_parameters: {t: {$tuple: [1, 2]}, d: {k: 1}}}
+    expect: {returns: null}
+    stdout: "- t : (1, 2)\n- d : {'k': 1}\n"
+  - {name: empty prints nothing, call: {function_parameters: {}}, expect: {returns: null}, stdout: ""}

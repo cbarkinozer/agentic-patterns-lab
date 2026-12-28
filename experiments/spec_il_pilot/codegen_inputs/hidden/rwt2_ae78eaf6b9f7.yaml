@@ -1,0 +1,37 @@
+unit: {name: _render_config_health, kind: method, owner: Solution}
+dependencies:
+  - {name: collect_config_warnings, module: src.services.config_health, returns: []}
+cases:
+  - name: no warnings
+    state: {_workspace_root: null}
+    call: {}
+    expect: {satisfies: "result.plain == 'all config files OK' and result.style == 'green'"}
+    calls: [{name: collect_config_warnings, with: {args: [null]}}]
+  - name: workspace passed as string, warnings listed in yellow
+    state: {_workspace_root: {$new: {type: pathlib.Path, args: [/ws]}}}
+    dependencies:
+      - {name: collect_config_warnings, module: src.services.config_health,
+         returns: [{$obj: {"message()": bad yaml}}, {$obj: {"message()": unknown key}}]}
+    call: {}
+    expect:
+      satisfies: >-
+        result.plain == '⚠ bad yaml\n⚠ unknown key' and len(result.spans) == 2
+        and result.spans[0].style == 'yellow' and result.spans[1].style == 'yellow'
+    calls: [{name: collect_config_warnings, with: {args: [/ws]}}]
+  - name: collection failure
+    state: {_workspace_root: ws}
+    dependencies: [{name: collect_config_warnings, module: src.services.config_health, raises: {type: ValueError, args: [x]}}]
+    call: {}
+    expect: {satisfies: "result.plain == 'check failed' and result.style == 'dim'"}
+  - name: empty root counts as none
+    state: {_workspace_root: ""}
+    call: {}
+    expect: {satisfies: "result.plain == 'all config files OK'"}
+    calls: [{name: collect_config_warnings, with: {args: [null]}}]
+  - name: message errors propagate
+    state: {_workspace_root: null}
+    dependencies:
+      - {name: collect_config_warnings, module: src.services.config_health,
+         returns: [{$obj: {"message()": {$raises: {type: KeyError, args: [m]}}}}]}
+    call: {}
+    expect: {raises: KeyError}

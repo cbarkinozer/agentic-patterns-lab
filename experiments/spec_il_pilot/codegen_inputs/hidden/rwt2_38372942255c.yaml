@@ -1,0 +1,28 @@
+unit: {name: list_graphs, kind: method, owner: Solution}
+dependencies:
+  - {name: RedisError, value: {$class: {name: RedisError, base: Exception}}}
+cases:
+  - name: each graph converted to str in order
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": [alpha, 7, null]}}}}}
+    call: {args: {x: 1}}
+    expect: {returns: {graphs: [alpha, "7", "None"]}}
+  - name: empty list
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": []}}}}}
+    call: {args: null}
+    expect: {returns: {graphs: []}}
+  - name: tuple result
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": {$tuple: [g1, g2]}}}}}}
+    call: {args: null}
+    expect: {returns: {graphs: [g1, g2]}}
+  - name: zero is treated as empty
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": 0}}}}}
+    call: {args: null}
+    expect: {returns: {graphs: []}}
+  - name: redis error message reported
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": {$raises: {type: RedisError, args: [connection lost]}}}}}}}
+    call: {args: null}
+    expect: {returns: {error: connection lost, graphs: []}}
+  - name: other errors propagate
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": {$raises: {type: KeyError, args: [k]}}}}}}}
+    call: {args: null}
+    expect: {raises: KeyError}

@@ -1,0 +1,27 @@
+unit: {name: load, kind: method, owner: Solution}
+dependencies:
+  - {name: open, returns: {$mock: {}}}
+  - {name: pickle.load, returns: {estimator_state: {w_: 5, k: v}, logbook: [1]}}
+cases:
+  - name: state and logbook installed
+    state: {logbook: old}
+    call: {filepath: p.bin}
+    expect: {returns: null}
+    calls: [{name: open, with: {args: [p.bin, rb]}}]
+    state_after: {w_: 5, k: v, logbook: [1]}
+  - name: unpickling error is swallowed
+    dependencies: [{name: pickle.load, raises: {type: ValueError, args: [bad]}}]
+    state: {logbook: old}
+    call: {filepath: q.bin}
+    expect: {returns: null}
+    state_after: {logbook: old}
+  - name: partial restore is kept
+    dependencies: [{name: pickle.load, returns: {estimator_state: {w_: 1}}}]
+    state: {logbook: old}
+    call: {filepath: r.bin}
+    expect: {returns: null}
+    state_after: {w_: 1, logbook: old}
+  - name: open failure is swallowed
+    dependencies: [{name: open, raises: FileNotFoundError}]
+    call: {filepath: missing.bin}
+    expect: {returns: null}

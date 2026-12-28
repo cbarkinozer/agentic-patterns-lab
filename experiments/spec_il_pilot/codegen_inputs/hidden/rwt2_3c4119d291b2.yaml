@@ -1,0 +1,16 @@
+unit: {name: is_fsspec_url, kind: method, owner: Solution}
+dependencies:
+  - {name: _FSSPEC_URL_PATTERN, value: {$obj: {"match()": {m: 1}}}}
+cases:
+  - {name: matched gcs url, call: {url: "gcs://b/k"}, expect: {returns: true}}
+  - {name: http excluded, call: {url: "http://x"}, expect: {returns: false}}
+  - {name: prefix check is case sensitive, call: {url: "HTTPS://x"}, expect: {returns: true}}
+  - name: falsy match
+    dependencies: [{name: _FSSPEC_URL_PATTERN, value: {$obj: {"match()": ""}}}]
+    call: {url: "s3://x"}
+    expect: {returns: false}
+  - {name: bytes are not strings, call: {url: {$bytes: "s3://x"}}, expect: {returns: false}}
+  - name: non-string never matched
+    dependencies: [{name: _FSSPEC_URL_PATTERN, value: {$obj: {"match()": {$raises: AssertionError}}}}]
+    call: {url: 12}
+    expect: {returns: false}

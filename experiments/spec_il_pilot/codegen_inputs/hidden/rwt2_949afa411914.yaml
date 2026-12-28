@@ -1,0 +1,23 @@
+unit: {name: rewind_body, kind: method, owner: Solution}
+dependencies:
+  - {name: integer_types, value: {$tuple: [{$ref: builtins.int}]}}
+  - {name: UnrewindableBodyError, value: {$class: {name: UnrewindableBodyError, base: Exception}}}
+cases:
+  - name: seeks to recorded position
+    call: {prepared_request: {$obj: {body: {$new: {type: io.BytesIO, args: [{$bytes: hello world}]}}, _body_position: 6}}}
+    expect: {satisfies: "result is None and prepared_request.body.tell() == 6"}
+  - name: seek OS error
+    call: {prepared_request: {$obj: {body: {$obj: {"seek()": {$raises: {type: OSError, args: [io]}}}}, _body_position: 2}}}
+    expect: {raises: UnrewindableBodyError, match: "An error occurred when rewinding request body for redirect."}
+  - name: seek attribute is None
+    call: {prepared_request: {$obj: {body: {$obj: {seek: null}}, _body_position: 0}}}
+    expect: {raises: UnrewindableBodyError, match: "Unable to rewind request body for redirect."}
+  - name: body without seek
+    call: {prepared_request: {$obj: {body: "plain text", _body_position: 0}}}
+    expect: {raises: UnrewindableBodyError, match: "Unable to rewind request body for redirect."}
+  - name: float position is not an integer
+    call: {prepared_request: {$obj: {body: {$new: {type: io.BytesIO, args: [{$bytes: ab}]}}, _body_position: 1.0}}}
+    expect: {raises: UnrewindableBodyError, match: "Unable to rewind request body for redirect."}
+  - name: other seek errors propagate
+    call: {prepared_request: {$obj: {body: {$obj: {"seek()": {$raises: {type: TypeError, args: [t]}}}}, _body_position: 1}}}
+    expect: {raises: TypeError}

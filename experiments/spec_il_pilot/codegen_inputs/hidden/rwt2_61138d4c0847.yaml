@@ -1,0 +1,20 @@
+unit: {name: peek_filelike_length, kind: method, owner: Solution}
+cases:
+  - name: descriptor size
+    dependencies: [{name: os.fstat, returns: {$obj: {st_size: 99}}}]
+    call: {stream: {$obj: {"fileno()": 3}}}
+    expect: {returns: 99}
+    calls: [{name: os.fstat, with: {args: [3]}}]
+  - name: in-memory stream measured and restored
+    call: {stream: {$new: {type: io.BytesIO, args: [{$bytes: "0123456789"}]}}}
+    expect: {satisfies: "result == 10 and stream.tell() == 0"}
+  - name: fstat failure falls back to seek
+    dependencies: [{name: os.fstat, raises: OSError}]
+    call: {stream: {$obj: {"fileno()": 5, "tell()": 0, "seek()": 42}}}
+    expect: {returns: 42}
+  - name: fallback failure gives None
+    call: {stream: {$obj: {"fileno()": {$raises: AttributeError}, "tell()": {$raises: OSError}}}}
+    expect: {returns: null}
+  - name: other errors propagate
+    call: {stream: {$obj: {"fileno()": {$raises: {type: KeyError, args: [k]}}}}}
+    expect: {raises: KeyError}

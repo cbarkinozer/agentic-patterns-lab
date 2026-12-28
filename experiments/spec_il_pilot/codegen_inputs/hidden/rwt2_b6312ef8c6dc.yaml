@@ -1,0 +1,38 @@
+unit: {name: _load_config, kind: method, owner: Solution}
+dependencies:
+  - {name: __file__, value: /app/pkg/sub/mod.py}
+  - {name: open, returns: {$mock: {}}}
+  - {name: json.load, returns: {words: [a, b]}}
+cases:
+  - name: valid file returned unchanged
+    state: {_get_defaults: {$mock: {"()": {fallback: true}}}}
+    call: {}
+    expect: {returns: {words: [a, b]}}
+    calls: [{name: open, with: {args: [{$new: {type: pathlib.Path, args: [/app/pkg/wordlists.json]}}]}}]
+  - name: missing file falls back with a warning
+    vars: {lg: {$mock: {}}}
+    dependencies:
+      - {name: open, raises: FileNotFoundError}
+      - {name: get_app_logger, returns: {$var: lg}}
+    state: {_get_defaults: {$mock: {"()": {fallback: true}}}}
+    call: {}
+    expect:
+      satisfies: >-
+        result == {'fallback': True}
+        and lg.warning.call_args[0] == ('Wordlists file /app/pkg/wordlists.json not found, using default values',)
+  - name: invalid json falls back with a warning
+    vars: {lg: {$mock: {}}}
+    dependencies:
+      - {name: json.load, raises: {type: json.JSONDecodeError, args: [Expecting value, "", 0]}}
+      - {name: get_app_logger, returns: {$var: lg}}
+    state: {_get_defaults: {$mock: {"()": [d]}}}
+    call: {}
+    expect:
+      satisfies: >-
+        result == ['d']
+        and lg.warning.call_args[0] == ('Invalid JSON in /app/pkg/wordlists.json: Expecting value: line 1 column 1 (char 0)',)
+  - name: other errors propagate
+    dependencies: [{name: open, raises: PermissionError}]
+    state: {_get_defaults: {$mock: {"()": {}}}}
+    call: {}
+    expect: {raises: PermissionError}

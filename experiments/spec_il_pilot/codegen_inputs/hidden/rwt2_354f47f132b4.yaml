@@ -1,0 +1,38 @@
+unit: {name: collect_schema_components, kind: method, owner: Solution}
+cases:
+  - name: present column kept, absent and unmatched dropped
+    call:
+      check_obj: [n]
+      schema: {$obj: {dtype: null, columns: {
+        m: {$obj: {required: true, dtype: t, coerce: true}},
+        n: {$obj: {required: false, dtype: t2, coerce: true}},
+        o: {$obj: {required: false, dtype: t3, coerce: true}}}}}
+      column_info: {$obj: {regex_match_patterns: null, absent_column_names: [m]}}
+    expect: {returns: [{$obj: {required: false, dtype: t2, coerce: false}}]}
+  - name: regex matches included and dtype overridden in order
+    call:
+      check_obj: []
+      schema: {$obj: {dtype: int64, columns: {
+        r1: {$obj: {required: false, dtype: s, coerce: true}},
+        r2: {$obj: {required: true, dtype: s, coerce: true}}}}}
+      column_info: {$obj: {regex_match_patterns: [r1], absent_column_names: []}}
+    expect: {returns: [{$obj: {required: false, dtype: int64, coerce: false}},
+                       {$obj: {required: true, dtype: int64, coerce: false}}]}
+  - name: originals are not modified
+    call:
+      check_obj: []
+      schema: {$obj: {dtype: null, columns: {k: {$obj: {required: true, dtype: f, coerce: true}}}}}
+      column_info: {$obj: {regex_match_patterns: null, absent_column_names: []}}
+    expect: {satisfies: "result[0].coerce == False and schema.columns['k'].coerce == True"}
+  - name: nothing selected
+    call:
+      check_obj: [zz]
+      schema: {$obj: {dtype: null, columns: {a: {$obj: {required: false, dtype: x, coerce: true}}}}}
+      column_info: {$obj: {regex_match_patterns: [b], absent_column_names: []}}
+    expect: {returns: []}
+  - name: dtype-only schema builds one column per table column
+    call:
+      check_obj: {$obj: {columns: [c1, c2]}}
+      schema: {$obj: {dtype: float, columns: {}}}
+      column_info: {$obj: {regex_match_patterns: null, absent_column_names: []}}
+    expect: {satisfies: "len(result) == 2 and result[1].dtype == 'float' and result[0].coerce == False"}

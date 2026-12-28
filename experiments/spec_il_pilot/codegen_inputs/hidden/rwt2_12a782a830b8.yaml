@@ -1,0 +1,66 @@
+unit: {name: cmd_sync_receipt, kind: method, owner: Solution}
+dependencies:
+  - {name: ensure_flow_exists, returns: true}
+  - {name: error_exit, raises: {type: SystemExit, args: [3]}}
+  - {name: get_flow_dir, returns: /w/.flow}
+  - {name: resolve_spec_id_arg, returns: spec-1}
+  - {name: TRACKER_RECEIPT_STATES, value: {$set: [queued, merged]}}
+  - {name: read_file_or_stdin, returns: "[]"}
+  - {name: now_iso, side_effect: ["2025-05-06T07:08:09.123Z", "2025-05-06T07:08:10.456Z"]}
+  - {name: get_repo_root, returns: {$new: {type: pathlib.Path, args: ["."]}}}
+  - {name: SYNC_RUNS_DIR_REL, value: runs}
+  - {name: atomic_write_json, returns: null}
+  - {name: json_output, returns: null}
+cases:
+  - name: missing flow stops before anything is written
+    dependencies: [{name: ensure_flow_exists, returns: false}]
+    call: {args: {$obj: {id: RAW, status: queued, json: true}}}
+    expect: {raises: SystemExit}
+    calls:
+      - {name: error_exit, with: {args: [".flow/ does not exist. Run 'flowctl init' first."], kwargs: {use_json: true}}}
+      - {name: atomic_write_json, called: false}
+  - name: invalid status lists sorted allowed values
+    call: {args: {$obj: {id: RAW, status: pushed, json: false}}}
+    expect: {raises: SystemExit}
+    calls:
+      - {name: resolve_spec_id_arg, with: {args: [/w/.flow, RAW], kwargs: {use_json: false}}}
+      - {name: error_exit, with: {args: ["Invalid sync status 'pushed'. Expected one of: merged, queued"], kwargs: {use_json: false}}}
+      - {name: atomic_write_json, called: false}
+  - name: invalid merges json
+    dependencies: [{name: read_file_or_stdin, returns: "[1,"}]
+    call: {args: {$obj: {id: RAW, status: merged, json: false, merges_file: mf.json}}}
+    expect: {raises: SystemExit}
+    calls:
+      - {name: read_file_or_stdin, with: {args: [mf.json, merges json], kwargs: {use_json: false}}}
+      - {name: atomic_write_json, called: false}
+  - name: merges json must be a list
+    dependencies: [{name: read_file_or_stdin, returns: '{"a": 1}'}]
+    call: {args: {$obj: {id: RAW, status: merged, json: false, merges_file: mf.json}}}
+    expect: {raises: SystemExit}
+    calls:
+      - {name: error_exit, with: {args: [merges json must be a list of merge records], kwargs: {use_json: false}}}
+  - name: plain receipt with defaults
+    call: {args: {$obj: {id: RAW, status: queued, json: false}}}
+    expect: {returns: null}
+    calls:
+      - name: atomic_write_json
+        with:
+          args:
+            - {$new: {type: pathlib.Path, args: [runs/sync-spec-1-20250506T070810456Z.json]}}
+            - {type: sync, id: spec-1, tracker_id: null, status: queued, event: null, transport: null,
+               merges: [], note: null, timestamp: "2025-05-06T07:08:09.123Z"}
+      - {name: json_output, called: false}
+  - name: json summary with merges and optional fields
+    dependencies: [{name: read_file_or_stdin, returns: '[{"k": 1}, {"k": 2}]'}]
+    call: {args: {$obj: {id: RAW, status: merged, json: true, merges_file: m2, tracker_id: T9,
+                         event: work.done, transport: cli, note: hi}}}
+    expect: {returns: null}
+    calls:
+      - name: atomic_write_json
+        with:
+          args:
+            - {$new: {type: pathlib.Path, args: [runs/sync-spec-1-20250506T070810456Z.json]}}
+            - {type: sync, id: spec-1, tracker_id: T9, status: merged, event: work.done, transport: cli,
+               merges: [{k: 1}, {k: 2}], note: hi, timestamp: "2025-05-06T07:08:09.123Z"}
+      - name: json_output
+        with: {args: [{receipt: runs/sync-spec-1-20250506T070810456Z.json, status: merged, merges: 2, type: sync}]}

@@ -1,0 +1,36 @@
+unit: {name: near_vector, kind: method, owner: Solution}
+state:
+  collection: {$obj: {_storage: {
+    a: {properties: {n: 1}, vector: []},
+    b: {properties: {n: 2}, vector: [1.0, 0.0]},
+    c: {properties: {n: 3, isDeleted: true}, vector: [1.0]},
+    d: {properties: {n: 4}}}}}
+  _cosine_distance: {$mock: {"()": 0.25}}
+  _serialize_properties: {$mock: {"()": {s: 1}}}
+cases:
+  - name: sorted by distance, deleted skipped, vectorless records at 1.0
+    call: {near_vector: [1.0, 0.0], return_metadata: {$obj: {}}}
+    expect:
+      satisfies: >-
+        len(result.objects) == 3 and result.objects[0].uuid == 'b' and result.objects[0].metadata.distance == 0.25
+        and result.objects[1].uuid == 'a' and result.objects[1].metadata.distance == 1.0
+        and result.objects[2].uuid == 'd' and result.objects[2].vector == []
+        and result.objects[0].properties == {'s': 1}
+  - name: without metadata storage order and no distance
+    call: {near_vector: [1.0, 0.0]}
+    expect:
+      satisfies: >-
+        len(result.objects) == 3 and result.objects[0].uuid == 'a' and result.objects[1].uuid == 'b'
+        and result.objects[0].metadata.distance is None and self._cosine_distance.call_count == 1
+  - name: limit slices after ordering
+    call: {near_vector: [1.0, 0.0], return_metadata: {$obj: {}}, limit: 1}
+    expect: {satisfies: "len(result.objects) == 1 and result.objects[0].uuid == 'b'"}
+  - name: zero limit
+    call: {near_vector: [1.0], limit: 0}
+    expect: {satisfies: "result.objects == []"}
+  - name: filter excludes everything
+    call: {near_vector: [1.0], filters: {$obj: {"matches()": false}}}
+    expect: {satisfies: "result.objects == []"}
+  - name: empty query vector means distance 1.0
+    call: {near_vector: [], return_metadata: {$obj: {}}}
+    expect: {satisfies: "result.objects[0].uuid == 'a' and result.objects[1].metadata.distance == 1.0 and self._cosine_distance.call_count == 0"}

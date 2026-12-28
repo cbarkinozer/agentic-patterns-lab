@@ -1,0 +1,16 @@
+# Spec gap: the branch with stub files (prek install/run) needs .pyi files on disk under
+# Path(__file__).parent/python/aigverse; only the no-stubs path is tested.
+unit: {name: stubs, kind: method, owner: Solution}
+dependencies:
+  - {name: __file__, value: /proj/noxfile.py}
+  - {name: shutil.which, returns: null}
+cases:
+  - name: sync, stubgen, then warn when no stubs exist
+    call: {session: {$mock: {virtualenv: {$obj: {location: /v2}}}}}
+    expect:
+      satisfies: >-
+        result is None and session.run.call_count == 2 and session.run.call_args_list[0][0] == ('uv', 'sync', '--no-dev', '--group', 'build') and session.run.call_args_list[0][1] == {'env': {'UV_PROJECT_ENVIRONMENT': '/v2'}} and session.run.call_args_list[1][0] == ('python', '-m', 'nanobind.stubgen', '--recursive', '--include-private', '--pattern-file', '/proj/python/aigverse/stubgen.pattern', '--output-dir', '/proj/python/aigverse', '--module', 'aigverse.networks', '--module', 'aigverse.algorithms', '--module', 'aigverse.io', '--module', 'aigverse.generators', '--module', 'aigverse.utils') and session.warn.call_args[0] == ('No .pyi files found',) and session.install.call_count == 0
+    calls: [{name: shutil.which, called: false}]
+  - name: failing sync stops everything
+    call: {session: {$mock: {virtualenv: {$obj: {location: /v}}, "run()": {$raises: {type: RuntimeError, args: [sync]}}}}}
+    expect: {raises: RuntimeError}

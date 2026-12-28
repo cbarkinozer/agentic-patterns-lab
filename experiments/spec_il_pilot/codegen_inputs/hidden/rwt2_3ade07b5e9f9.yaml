@@ -1,0 +1,34 @@
+# Spec gap noted: ndarray values (no _item_ marker) need an array object to compare
+# against; only non-array values are checked here.
+unit: {name: save, kind: method, owner: Solution}
+dependencies:
+  - {name: np.savez_compressed, returns: null}
+  - {name: version, returns: "9.9"}
+cases:
+  - name: missing list of attributes
+    call: {filename: out.npz}
+    expect: {raises: RuntimeError, match: _saved_attributes not found for class Solution}
+  - name: empty list writes nothing
+    state: {_saved_attributes: []}
+    call: {filename: out.npz}
+    expect: {returns: null}
+    calls: [{name: np.savez_compressed, called: false}]
+  - name: one save per entry, missing attribute skipped
+    state: {_saved_attributes: [alpha, beta], alpha: 3}
+    call: {filename: f.npz}
+    expect: {returns: null}
+    calls:
+      - {name: np.savez_compressed, with: {args: [f.npz], kwargs: {_vip_version: "9.9", _vip_object: Solution, alpha: 3, _item_alpha: true}}}
+      - {name: version, with: {args: [vip_hci]}}
+  - name: values accumulate across entries
+    state: {_saved_attributes: [a, b], a: x, b: [1]}
+    call: {filename: g.npz}
+    expect: {returns: null}
+    calls:
+      - {name: np.savez_compressed, with: {args: [g.npz], kwargs: {_vip_version: "9.9", _vip_object: Solution, a: x, _item_a: true}}}
+      - {name: np.savez_compressed, with: {args: [g.npz], kwargs: {_vip_version: "9.9", _vip_object: Solution, a: x, _item_a: true, b: [1], _item_b: true}}}
+  - name: writer errors propagate
+    dependencies: [{name: np.savez_compressed, raises: {type: OSError, args: [disk]}}]
+    state: {_saved_attributes: [a], a: 1}
+    call: {filename: h.npz}
+    expect: {raises: OSError}

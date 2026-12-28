@@ -26,7 +26,9 @@ _HEADER = '''\
 # the unit's name, and every helper is prefixed _il_ so it cannot shadow a parameter.
 _il_asyncio = __import__("asyncio")
 _il_contextlib = __import__("contextlib")
+__import__("importlib.util")  # loads importlib.util for _il_module_name
 _il_importlib = __import__("importlib")
+_il_io = __import__("io")
 _il_re = __import__("re")
 _il_sys = __import__("sys")
 _il_types = __import__("types")
@@ -85,10 +87,18 @@ def _il_method(value):
     return _il_call
 
 
-def _il_fill(fake, attrs, plain):
+def _il_fill(fake, attrs, plain, is_async=False):
     for key, value in attrs.items():
-        if key.endswith("()"):
-            if plain:
+        if key == "()":  # calling the object itself
+            if isinstance(value, _IlRaise):
+                fake.side_effect = value.exc
+            else:
+                fake.return_value = value
+        elif key.endswith("()"):
+            if is_async:
+                method = _il_mocklib.AsyncMock(**(
+                    {"side_effect": value.exc} if isinstance(value, _IlRaise) else {"return_value": value}))
+            elif plain:
                 method = _il_method(value)
             elif isinstance(value, _IlRaise):
                 method = _il_mocklib.MagicMock(side_effect=value.exc)
@@ -102,6 +112,10 @@ def _il_fill(fake, attrs, plain):
 
 def _il_mock(attrs):
     return _il_fill(_il_mocklib.MagicMock(), attrs, plain=False)
+
+
+def _il_amock(attrs):
+    return _il_fill(_il_mocklib.MagicMock(), attrs, plain=False, is_async=True)
 
 
 def _il_obj_ns(attrs):
@@ -124,6 +138,25 @@ def _il_class(name, base):
         for key, value in kwargs.items():
             setattr(self, key, value)
     return type(name, (base,), {"__init__": __init__})
+
+
+def _il_module_name(module):
+    """The name the sandbox gives a (relative) module the unit imports lazily."""
+    name = module.lstrip(".") or "_apl_relative_stub"
+    if module.startswith("."):
+        top = name.partition(".")[0]
+        if top in _il_sys.stdlib_module_names or _il_importlib.util.find_spec(top) is not None:
+            name = "_apl_rel_" + name
+    return name
+
+
+def _il_patch_module(stack, mods, module, attr, fake):
+    name = _il_module_name(module)
+    if name not in mods:
+        mods[name] = _il_types.ModuleType(name)
+        stack.enter_context(_il_mocklib.patch.dict(_il_sys.modules, {name: mods[name]}))
+    setattr(mods[name], attr, fake)
+    return fake
 
 
 def _il_patch(stack, path, fake):
@@ -185,6 +218,10 @@ def value_expr(value: object) -> str:
                 return f"_il_mock({_attrs_expr(inner)})"
             if tag == "$obj":
                 return f"_il_obj_ns({_attrs_expr(inner)})"
+            if tag == "$var":
+                return f"_il_vars[{inner!r}]"
+            if tag == "$amock":
+                return f"_il_amock({_attrs_expr(inner)})"
             if tag == "$raises":
                 return f"_IlRaise({_exc_instance_expr(inner)})"
             if tag == "$new":
@@ -278,10 +315,16 @@ def _method_attr(spec: Spec) -> str:
 
 
 def _arrange(spec: Spec, case: Case | None, indent: str) -> list[str]:
-    lines = [f"{indent}_il_fakes = {{}}"]
+    lines = [f"{indent}_il_fakes = {{}}", f"{indent}_il_mods = {{}}", f"{indent}_il_vars = {{}}"]
+    for k, v in ((case.vars or {}) if case else {}).items():
+        lines.append(f"{indent}_il_vars[{k!r}] = {value_expr(v)}")
     for dep in _merged_deps(spec, case):
-        lines.append(f"{indent}_il_fakes[{dep.name!r}] = _il_patch(_il_stack, {dep.name!r}, "
-                     f"{_fake_expr(dep)})")
+        if dep.module:
+            lines.append(f"{indent}_il_fakes[{dep.name!r}] = _il_patch_module(_il_stack, _il_mods, "
+                         f"{dep.module!r}, {dep.name!r}, {_fake_expr(dep)})")
+        else:
+            lines.append(f"{indent}_il_fakes[{dep.name!r}] = _il_patch(_il_stack, {dep.name!r}, "
+                         f"{_fake_expr(dep)})")
     if spec.kind == "method":
         owner = f"_il_resolve({spec.owner!r})"
         if spec.construct is not None:
@@ -306,6 +349,9 @@ def _case_test(spec: Spec, index: int, case: Case) -> str:
     body = [f"def {name}():", f"    # case: {case.name}", "    with _il_contextlib.ExitStack() as _il_stack:"]
     body += _arrange(spec, case, "        ")
     body.append(f"        _il_args = {args_src}")  # bound once: `satisfies` sees the objects passed
+    if case.stdout is not None:
+        body.append("        _il_out = _il_io.StringIO()")
+        body.append("        _il_stack.enter_context(_il_contextlib.redirect_stdout(_il_out))")
     call = _call_expr(spec, "**_il_args")
     if case.expect_kind == "raises":
         match = f", match=_il_re.escape({case.expect_match!r})" if case.expect_match else ""
@@ -320,6 +366,10 @@ def _case_test(spec: Spec, index: int, case: Case) -> str:
         else:
             for k in case.call:
                 body.append(f"        {k} = _il_args[{k!r}]")
+            for k in case.vars or {}:
+                body.append(f"        {k} = _il_vars[{k!r}]")
+            if spec.kind == "method":
+                body.append("        self = _il_obj")
             body.append(f"        assert {case.expect_value}")
     for check in case.calls:
         fake = f"_il_fakes[{check.name!r}]"
@@ -333,6 +383,8 @@ def _case_test(spec: Spec, index: int, case: Case) -> str:
             body.append(f"        {fake}.assert_any_call({', '.join(x for x in (args, kwargs) if x)})")
     for k, v in (case.state_after or {}).items():
         body.append(f"        assert _il_obj.{k} == {value_expr(v)}")
+    if case.stdout is not None:
+        body.append(f"        assert _il_out.getvalue() == {case.stdout!r}")
     return "\n".join(body)
 
 

@@ -1,0 +1,80 @@
+unit: {name: discover_and_register_transcript, kind: method, owner: Solution, async: true}
+dependencies:
+  - {name: identity_state.get_identity, side_effect: [{$obj: {cwd: /work, provider_name: codex}}, {$obj: {cwd: /work, provider_name: codex}}]}
+  - {name: thread_router, module: "...thread_router", value: {$obj: {"resolve_chat_id()": 99}}}
+  - {name: is_shell_prompt, module: "..polling.polling_types", returns: false}
+  - {name: tmux_manager.find_window_by_id, async: true, returns: null}
+  - {name: get_cached_foreground_pgid, returns: 10}
+  - {name: _detect_and_apply_provider, async: true, returns: null}
+  - {name: _foreground_process_restarted, returns: false}
+  - {name: _hook_already_resolved, returns: false}
+  - {name: session_manager.set_window_provider, returns: null}
+  - {name: _resolve_providers_to_try, returns: [codex]}
+  - {name: _switch_to_shell, async: true, returns: null}
+  - {name: _find_and_register_transcript, async: true, returns: null}
+cases:
+  - name: unknown window does nothing
+    dependencies: [{name: identity_state.get_identity, returns: null}]
+    call: {window_id: w1}
+    expect: {returns: null}
+    calls:
+      - {name: tmux_manager.find_window_by_id, called: false}
+      - {name: _find_and_register_transcript, called: false}
+  - name: detection then registration with live pane
+    call: {window_id: w1, _window: {$obj: {pane_current_command: agent, cwd: /p}}, user_id: 5, thread_id: 6}
+    expect: {returns: null}
+    calls:
+      - name: _detect_and_apply_provider
+        with:
+          args: [w1, {$obj: {cwd: /work, provider_name: codex}}, {$obj: {pane_current_command: agent, cwd: /p}}]
+          kwargs: {client: null, chat_id: 99, thread_id: 6}
+      - {name: _find_and_register_transcript, with: {args: [w1, {$obj: {cwd: /work, provider_name: codex}}, [codex], true]}}
+      - {name: tmux_manager.find_window_by_id, called: false}
+  - name: identity lost after detection
+    dependencies: [{name: identity_state.get_identity, side_effect: [{$obj: {cwd: /work, provider_name: codex}}, null]}]
+    call: {window_id: w1, _window: {$obj: {pane_current_command: agent, cwd: /p}}}
+    expect: {returns: null}
+    calls: [{name: _resolve_providers_to_try, called: false}, {name: _find_and_register_transcript, called: false}]
+  - name: already resolved hook without restart stops
+    dependencies: [{name: _hook_already_resolved, returns: true}]
+    call: {window_id: w1, _window: {$obj: {pane_current_command: agent, cwd: /p}}}
+    expect: {returns: null}
+    calls: [{name: _resolve_providers_to_try, called: false}]
+  - name: restart overrides the resolved hook
+    dependencies: [{name: _hook_already_resolved, returns: true}, {name: _foreground_process_restarted, returns: true}]
+    call: {window_id: w1, _window: {$obj: {pane_current_command: agent, cwd: /p}}}
+    expect: {returns: null}
+    calls: [{name: _find_and_register_transcript, called: true}]
+  - name: window looked up when not supplied, no cwd anywhere stops
+    dependencies: [{name: identity_state.get_identity, returns: {$obj: {cwd: null, provider_name: codex}}}]
+    call: {window_id: w2}
+    expect: {returns: null}
+    calls:
+      - {name: tmux_manager.find_window_by_id, with: {args: [w2]}}
+      - {name: _resolve_providers_to_try, called: false}
+  - name: missing cwd taken from the window
+    dependencies:
+      - {name: identity_state.get_identity, side_effect: [{$obj: {cwd: null, provider_name: null}}, {$obj: {cwd: /pane, provider_name: gemini}}]}
+    call: {window_id: w3, _window: {$obj: {pane_current_command: "", cwd: /pane}}}
+    expect: {returns: null}
+    calls:
+      - {name: session_manager.set_window_provider, with: {args: [w3, ""], kwargs: {cwd: /pane}}}
+      - {name: _detect_and_apply_provider, called: false}
+      - {name: _find_and_register_transcript, with: {args: [w3, {$obj: {cwd: /pane, provider_name: gemini}}, [codex], true]}}
+  - name: shell transition
+    dependencies: [{name: _resolve_providers_to_try, returns: null}]
+    call: {window_id: w4, _window: {$obj: {pane_current_command: agent, cwd: /p}}, thread_id: 3}
+    expect: {returns: null}
+    calls:
+      - {name: _switch_to_shell, with: {args: [w4], kwargs: {client: null, chat_id: 0, thread_id: 3}}}
+      - {name: _find_and_register_transcript, called: false}
+  - name: no candidates
+    dependencies: [{name: _resolve_providers_to_try, returns: []}]
+    call: {window_id: w5, _window: {$obj: {pane_current_command: agent, cwd: /p}}}
+    expect: {returns: null}
+    calls: [{name: _switch_to_shell, called: false}, {name: _find_and_register_transcript, called: false}]
+  - name: shell prompt means pane not alive
+    dependencies: [{name: is_shell_prompt, module: "..polling.polling_types", returns: true}]
+    call: {window_id: w6, _window: {$obj: {pane_current_command: zsh, cwd: /p}}}
+    expect: {returns: null}
+    calls: [{name: _find_and_register_transcript, with: {args: [w6, {$obj: {cwd: /work, provider_name: codex}}, [codex], false]}}]

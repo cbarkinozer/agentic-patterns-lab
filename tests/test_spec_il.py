@@ -206,7 +206,7 @@ def test_function_named_like_an_import_still_works():
     ("unit: {name: f}", "at least one case"),
     ("unit: {name: f}\ncases: [{name: a, call: {}, expect: {returns: 1, raises: E}}]", "exactly one"),
     ("unit: {name: f}\nproperties: [{forall: {x: {int: [0, 9]}}, ensures: 'open(x)'}]", "unknown name"),
-    ("unit: {name: f}\nproperties: [{forall: {x: {int: [0, 9]}}, ensures: 'x.__class__'}]", "private"),
+    ("unit: {name: f}\nproperties: [{forall: {x: {int: [0, 9]}}, ensures: 'x.__class__'}]", "dunder"),
     ("unit: {name: f}\nproperties: [{forall: {x: {float: 3}}, ensures: 'True'}]", "[low, high]"),
     ("unit: {name: f, kind: method}\ncases: [{call: {}, expect: {returns: 1}}]", "owner"),
     ("unit: {name: f}\ncases: [{call: {}, expect: {returns: 1}, calls: [{name: g}]}]", "not a declared"),
@@ -360,3 +360,52 @@ def test_raises_tag_only_in_method_slots():
         parse_spec("unit: {name: f}\ncases: [{call: {x: {$raises: ValueError}}, expect: {returns: 1}}]")
     with pytest.raises(SpecError, match="only with raises"):
         parse_spec("unit: {name: f}\ncases: [{call: {}, expect: {returns: 1, match: x}}]")
+
+
+SHARED_REF = """
+class Solution:
+    def close(self):
+        if self.wrapped:
+            self.handle.flush()
+            self.handles.remove(self.handle)
+        for h in self.handles:
+            h.close()
+        self.handles = []
+        print(f"closed {self.count()}")
+
+    def health(self):
+        from .services.health import collect
+        return collect(self.root)
+"""
+
+
+def test_vars_share_objects_stdout_call_return_and_self():
+    spec = """
+unit: {name: close, kind: method, owner: Solution}
+cases:
+  - name: wrapper removed by identity, others closed, message printed
+    vars: {w: {$mock: {}}, h: {$mock: {}}}
+    state: {wrapped: true, handle: {$var: w}, handles: [{$var: w}, {$var: h}], count: {$mock: {"()": 2}}}
+    call: {}
+    expect: {satisfies: "w.flush.call_count == 1 and w.close.call_count == 0 and h.close.call_count == 1 and self.handles == []"}
+    stdout: "closed 2\\n"
+"""
+    r = run(spec, SHARED_REF, "close")
+    assert r.passed, r.stdout_tail
+
+
+def test_lazy_relative_import_is_patched_in_its_module():
+    spec = """
+unit: {name: health, kind: method, owner: Solution}
+dependencies: [{name: collect, module: ".services.health", returns: ok}]
+cases:
+  - name: lazy import resolved to the fake
+    state: {root: /r}
+    call: {}
+    expect: {returns: ok}
+    calls: [{name: collect, with: {args: [/r]}}]
+"""
+    r = run(spec, SHARED_REF, "health")
+    assert r.passed, r.stdout_tail
+    with pytest.raises(SpecError, match="dunder attribute"):
+        parse_spec("unit: {name: f}\ncases: [{call: {x: 1}, expect: {satisfies: 'x.__class__ is int'}}]")

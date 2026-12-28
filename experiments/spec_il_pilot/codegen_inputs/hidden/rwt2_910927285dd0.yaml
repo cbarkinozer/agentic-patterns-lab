@@ -1,0 +1,29 @@
+unit: {name: _reput_alarm_with_description, kind: method, owner: Solution}
+cases:
+  - name: allowed keys copied, others dropped, description replaced
+    call:
+      cw: {$mock: {}}
+      alarm: {AlarmName: cpu, Threshold: 90, Period: 60, AlarmArn: "arn:x", StateValue: OK, AlarmDescription: old}
+      description: new text
+    expect:
+      satisfies: >-
+        result is None and cw.put_metric_alarm.call_count == 1 and cw.put_metric_alarm.call_args[0] == ()
+        and cw.put_metric_alarm.call_args[1] == {'AlarmName': 'cpu', 'Threshold': 90, 'Period': 60, 'AlarmDescription': 'new text'}
+        and alarm == {'AlarmName': 'cpu', 'Threshold': 90, 'Period': 60, 'AlarmArn': 'arn:x', 'StateValue': 'OK', 'AlarmDescription': 'old'}
+  - name: metric-math alarm fields
+    call:
+      cw: {$mock: {}}
+      alarm: {AlarmName: m, Metrics: [{Id: e1}], ThresholdMetricId: e1, EvaluateLowSampleCountPercentile: ignore,
+              TreatMissingData: breaching, DatapointsToAlarm: 2, ExtendedStatistic: p99, OKActions: [a], Unit: Count}
+      description: d
+    expect:
+      satisfies: >-
+        cw.put_metric_alarm.call_args[1] == {'AlarmName': 'm', 'Metrics': [{'Id': 'e1'}], 'ThresholdMetricId': 'e1',
+        'EvaluateLowSampleCountPercentile': 'ignore', 'TreatMissingData': 'breaching', 'DatapointsToAlarm': 2,
+        'ExtendedStatistic': 'p99', 'OKActions': ['a'], 'Unit': 'Count', 'AlarmDescription': 'd'}
+  - name: empty alarm
+    call: {cw: {$mock: {}}, alarm: {}, description: only}
+    expect: {satisfies: "cw.put_metric_alarm.call_args[1] == {'AlarmDescription': 'only'}"}
+  - name: api errors propagate
+    call: {cw: {$mock: {"put_metric_alarm()": {$raises: {type: RuntimeError, args: [throttled]}}}}, alarm: {AlarmName: a}, description: d}
+    expect: {raises: RuntimeError}

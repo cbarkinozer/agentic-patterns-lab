@@ -42,6 +42,13 @@ Values are JSON values plus tagged forms: {$tuple: [...]}, {$bytes: "..."},
 doubles (v0.1):
     {$mock: {attr: v, "m()": v}}       a mock: every other attribute exists too
     {$obj: {attr: v, "m()": v}}        a plain object with ONLY these attributes
+    {$amock: {"m()": v}}               a mock whose listed methods are async (await m())
+    {$mock: {"()": v}}                 calling the mock itself returns v (also {$raises: ...})
+    {$var: name}                       the case's `vars:` value of that name (same object)
+Cases may also have `vars: {name: value}` (built first, shared by reference, usable in
+satisfies), `stdout: "exact printed text"`, and dependencies may name a `module:`
+(e.g. "..polling.types") to patch a name the unit imports lazily from it. In methods,
+`satisfies` may use `self`.
     {"m()": {$raises: ValueError}}     inside $mock/$obj/$instance: m() raises
     {$raises: {type: KeyError, args: ["k"]}}   ... with constructor arguments
     {$new: {type: io.BytesIO, args: [...], kwargs: {...}}}   a real object
@@ -76,8 +83,9 @@ STRATEGY_KINDS = frozenset({
 EXPECT_KINDS = ("returns", "returns_approx", "raises", "satisfies")
 VALUE_TAGS = frozenset({
     "$tuple", "$bytes", "$set", "$mock", "$ref", "$obj", "$new", "$instance", "$class", "$raises",
+    "$amock", "$var",
 })
-_ATTR_TAGS = ("$mock", "$obj")
+_ATTR_TAGS = ("$mock", "$obj", "$amock")
 
 
 class SpecError(ValueError):
@@ -98,6 +106,7 @@ class Dependency:
     has_returns: bool = False
     value: Any = None
     has_value: bool = False
+    module: str | None = None  # patch `name` inside this module (lazy imports; ".." = relative)
 
 
 @dataclass
@@ -119,6 +128,8 @@ class Case:
     state_after: dict[str, Any] | None = None
     state: dict[str, Any] | None = None
     expect_match: str | None = None  # with raises: text the error message must contain
+    stdout: str | None = None  # exact text the call must print
+    vars: dict[str, Any] | None = None  # named values, shared by reference via {$var: name}
 
 
 @dataclass
@@ -178,8 +189,8 @@ def _check_attrs(attrs: object, tag: str, where: str, problems: list[str]) -> No
         return
     for k, v in d.items():
         key = str(k)
-        if not key.removesuffix("()").isidentifier():
-            problems.append(f"{where}: {key!r} must be an attribute name or 'method()'")
+        if key != "()" and not key.removesuffix("()").isidentifier():
+            problems.append(f"{where}: {key!r} must be an attribute name, 'method()', or '()' (calling it)")
         _check_value(v, f"{where}.{key}", problems, method_slot=key.endswith("()"))
 
 
@@ -199,6 +210,9 @@ def _check_value(
                     problems.append(f"{where}: {tag} needs a list")
                 for i, v in enumerate(_as_list(inner) or []):
                     _check_value(v, f"{where}[{i}]", problems)
+            elif tag == "$var":
+                if not (isinstance(inner, str) and inner.isidentifier()):
+                    problems.append(f"{where}: $var needs the name of a case var")
             elif tag in ("$bytes", "$ref"):
                 if not isinstance(inner, str):
                     problems.append(f"{where}: {tag} needs a string")
@@ -207,7 +221,7 @@ def _check_value(
             elif tag == "$raises":
                 if not method_slot:
                     problems.append(f"{where}: $raises only goes on a 'method()' key of "
-                                    "$mock/$obj/$instance (use raises: for dependencies)")
+                                    "$mock/$obj/$amock/$instance (use raises: for dependencies)")
                 _check_exception(inner, where, problems)
             elif tag == "$new":
                 n = _as_dict(inner)
@@ -267,8 +281,9 @@ def check_expression(expr: str, names: set[str], where: str, problems: list[str]
         if isinstance(node, ast.Name) and node.id not in names and node.id not in ALLOWED_BUILTINS:
             problems.append(f"{where}: unknown name {node.id!r} (use parameters, result, or "
                             f"{sorted(ALLOWED_BUILTINS - {'None', 'True', 'False'})})")
-        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
-            problems.append(f"{where}: private attribute access {node.attr!r} is not allowed")
+        if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
+            # dunders reach interpreter internals (__class__, __globals__); _private is fine
+            problems.append(f"{where}: dunder attribute access {node.attr!r} is not allowed")
 
 
 def _check_strategy(strategy: object, where: str, problems: list[str]) -> None:
@@ -332,7 +347,12 @@ def _parse_dependency(raw: object, where: str, problems: list[str]) -> Dependenc
         problems.append(f"{where}: a plain value can't be async")
     if "value" in d:
         _check_value(d["value"], f"{where}.value", problems)
-    unknown = set(d) - {"name", "returns", "raises", "side_effect", "async", "value"}
+    module = d.get("module")
+    if module is not None and not (isinstance(module, str) and _is_dotted(module.lstrip("."))):
+        problems.append(f"{where}.module: a dotted module name, leading dots for relative imports")
+    if module is not None and not name.isidentifier():
+        problems.append(f"{where}: with module, name is one attribute of that module")
+    unknown = set(d) - {"name", "returns", "raises", "side_effect", "async", "value", "module"}
     if unknown:
         problems.append(f"{where}: unknown keys {sorted(unknown)}")
     if "returns" in d:
@@ -346,6 +366,7 @@ def _parse_dependency(raw: object, where: str, problems: list[str]) -> Dependenc
         name=name, returns=d.get("returns"), raises=d.get("raises"),
         side_effect=_as_list(side), is_async=bool(d.get("async", False)),
         has_returns="returns" in d, value=d.get("value"), has_value="value" in d,
+        module=module if isinstance(module, str) else None,
     )
 
 
@@ -418,7 +439,17 @@ def parse_spec(source: str | dict[str, Any]) -> Spec:
         if c is None:
             problems.append(f"{where}: must be a mapping")
             continue
-        unknown = set(c) - {"name", "call", "expect", "dependencies", "calls", "state_after", "state"}
+        unknown = set(c) - {"name", "call", "expect", "dependencies", "calls", "state_after", "state",
+                            "stdout", "vars"}
+        case_vars = _as_dict(c.get("vars")) if "vars" in c else None
+        if "vars" in c and case_vars is None:
+            problems.append(f"{where}.vars must be a mapping of name: value")
+        for k, v in (case_vars or {}).items():
+            if not str(k).isidentifier():
+                problems.append(f"{where}.vars: {k!r} must be an identifier")
+            _check_value(v, f"{where}.vars.{k}", problems)
+        if "stdout" in c and not isinstance(c["stdout"], str):
+            problems.append(f"{where}.stdout must be the exact printed text")
         if unknown:
             problems.append(f"{where}: unknown keys {sorted(unknown)}")
         call = _as_dict(c.get("call", {}))
@@ -449,7 +480,10 @@ def parse_spec(source: str | dict[str, Any]) -> Spec:
             if not isinstance(evalue, str):
                 problems.append(f"{where}.expect.satisfies needs an expression string")
             else:
-                check_expression(evalue, set(call) | {"result"}, f"{where}.expect.satisfies", problems)
+                names: set[str] = {str(k) for k in call} | {"result"} | {str(k) for k in (case_vars or {})}
+                if kind == "method":
+                    names.add("self")
+                check_expression(evalue, names, f"{where}.expect.satisfies", problems)
         case_deps = [
             d for j, rd in enumerate(_as_list(c.get("dependencies")) or [])
             if (d := _parse_dependency(rd, f"{where}.dependencies[{j}]", problems))
@@ -480,6 +514,8 @@ def parse_spec(source: str | dict[str, Any]) -> Spec:
             name=str(c.get("name", f"case {i}")), call=call, expect_kind=ekind,
             expect_value=evalue, dependencies=case_deps, calls=checks, state_after=state_after,
             expect_match=match if isinstance(match, str) else None,
+            stdout=c["stdout"] if isinstance(c.get("stdout"), str) else None,
+            vars=case_vars,
             state=case_state,
         ))
 

@@ -1,0 +1,847 @@
+{
+  "kind": "development proxy; not Kaggle score",
+  "conditions": {
+    "idle": {
+      "kind": "development proxy; not Kaggle or human-normalized",
+      "created_at": "2026-12-28T08:05:48.333761+00:00",
+      "mean_proxy_index": 0.0,
+      "results": [
+        {
+          "game": "breakout",
+          "seed": 0,
+          "mode": "idle",
+          "duration_s": 60.071,
+          "raw": {
+            "frames": 3610,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0,
+            "total": 112
+          },
+          "metric": "fraction of original bricks cleared",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0789,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "breakout",
+          "seed": 1,
+          "mode": "idle",
+          "duration_s": 60.07,
+          "raw": {
+            "frames": 3606,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0,
+            "total": 112
+          },
+          "metric": "fraction of original bricks cleared",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0779,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "pong",
+          "seed": 0,
+          "mode": "idle",
+          "duration_s": 60.054,
+          "raw": {
+            "frames": 3605,
+            "progress": 0,
+            "failures": 36,
+            "returns": 0
+          },
+          "metric": "right paddle returns / 20, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0795,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "pong",
+          "seed": 1,
+          "mode": "idle",
+          "duration_s": 60.059,
+          "raw": {
+            "frames": 3606,
+            "progress": 0,
+            "failures": 36,
+            "returns": 0
+          },
+          "metric": "right paddle returns / 20, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0796,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "snake",
+          "seed": 0,
+          "mode": "idle",
+          "duration_s": 60.086,
+          "raw": {
+            "frames": 3607,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0
+          },
+          "metric": "best apples in one life / 10, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0738,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "snake",
+          "seed": 1,
+          "mode": "idle",
+          "duration_s": 60.08,
+          "raw": {
+            "frames": 3607,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0
+          },
+          "metric": "best apples in one life / 10, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0737,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        }
+      ]
+    },
+    "skills": {
+      "kind": "development proxy; not Kaggle or human-normalized",
+      "created_at": "2026-12-28T08:11:49.292995+00:00",
+      "mean_proxy_index": 0.20892833333333333,
+      "results": [
+        {
+          "game": "breakout",
+          "seed": 0,
+          "mode": "skills",
+          "duration_s": 60.044,
+          "raw": {
+            "frames": 3606,
+            "progress": 15,
+            "failures": 5,
+            "returns": 0,
+            "total": 112
+          },
+          "metric": "fraction of original bricks cleared",
+          "proxy_index": 0.13393,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0848,
+          "ticks_while_coach_pending": 0,
+          "events": [
+            {
+              "t": 51.4,
+              "event": "handback",
+              "reason": "missing observations"
+            }
+          ],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "breakout",
+          "seed": 1,
+          "mode": "skills",
+          "duration_s": 60.03,
+          "raw": {
+            "frames": 3604,
+            "progress": 19,
+            "failures": 0,
+            "returns": 0,
+            "total": 112
+          },
+          "metric": "fraction of original bricks cleared",
+          "proxy_index": 0.16964,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.085,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "pong",
+          "seed": 0,
+          "mode": "skills",
+          "duration_s": 60.046,
+          "raw": {
+            "frames": 3605,
+            "progress": 9,
+            "failures": 12,
+            "returns": 9
+          },
+          "metric": "right paddle returns / 20, capped at 1 (engineering target)",
+          "proxy_index": 0.45,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0843,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "pong",
+          "seed": 1,
+          "mode": "skills",
+          "duration_s": 60.039,
+          "raw": {
+            "frames": 3606,
+            "progress": 10,
+            "failures": 11,
+            "returns": 10
+          },
+          "metric": "right paddle returns / 20, capped at 1 (engineering target)",
+          "proxy_index": 0.5,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0838,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "snake",
+          "seed": 0,
+          "mode": "skills",
+          "duration_s": 60.075,
+          "raw": {
+            "frames": 3607,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0
+          },
+          "metric": "best apples in one life / 10, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0736,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        },
+        {
+          "game": "snake",
+          "seed": 1,
+          "mode": "skills",
+          "duration_s": 60.078,
+          "raw": {
+            "frames": 3606,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0
+          },
+          "metric": "best apples in one life / 10, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0735,
+          "ticks_while_coach_pending": 0,
+          "events": [],
+          "coach": [],
+          "api_calls": 0,
+          "model": null,
+          "backend": null
+        }
+      ]
+    },
+    "coach": {
+      "kind": "development proxy; not Kaggle or human-normalized",
+      "created_at": "2026-12-28T08:17:50.166969+00:00",
+      "mean_proxy_index": 0.2508916666666667,
+      "results": [
+        {
+          "game": "breakout",
+          "seed": 0,
+          "mode": "coach",
+          "duration_s": 60.022,
+          "raw": {
+            "frames": 3605,
+            "progress": 12,
+            "failures": 12,
+            "returns": 0,
+            "total": 112
+          },
+          "metric": "fraction of original bricks cleared",
+          "proxy_index": 0.10714,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0865,
+          "ticks_while_coach_pending": 49,
+          "events": [
+            {
+              "t": 6.22,
+              "event": "custom_controller"
+            },
+            {
+              "t": 22.29,
+              "event": "custom_controller"
+            },
+            {
+              "t": 41.56,
+              "event": "custom_controller"
+            }
+          ],
+          "coach": [
+            {
+              "latency_s": 6.225,
+              "request": 1,
+              "usage": {
+                "prompt_tokens": 2316,
+                "total_tokens": 2553,
+                "completion_tokens": 237,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "image_tokens": 192
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 2.209,
+              "request": 2,
+              "usage": {
+                "prompt_tokens": 2317,
+                "total_tokens": 2558,
+                "completion_tokens": 241,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "image_tokens": 384
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 1.405,
+              "request": 3,
+              "usage": {
+                "prompt_tokens": 2319,
+                "total_tokens": 2560,
+                "completion_tokens": 241,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 384
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            }
+          ],
+          "api_calls": 3,
+          "model": "flashnext",
+          "backend": "local"
+        },
+        {
+          "game": "breakout",
+          "seed": 1,
+          "mode": "coach",
+          "duration_s": 60.036,
+          "raw": {
+            "frames": 3605,
+            "progress": 11,
+            "failures": 9,
+            "returns": 0,
+            "total": 112
+          },
+          "metric": "fraction of original bricks cleared",
+          "proxy_index": 0.09821,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0849,
+          "ticks_while_coach_pending": 28,
+          "events": [
+            {
+              "t": 2.21,
+              "event": "custom_controller"
+            },
+            {
+              "t": 21.69,
+              "event": "custom_controller"
+            },
+            {
+              "t": 38.15,
+              "event": "handback",
+              "reason": "missing observations"
+            },
+            {
+              "t": 41.97,
+              "event": "custom_controller"
+            }
+          ],
+          "coach": [
+            {
+              "latency_s": 2.21,
+              "request": 1,
+              "usage": {
+                "prompt_tokens": 2316,
+                "total_tokens": 2714,
+                "completion_tokens": 398,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 192
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 1.605,
+              "request": 2,
+              "usage": {
+                "prompt_tokens": 2480,
+                "total_tokens": 2752,
+                "completion_tokens": 272,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 384
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 1.809,
+              "request": 3,
+              "usage": {
+                "prompt_tokens": 1859,
+                "total_tokens": 2185,
+                "completion_tokens": 326,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 384
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            }
+          ],
+          "api_calls": 3,
+          "model": "flashnext",
+          "backend": "local"
+        },
+        {
+          "game": "pong",
+          "seed": 0,
+          "mode": "coach",
+          "duration_s": 60.044,
+          "raw": {
+            "frames": 3605,
+            "progress": 13,
+            "failures": 2,
+            "returns": 13
+          },
+          "metric": "right paddle returns / 20, capped at 1 (engineering target)",
+          "proxy_index": 0.65,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0852,
+          "ticks_while_coach_pending": 17,
+          "events": [
+            {
+              "t": 1.0,
+              "event": "custom_controller"
+            },
+            {
+              "t": 21.29,
+              "event": "custom_controller"
+            },
+            {
+              "t": 41.37,
+              "event": "custom_controller"
+            }
+          ],
+          "coach": [
+            {
+              "latency_s": 1.004,
+              "request": 1,
+              "usage": {
+                "prompt_tokens": 2533,
+                "total_tokens": 2697,
+                "completion_tokens": 164,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 414
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 1.206,
+              "request": 2,
+              "usage": {
+                "prompt_tokens": 2622,
+                "total_tokens": 2786,
+                "completion_tokens": 164,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 828
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 1.204,
+              "request": 3,
+              "usage": {
+                "prompt_tokens": 2621,
+                "total_tokens": 2788,
+                "completion_tokens": 167,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 828
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            }
+          ],
+          "api_calls": 3,
+          "model": "flashnext",
+          "backend": "local"
+        },
+        {
+          "game": "pong",
+          "seed": 1,
+          "mode": "coach",
+          "duration_s": 60.029,
+          "raw": {
+            "frames": 3604,
+            "progress": 13,
+            "failures": 4,
+            "returns": 13
+          },
+          "metric": "right paddle returns / 20, capped at 1 (engineering target)",
+          "proxy_index": 0.65,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.0,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0855,
+          "ticks_while_coach_pending": 16,
+          "events": [
+            {
+              "t": 1.2,
+              "event": "custom_controller"
+            },
+            {
+              "t": 21.08,
+              "event": "custom_controller"
+            },
+            {
+              "t": 41.15,
+              "event": "custom_controller"
+            }
+          ],
+          "coach": [
+            {
+              "latency_s": 1.204,
+              "request": 1,
+              "usage": {
+                "prompt_tokens": 2533,
+                "total_tokens": 2697,
+                "completion_tokens": 164,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 414
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 1.005,
+              "request": 2,
+              "usage": {
+                "prompt_tokens": 2622,
+                "total_tokens": 2786,
+                "completion_tokens": 164,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 828
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 1.003,
+              "request": 3,
+              "usage": {
+                "prompt_tokens": 2620,
+                "total_tokens": 2788,
+                "completion_tokens": 168,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1344,
+                  "image_tokens": 828
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            }
+          ],
+          "api_calls": 3,
+          "model": "flashnext",
+          "backend": "local"
+        },
+        {
+          "game": "snake",
+          "seed": 0,
+          "mode": "coach",
+          "duration_s": 60.061,
+          "raw": {
+            "frames": 3606,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0
+          },
+          "metric": "best apples in one life / 10, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.0771,
+          "ticks_while_coach_pending": 32,
+          "events": [
+            {
+              "t": 2.41,
+              "event": "custom_controller"
+            },
+            {
+              "t": 22.1,
+              "event": "custom_controller"
+            },
+            {
+              "t": 42.18,
+              "event": "custom_controller"
+            }
+          ],
+          "coach": [
+            {
+              "latency_s": 2.413,
+              "request": 1,
+              "usage": {
+                "prompt_tokens": 1639,
+                "total_tokens": 2013,
+                "completion_tokens": 374,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0,
+                  "image_tokens": 169
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 2.008,
+              "request": 2,
+              "usage": {
+                "prompt_tokens": 2350,
+                "total_tokens": 2724,
+                "completion_tokens": 374,
+                "prompt_tokens_details": {
+                  "cached_tokens": 384,
+                  "image_tokens": 338
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 2.009,
+              "request": 3,
+              "usage": {
+                "prompt_tokens": 2350,
+                "total_tokens": 2724,
+                "completion_tokens": 374,
+                "prompt_tokens_details": {
+                  "cached_tokens": 384,
+                  "image_tokens": 338
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            }
+          ],
+          "api_calls": 3,
+          "model": "flashnext",
+          "backend": "local"
+        },
+        {
+          "game": "snake",
+          "seed": 1,
+          "mode": "coach",
+          "duration_s": 60.053,
+          "raw": {
+            "frames": 3606,
+            "progress": 0,
+            "failures": 0,
+            "returns": 0
+          },
+          "metric": "best apples in one life / 10, capped at 1 (engineering target)",
+          "proxy_index": 0.0,
+          "ticks": 299,
+          "controller_hz": 4.98,
+          "game_fps": 60.01,
+          "max_tick_gap_s": 0.202,
+          "median_tick_work_s": 0.077,
+          "ticks_while_coach_pending": 31,
+          "events": [
+            {
+              "t": 1.61,
+              "event": "custom_controller"
+            },
+            {
+              "t": 22.49,
+              "event": "custom_controller"
+            },
+            {
+              "t": 42.37,
+              "event": "custom_controller"
+            }
+          ],
+          "coach": [
+            {
+              "latency_s": 1.608,
+              "request": 1,
+              "usage": {
+                "prompt_tokens": 1639,
+                "total_tokens": 1925,
+                "completion_tokens": 286,
+                "prompt_tokens_details": {
+                  "cached_tokens": 384,
+                  "image_tokens": 169
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 2.411,
+              "request": 2,
+              "usage": {
+                "prompt_tokens": 2240,
+                "total_tokens": 2683,
+                "completion_tokens": 443,
+                "prompt_tokens_details": {
+                  "cached_tokens": 384,
+                  "image_tokens": 338
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            },
+            {
+              "latency_s": 2.21,
+              "request": 3,
+              "usage": {
+                "prompt_tokens": 2397,
+                "total_tokens": 2840,
+                "completion_tokens": 443,
+                "prompt_tokens_details": {
+                  "cached_tokens": 384,
+                  "image_tokens": 338
+                },
+                "reasoning_tokens": 0
+              },
+              "status": "accepted"
+            }
+          ],
+          "api_calls": 3,
+          "model": "flashnext",
+          "backend": "local"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+unit: {name: infer_filename, kind: method, owner: Solution}
+cases:
+  - {name: directory and zip suffix removed, state: {buffer: {$obj: {filename: /d/e/report.tar.zip}}}, call: {}, expect: {returns: report.tar}}
+  - name: relative path object
+    state: {buffer: {$obj: {filename: {$new: {type: pathlib.Path, args: [rel/arch.zip]}}}}}
+    call: {}
+    expect: {returns: arch}
+  - {name: suffix match is exact, state: {buffer: {$obj: {filename: x.Zip}}}, call: {}, expect: {returns: x.Zip}}
+  - {name: no suffix, state: {buffer: {$obj: {filename: dir/noext}}}, call: {}, expect: {returns: noext}}
+  - {name: number is not a path, state: {buffer: {$obj: {filename: 5}}}, call: {}, expect: {returns: null}}
+  - {name: bytes are not a path, state: {buffer: {$obj: {filename: {$bytes: a.zip}}}}, call: {}, expect: {returns: null}}

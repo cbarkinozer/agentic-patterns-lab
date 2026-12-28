@@ -1,13 +1,35 @@
 # agentic-patterns-lab
 
 A laboratory for implementing and measuring agentic AI design patterns (with LangGraph).
-Initial and current sole focus: **Python unit test generation with SLMs**. Other domains later.
+Primary focus: **Python unit test generation with SLMs**. An isolated GGA supervisor–player
+experiment is now archived under `experiments/gga_clef_hybrid/` (user request, 2026-12-28).
 
 This is the AGENT working-notes file (the human-facing overview is README.md). It is a "note to self" kept so we can pick up where we left off even if the chat
 history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **New domain: live game supervisor + fast player (user, 2026-12-28).** Separate experiment
+  at `experiments/gga_clef_hybrid/`; its `AGENT_README.md` records hypotheses, architecture,
+  evidence and handoff. Main model: Qwen3.8-Flash-Next, generates/maintains a function menu;
+  CLEF-Flash: real-time visual choice head selects which function/input to use. Functions
+  execute on latest pixels; bounded feedback enables code/parameter/instruction revision.
+  This tests hierarchical control + dynamic tools + retrieval + execution feedback in a
+  real-time domain; existing unit-test-generation prompts/source are unchanged. Ten skill
+  primitives, 32 approach recipes, local tests and frozen private GPU experiment v2 are
+  archived. Actual Qwen/CLEF co-residency verified (92,907/97,887 MiB occupied);
+  gameplay experiment running: five public/custom examples × three conditions, 30 s,
+  seed 0, 20 FPS / 5 Hz. No official submission, no reproduced 0.429, no improvement claim.
+  The user's priority is public/custom validation before spending a daily submission.
+
+- **Q3 inputs done by me, run on the Mac (user, 2026-12-28: "if it's ready, run it").** Paragraphs:
+  `scripts/render_paragraphs.py` (deterministic template -> prose, same facts). Hidden tests: 30
+  `codegen_inputs/hidden/*.yaml` written by me from the reference code (other values than the spec
+  examples, spec-stated interface only), all strict-pass on the reference; gaps in
+  `codegen_inputs/NOTES.md`. IL additions for them: `$amock` (async methods), `"()"` key (calling the
+  mock), case `vars:` + `{$var: n}` (shared objects), case `stdout:`, dependency `module:` (lazy imports,
+  mirrors the sandbox's relative-import flattening), `self` in method satisfies; expressions now only
+  ban dunder attributes. Mac was idle, so the arms run here on MLX lfm3-1.7b (comparable with the lab).
 - **Q3 code-generation experiment built (user, 2026-12-28): the REAL research question.** User: goal is
   reliable/accurate SLM vibe coding in Python; does plain paragraph -> code (or TDD) improve when the
   request is template English -> IL -> unit tests -> code in a fixed format (contracts in docstrings)?
