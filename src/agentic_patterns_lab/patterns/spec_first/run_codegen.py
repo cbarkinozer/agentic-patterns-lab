@@ -1,4 +1,4 @@
-"""Code-generation runner for the spec-first pilot: APL_CODE_ARM = C0 | C1 | C2 | C3 | C3k.
+"""Code-generation runner for the spec-first pilot: APL_CODE_ARM = C0 | C0k | C1 | C2 | C2k | C3 | C3k.
 
 Inputs: template specs in experiments/spec_il_pilot/spec_writing/specs/, paragraph
 versions in experiments/spec_il_pilot/codegen_inputs/paragraphs/ (tasks missing

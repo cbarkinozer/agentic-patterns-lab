@@ -27,7 +27,7 @@ from agentic_patterns_lab.patterns.spec_first.arms import run_il_arm
 from agentic_patterns_lab.patterns.spec_first.prompts import write_tests_prompt
 from agentic_patterns_lab.providers.base import InferenceProvider
 
-CODE_ARMS = ("C0", "C1", "C2", "C3", "C3k")
+CODE_ARMS = ("C0", "C0k", "C1", "C2", "C2k", "C3", "C3k")
 FEEDBACK_CHARS = 2000
 
 CONTRACT_LINE = (
@@ -235,9 +235,10 @@ def run_code_arm(
 ) -> CodeOutput:
     out = CodeOutput(code="")
     skel = skeleton(module_src, owner, name)
-    if arm in ("C0", "C2"):
-        request = paragraph if arm == "C0" else template
-        _code_loop(provider, config, code_prompt(request, skel, owner, None, False),
+    if arm in ("C0", "C0k", "C2", "C2k"):
+        # single shot; the k variants add only the contract line (no IL, no tests)
+        request = paragraph if arm.startswith("C0") else template
+        _code_loop(provider, config, code_prompt(request, skel, owner, None, arm.endswith("k")),
                    module_src, owner, name, None, 0, out)
     elif arm == "C1":
         t = provider.generate(write_tests_prompt(paragraph), config)

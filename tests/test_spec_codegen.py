@@ -126,3 +126,16 @@ def test_openai_payload_and_thinking_split(monkeypatch):
     assert split_thinking("<think>a</think> b", None) == ("a", "b")
     assert split_thinking("b", "r") == ("r", "b")
     assert split_thinking("plain", None) == (None, "plain")
+
+
+def test_c0k_c2k_are_c0_c2_plus_only_the_contract_line():
+    from agentic_patterns_lab.patterns.spec_first.codegen import CONTRACT_LINE
+    for base, k in (("C0", "C0k"), ("C2", "C2k")):
+        prompts = []
+        for arm in (base, k):
+            p = MockProvider(responses=[GOOD])
+            run_code_arm(arm, p, CFG, paragraph="PARA", template="TPL", module_src=MODULE,
+                         owner="Solution", name="clamp")
+            assert len(p.calls) == 1
+            prompts.append(p.calls[0][0])
+        assert CONTRACT_LINE not in prompts[0] and prompts[0] == prompts[1].replace(CONTRACT_LINE, "")

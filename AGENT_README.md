@@ -36,6 +36,13 @@ history resets. Decisions live here; rationale and details live in the chat.
   with duplicate model precaching removed and longer development-only load wait.
   Official rerun startup limit is unchanged. Frozen retry is under `version2/`.
 
+- **Contract without IL + 3 seeds (user, 2026-12-28: "try paragraph/template + contract without IL").**
+  New arms C0k / C2k = C0 / C2 single shot + only the CONTRACT_LINE (no IL, no tests). Seeds default, 1, 2
+  (APL_SEED -> request seed), same Vast setup. Solved per seed, pooled /90: C0 12,10,10 = 36%; C0k 13,12,10
+  = 39%; C2 12,14,10 = 40%; C2k 11,10,11 = 36%; C3k 16,13,9 = 42%. Paired over 90: C0k vs C0 +7/-4
+  (p=0.55), C2k vs C2 +9/-13 (p=0.52), C3k vs C0 +11/-5 (+7%, p=0.21). The run-1 C3k +13% was seed luck
+  (seed 2: 9/30). Verdict: no arm gives the 20-30% the user wants; all within ~36-42%. Grader:
+  `experiments/vast_2026-12-28/pool_seeds.py` (run from repo root, PYTHONPATH=src).
 - **Q3 + Q1 pilot result (Vast RTX 4090, vLLM 0.36, LFM3-1.7B bf16, smoke 30, 2026-12-28; rows in
   `experiments/vast_2026-12-28/`).** Code arms, hidden tests solved: C0 paragraph 12/30, C2 template 12/30,
   C1 paragraph+own tests 12/30, C3 template+IL+tests 11/30, C3k C3 + pre/post contracts 16/30 (vs C0 +4/-0,
