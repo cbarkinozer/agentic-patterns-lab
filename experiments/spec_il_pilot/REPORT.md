@@ -116,6 +116,22 @@ was solved 61/178 (34%). Part of this gap is task difficulty: easy tasks get bot
 right code. Still, test correctness is the bottleneck, not the loop. Valid IL does not help either:
 C3 solved 19/54 with valid IL and 14/36 without it; C3k 19/47 vs 17/43.
 
+**How the loop tests are wrong (default-seed rerun rows that fail on the reference,
+`loop_test_error_types.py`).**
+- **Module-level failures dominate:** zero tests pass in 71/84 C1 and 32/50 C3 wrong rows.
+- **C1 (pytest written directly) fails on harness and setup**, not on expected values:
+  - `NameError: Solution` in 14 of 29 rows;
+  - syntax or indentation errors in 4;
+  - wrong patch targets on `_reference` in 5.
+- **C3/C3k (IL) splits into two kinds:**
+  - about half are **oracle errors**: wrong expected values, or "DID NOT RAISE";
+  - about half are **object-modelling errors**: attributes missing on the stand-in object, a `MagicMock`
+    used as an exception class, or the wrong argument type.
+- **So test correctness has two separate problems.** (a) Setup: how to build the object and its
+  doubles. This is deterministic, and the harness/compiler can own it. (b) Oracle: the expected values.
+  The template already holds expected values checked against the reference, so the model could copy
+  them instead of inventing new ones.
+
 ### Q1 test generation (strict Pass@1, call contract on)
 
 | Arm | Pass@1 /30 | Notes |
