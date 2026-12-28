@@ -1,0 +1,6 @@
+unit: {name: is_sdk_control_response, kind: method, owner: Solution}
+cases:
+  - {name: response may be None, call: {value: {type: control_response, response: null}}, expect: {returns: true}}
+  - {name: missing response, call: {value: {type: control_response}}, expect: {returns: false}}
+  - {name: other type, call: {value: {type: other, response: {}}}, expect: {returns: false}}
+  - {name: not a dict, call: {value: []}, expect: {returns: false}}

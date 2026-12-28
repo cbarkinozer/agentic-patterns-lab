@@ -1,0 +1,9 @@
+unit: {name: parse_header_links, kind: method, owner: Solution}
+cases:
+  - {name: only quotes and spaces, call: {value: "  ' "}, expect: {returns: []}}
+  - name: two links
+    call: {value: '<https://a>; rel="next", <https://b>'}
+    expect: {returns: [{url: "https://a", rel: next}, {url: "https://b"}]}
+  - {name: malformed parameter stops parsing, call: {value: "<a>; x=1; bad; y=2"}, expect: {returns: [{url: a, x: "1"}]}}
+  - {name: repeated keys keep last, call: {value: "<a>; x=1; x=2; url=b"}, expect: {returns: [{url: b, x: "2"}]}}
+  - {name: two equals signs is malformed, call: {value: "<a>; x=a=b; y=2"}, expect: {returns: [{url: a}]}}

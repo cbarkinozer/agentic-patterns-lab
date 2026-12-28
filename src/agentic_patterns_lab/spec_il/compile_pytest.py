@@ -26,7 +26,10 @@ _HEADER = '''\
 # the unit's name, and every helper is prefixed _il_ so it cannot shadow a parameter.
 _il_asyncio = __import__("asyncio")
 _il_contextlib = __import__("contextlib")
+_il_importlib = __import__("importlib")
+_il_re = __import__("re")
 _il_sys = __import__("sys")
+_il_types = __import__("types")
 _il_mocklib = __import__("unittest.mock", fromlist=["mock"])
 _il_pytest = __import__("pytest")
 _il_hyp = __import__("hypothesis")
@@ -41,20 +44,98 @@ def _il_resolve(path):
     return obj
 
 
-def _il_mock(attrs):
-    fake = _il_mocklib.MagicMock()
+def _il_lookup(path):
+    """A name from the module under test, else from an importable module (io.BytesIO)."""
+    try:
+        return _il_resolve(path)
+    except AttributeError:
+        pass
+    parts = path.split(".")
+    for cut in range(len(parts) - 1, 0, -1):
+        try:
+            obj = _il_importlib.import_module(".".join(parts[:cut]))
+        except ImportError:
+            continue
+        for part in parts[cut:]:
+            obj = getattr(obj, part)
+        return obj
+    raise LookupError(f"spec names {path!r}, which is neither in the module nor importable")
+
+
+def _il_exc(path, args=()):
+    cls = _il_builtin(path) or _il_lookup(path)
+    return cls(*args)
+
+
+def _il_builtin(name):
+    obj = _il_sys.modules["builtins"].__dict__.get(name)
+    return obj if isinstance(obj, type) else None
+
+
+class _IlRaise:
+    def __init__(self, exc):
+        self.exc = exc
+
+
+def _il_method(value):
+    def _il_call(*args, **kwargs):
+        if isinstance(value, _IlRaise):
+            raise value.exc
+        return value
+    return _il_call
+
+
+def _il_fill(fake, attrs, plain):
     for key, value in attrs.items():
         if key.endswith("()"):
-            getattr(fake, key[:-2]).return_value = value
+            if plain:
+                method = _il_method(value)
+            elif isinstance(value, _IlRaise):
+                method = _il_mocklib.MagicMock(side_effect=value.exc)
+            else:
+                method = _il_mocklib.MagicMock(return_value=value)
+            setattr(fake, key[:-2], method)
         else:
             setattr(fake, key, value)
     return fake
 
 
+def _il_mock(attrs):
+    return _il_fill(_il_mocklib.MagicMock(), attrs, plain=False)
+
+
+def _il_obj_ns(attrs):
+    return _il_fill(_il_types.SimpleNamespace(), attrs, plain=True)
+
+
+def _il_instance(path, attrs):
+    cls = _il_lookup(path)
+    if not isinstance(cls, type):
+        raise TypeError(f"{path} is not a class here (an import the sandbox replaced?): "
+                        f"add a dependency {{name: {path}, value: {{$class: {path}}}}}")
+    return _il_fill(_il_mocklib.MagicMock(spec=cls), attrs, plain=False)
+
+
+def _il_class(name, base):
+    """A stand-in class: positional args go to the base, keyword args become attributes."""
+    def __init__(self, *args, **kwargs):
+        if issubclass(base, BaseException):
+            base.__init__(self, *args)
+        for key, value in kwargs.items():
+            setattr(self, key, value)
+    return type(name, (base,), {"__init__": __init__})
+
+
 def _il_patch(stack, path, fake):
-    parent, _, attr = path.rpartition(".")
-    target = _il_resolve(parent) if parent else _IL_REF
-    return stack.enter_context(_il_mocklib.patch.object(target, attr, fake))
+    """Replace a module-level name for one test; missing names (and parents) are created."""
+    *parents, attr = path.split(".")
+    target = _IL_REF
+    for part in parents:
+        if not hasattr(target, part):
+            stack.enter_context(_il_mocklib.patch.object(
+                target, part, _il_types.SimpleNamespace(), create=True))
+        target = getattr(target, part)
+    return stack.enter_context(_il_mocklib.patch.object(target, attr, fake, create=True))
 
 
 def _il_run(value):
@@ -63,17 +144,32 @@ def _il_run(value):
 
 
 def _exc_expr(name: str) -> str:
-    obj = getattr(builtins, name, None)  # dynamic-ok: resolve a builtin exception named in the spec
-    if isinstance(obj, type) and issubclass(obj, BaseException):
+    """Expression for a class named in the spec (an exception, or a $class base)."""
+    obj = getattr(builtins, name, None)  # dynamic-ok: resolve a builtin class named in the spec
+    if isinstance(obj, type):
         return name
-    return f"_il_resolve({name!r})"
+    return f"_il_lookup({name!r})"
+
+
+def _exc_instance_expr(raw: object) -> str:
+    """Expression for an exception instance: a name, or {type: name, args: [...]}."""
+    if isinstance(raw, dict):
+        d = cast("dict[str, Any]", raw)
+        args = ", ".join(value_expr(a) for a in cast("list[Any]", d.get("args", [])))
+        return f"{_exc_expr(str(d['type']))}({args})"
+    return f"{_exc_expr(str(raw))}('raised by spec')"
+
+
+def _attrs_expr(attrs: object) -> str:
+    d = cast("dict[str, Any]", attrs)
+    return "{" + ", ".join(f"{k!r}: {value_expr(v)}" for k, v in d.items()) + "}"
 
 
 def value_expr(value: object) -> str:
     """Render an IL value as a Python expression."""
     if isinstance(value, dict):
         d = cast("dict[str, Any]", value)
-        if len(d) == 1 and next(iter(d)).startswith("$"):
+        if len(d) == 1 and str(next(iter(d))).startswith("$"):
             tag, inner = next(iter(d.items()))
             if tag == "$tuple":
                 items = [value_expr(v) for v in cast("list[Any]", inner)]
@@ -84,11 +180,28 @@ def value_expr(value: object) -> str:
             if tag == "$bytes":
                 return repr(str(inner).encode("utf-8"))
             if tag == "$ref":
-                return f"_il_resolve({inner!r})"
+                return f"_il_lookup({inner!r})"
             if tag == "$mock":
-                attrs = cast("dict[str, Any]", inner)
-                body = ", ".join(f"{k!r}: {value_expr(v)}" for k, v in attrs.items())
-                return f"_il_mock({{{body}}})"
+                return f"_il_mock({_attrs_expr(inner)})"
+            if tag == "$obj":
+                return f"_il_obj_ns({_attrs_expr(inner)})"
+            if tag == "$raises":
+                return f"_IlRaise({_exc_instance_expr(inner)})"
+            if tag == "$new":
+                n = cast("dict[str, Any]", inner)
+                args = [value_expr(a) for a in cast("list[Any]", n.get("args", []))]
+                args += [f"{k}={value_expr(v)}" for k, v in cast("dict[str, Any]", n.get("kwargs", {})).items()]
+                return f"_il_lookup({n['type']!r})({', '.join(args)})"
+            if tag == "$instance":
+                if isinstance(inner, dict):
+                    n = cast("dict[str, Any]", inner)
+                    return f"_il_instance({n['type']!r}, {_attrs_expr(n.get('attrs', {}))})"
+                return f"_il_instance({inner!r}, {{}})"
+            if tag == "$class":
+                if isinstance(inner, dict):
+                    n = cast("dict[str, Any]", inner)
+                    return f"_il_class({n['name']!r}, {_exc_expr(str(n.get('base', 'object')))})"
+                return f"_il_class({inner!r}, object)"
         return "{" + ", ".join(f"{k!r}: {value_expr(v)}" for k, v in d.items()) + "}"
     if isinstance(value, list):
         return "[" + ", ".join(value_expr(v) for v in cast("list[Any]", value)) + "]"
@@ -149,7 +262,7 @@ def _fake_expr(dep: Dependency) -> str:
         return value_expr(dep.value)
     cls = "_il_mocklib.AsyncMock" if dep.is_async else "_il_mocklib.MagicMock"
     if dep.raises:
-        return f"{cls}(side_effect={_exc_expr(dep.raises)}('raised by spec'))"
+        return f"{cls}(side_effect={_exc_instance_expr(dep.raises)})"
     if dep.side_effect is not None:
         return f"{cls}(side_effect={value_expr(dep.side_effect)})"
     if dep.has_returns:
@@ -182,19 +295,21 @@ def _arrange(spec: Spec, case: Case | None, indent: str) -> list[str]:
     return lines
 
 
-def _call_expr(spec: Spec, kwargs_src: str) -> str:
+def _call_expr(spec: Spec, kwargs_src: str) -> str:  # kwargs_src: "a=a, b=b" or "**_il_args"
     target = f"getattr(_il_obj, {_method_attr(spec)!r})" if spec.kind == "method" else spec.name
     return f"_il_run({target}({kwargs_src}))"
 
 
 def _case_test(spec: Spec, index: int, case: Case) -> str:
     name = f"test_c{index}_{_ident(case.name)}"
-    kwargs_src = ", ".join(f"{k}={value_expr(v)}" for k, v in case.call.items())
+    args_src = "{" + ", ".join(f"{k!r}: {value_expr(v)}" for k, v in case.call.items()) + "}"
     body = [f"def {name}():", f"    # case: {case.name}", "    with _il_contextlib.ExitStack() as _il_stack:"]
     body += _arrange(spec, case, "        ")
-    call = _call_expr(spec, kwargs_src)
+    body.append(f"        _il_args = {args_src}")  # bound once: `satisfies` sees the objects passed
+    call = _call_expr(spec, "**_il_args")
     if case.expect_kind == "raises":
-        body.append(f"        with _il_pytest.raises({_exc_expr(str(case.expect_value))}):")
+        match = f", match=_il_re.escape({case.expect_match!r})" if case.expect_match else ""
+        body.append(f"        with _il_pytest.raises({_exc_expr(str(case.expect_value))}{match}):")
         body.append(f"            {call}")
     else:
         body.append(f"        result = {call}")
@@ -204,7 +319,7 @@ def _case_test(spec: Spec, index: int, case: Case) -> str:
             body.append(f"        assert result == _il_pytest.approx({case.expect_value!r})")
         else:
             for k in case.call:
-                body.append(f"        {k} = {value_expr(case.call[k])}")
+                body.append(f"        {k} = _il_args[{k!r}]")
             body.append(f"        assert {case.expect_value}")
     for check in case.calls:
         fake = f"_il_fakes[{check.name!r}]"

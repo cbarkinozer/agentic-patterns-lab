@@ -1,0 +1,27 @@
+# The spec does not say how rows are queried (query().filter().all() is a guess).
+unit: {name: get_deleted_tallies, kind: method, owner: Solution}
+dependencies:
+  - {name: applogger.error, returns: null}
+cases:
+  - name: later duplicates win
+    state:
+      _db: {$mock: {session: {$mock: {"query()": {$mock: {"filter()": {$mock: {"all()": [
+        {$obj: {metric: x, value: "2"}}, {$obj: {metric: x, value: "3"}}]}}}}}}}}
+    call: {}
+    expect: {returns: {x: 3}}
+  - name: query error logged
+    state: {_db: {$mock: {session: {$mock: {"query()": {$raises: {type: RuntimeError, args: [db]}}}}}}}
+    call: {}
+    expect: {returns: {}}
+    calls: [{name: applogger.error, with: {args: ["Error reading deleted tallies: db"]}}]
+  - name: close failure propagates
+    state:
+      _db: {$mock: {"close_session()": {$raises: RuntimeError},
+                    session: {$mock: {"query()": {$mock: {"filter()": {$mock: {"all()": []}}}}}}}}
+    call: {}
+    expect: {raises: RuntimeError}
+  - name: logging failure propagates
+    dependencies: [{name: applogger.error, raises: RuntimeError}]
+    state: {_db: {$mock: {session: {$mock: {"query()": {$raises: ValueError}}}}}}
+    call: {}
+    expect: {raises: RuntimeError}

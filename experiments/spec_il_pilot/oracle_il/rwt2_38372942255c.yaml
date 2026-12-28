@@ -1,0 +1,20 @@
+unit: {name: list_graphs, kind: method, owner: Solution}
+dependencies:
+  - {name: RedisError, value: {$class: {name: RedisError, base: Exception}}}
+cases:
+  - name: names converted to str
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": [a, 2]}}}}}
+    call: {args: null}
+    expect: {returns: {graphs: [a, "2"]}}
+  - name: false result is empty
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": null}}}}}
+    call: {args: {}}
+    expect: {returns: {graphs: []}}
+  - name: redis error reported
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": {$raises: {type: RedisError, args: [offline]}}}}}}}
+    call: {args: null}
+    expect: {returns: {error: offline, graphs: []}}
+  - name: other errors propagate
+    state: {IGlobal: {$obj: {client: {$obj: {"list_graphs()": {$raises: {type: ValueError, args: [bad]}}}}}}}
+    call: {args: null}
+    expect: {raises: ValueError}

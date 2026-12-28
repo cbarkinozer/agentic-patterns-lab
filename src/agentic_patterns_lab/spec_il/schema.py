@@ -38,8 +38,19 @@ Document shape (YAML or JSON):
         ensures: "0 <= result <= price"
 
 Values are JSON values plus tagged forms: {$tuple: [...]}, {$bytes: "..."},
-{$set: [...]}, {$mock: {attr: value, ...}} (a MagicMock with those attributes),
-{$ref: "Color.RED"} (a name from the module under test). Expressions are a small
+{$set: [...]}, {$ref: "Color.RED"} (a name from the module under test), and test
+doubles (v0.1):
+    {$mock: {attr: v, "m()": v}}       a mock: every other attribute exists too
+    {$obj: {attr: v, "m()": v}}        a plain object with ONLY these attributes
+    {"m()": {$raises: ValueError}}     inside $mock/$obj/$instance: m() raises
+    {$raises: {type: KeyError, args: ["k"]}}   ... with constructor arguments
+    {$new: {type: io.BytesIO, args: [...], kwargs: {...}}}   a real object
+    {$instance: Name} / {$instance: {type: Name, attrs: {...}}}   passes isinstance(x, Name)
+    {$class: Name} / {$class: {name: Name, base: Exception}}      a fresh class, e.g. as a
+        dependency value for a class or exception from a module that isn't installed
+Names in $new/$instance/exceptions: the module under test first, then importable
+modules (io.BytesIO). Dependencies may name attributes the module lacks; they are
+created for the test. Expressions are a small
 Python-syntax subset over the parameters, `result` and a few builtins; other
 backends translate the same AST.
 """
@@ -63,7 +74,10 @@ STRATEGY_KINDS = frozenset({
     "int", "float", "text", "bool", "none", "just", "one_of", "list", "dict_of", "any_of",
 })
 EXPECT_KINDS = ("returns", "returns_approx", "raises", "satisfies")
-VALUE_TAGS = frozenset({"$tuple", "$bytes", "$set", "$mock", "$ref"})
+VALUE_TAGS = frozenset({
+    "$tuple", "$bytes", "$set", "$mock", "$ref", "$obj", "$new", "$instance", "$class", "$raises",
+})
+_ATTR_TAGS = ("$mock", "$obj")
 
 
 class SpecError(ValueError):
@@ -78,7 +92,7 @@ class SpecError(ValueError):
 class Dependency:
     name: str
     returns: Any = None
-    raises: str | None = None
+    raises: Any = None  # exception name, or {type: name, args: [...]}
     side_effect: list[Any] | None = None
     is_async: bool = False
     has_returns: bool = False
@@ -104,6 +118,7 @@ class Case:
     calls: list[CallCheck] = field(default_factory=lambda: list[CallCheck]())
     state_after: dict[str, Any] | None = None
     state: dict[str, Any] | None = None
+    expect_match: str | None = None  # with raises: text the error message must contain
 
 
 @dataclass
@@ -135,7 +150,42 @@ def _as_list(value: object) -> list[Any] | None:
     return cast("list[Any]", value) if isinstance(value, list) else None
 
 
-def _check_value(value: object, where: str, problems: list[str]) -> None:
+def _is_dotted(name: object) -> bool:
+    return isinstance(name, str) and bool(name) and all(p.isidentifier() for p in name.split("."))
+
+
+def _check_exception(raw: object, where: str, problems: list[str]) -> None:
+    """An exception: a dotted name, or {type: name, args: [...]}."""
+    d = _as_dict(raw)
+    if d is None:
+        if not _is_dotted(raw):
+            problems.append(f"{where}: needs an exception name or {{type: Name, args: [...]}}")
+        return
+    if not _is_dotted(d.get("type")) or set(d) - {"type", "args"}:
+        problems.append(f"{where}: needs {{type: ExceptionName, args: [...]}}")
+    if "args" in d:
+        args = _as_list(d["args"])
+        if args is None:
+            problems.append(f"{where}.args needs a list")
+        for i, v in enumerate(args or []):
+            _check_value(v, f"{where}.args[{i}]", problems)
+
+
+def _check_attrs(attrs: object, tag: str, where: str, problems: list[str]) -> None:
+    d = _as_dict(attrs)
+    if d is None:
+        problems.append(f"{where}: {tag} needs a mapping of attributes")
+        return
+    for k, v in d.items():
+        key = str(k)
+        if not key.removesuffix("()").isidentifier():
+            problems.append(f"{where}: {key!r} must be an attribute name or 'method()'")
+        _check_value(v, f"{where}.{key}", problems, method_slot=key.endswith("()"))
+
+
+def _check_value(
+    value: object, where: str, problems: list[str], *, method_slot: bool = False,
+) -> None:
     d = _as_dict(value)
     if d is not None:
         tags = [k for k in d if str(k).startswith("$")]
@@ -144,18 +194,47 @@ def _check_value(value: object, where: str, problems: list[str]) -> None:
                 problems.append(f"{where}: tagged value must be exactly one of {sorted(VALUE_TAGS)}")
                 return
             tag, inner = tags[0], d[tags[0]]
-            if tag in ("$tuple", "$set") and _as_list(inner) is None:
-                problems.append(f"{where}: {tag} needs a list")
-            elif tag in ("$bytes", "$ref") and not isinstance(inner, str):
-                problems.append(f"{where}: {tag} needs a string")
-            elif tag == "$mock" and _as_dict(inner) is None:
-                problems.append(f"{where}: $mock needs a mapping of attributes")
             if tag in ("$tuple", "$set"):
+                if _as_list(inner) is None:
+                    problems.append(f"{where}: {tag} needs a list")
                 for i, v in enumerate(_as_list(inner) or []):
                     _check_value(v, f"{where}[{i}]", problems)
-            elif tag == "$mock":
-                for k, v in (_as_dict(inner) or {}).items():
-                    _check_value(v, f"{where}.{k}", problems)
+            elif tag in ("$bytes", "$ref"):
+                if not isinstance(inner, str):
+                    problems.append(f"{where}: {tag} needs a string")
+            elif tag in _ATTR_TAGS:
+                _check_attrs(inner, tag, where, problems)
+            elif tag == "$raises":
+                if not method_slot:
+                    problems.append(f"{where}: $raises only goes on a 'method()' key of "
+                                    "$mock/$obj/$instance (use raises: for dependencies)")
+                _check_exception(inner, where, problems)
+            elif tag == "$new":
+                n = _as_dict(inner)
+                if n is None or not _is_dotted(n.get("type")) or set(n) - {"type", "args", "kwargs"}:
+                    problems.append(f"{where}: $new needs {{type: dotted.Name, args: [...], kwargs: {{...}}}}")
+                else:
+                    for i, v in enumerate(_as_list(n.get("args", [])) or []):
+                        _check_value(v, f"{where}.args[{i}]", problems)
+                    for k, v in (_as_dict(n.get("kwargs", {})) or {}).items():
+                        _check_value(v, f"{where}.kwargs.{k}", problems)
+            elif tag == "$instance":
+                n = _as_dict(inner)
+                if n is None:
+                    if not _is_dotted(inner):
+                        problems.append(f"{where}: $instance needs a class name or {{type: Name, attrs: {{...}}}}")
+                elif not _is_dotted(n.get("type")) or set(n) - {"type", "attrs"}:
+                    problems.append(f"{where}: $instance needs {{type: Name, attrs: {{...}}}}")
+                elif "attrs" in n:
+                    _check_attrs(n["attrs"], "$instance.attrs", where, problems)
+            elif tag == "$class":
+                n = _as_dict(inner)
+                if n is None:
+                    if not (isinstance(inner, str) and inner.isidentifier()):
+                        problems.append(f"{where}: $class needs a class name or {{name: Name, base: Exception}}")
+                elif not (isinstance(n.get("name"), str) and str(n["name"]).isidentifier()) or (
+                    "base" in n and not _is_dotted(n["base"])) or set(n) - {"name", "base"}:
+                    problems.append(f"{where}: $class needs {{name: Name, base: BaseName}}")
             return
         for k, v in d.items():
             _check_value(v, f"{where}.{k}", problems)
@@ -164,9 +243,6 @@ def _check_value(value: object, where: str, problems: list[str]) -> None:
     if lst is not None:
         for i, v in enumerate(lst):
             _check_value(v, f"{where}[{i}]", problems)
-        return
-    if value is not None and not isinstance(value, (bool, int, float, str)):
-        problems.append(f"{where}: unsupported value type {type(value).__name__}")
 
 
 def check_expression(expr: str, names: set[str], where: str, problems: list[str]) -> None:
@@ -261,13 +337,13 @@ def _parse_dependency(raw: object, where: str, problems: list[str]) -> Dependenc
         problems.append(f"{where}: unknown keys {sorted(unknown)}")
     if "returns" in d:
         _check_value(d["returns"], f"{where}.returns", problems)
-    if "raises" in d and not isinstance(d["raises"], str):
-        problems.append(f"{where}: raises needs an exception name")
+    if "raises" in d:
+        _check_exception(d["raises"], f"{where}.raises", problems)
     side = d.get("side_effect")
     if side is not None and _as_list(side) is None:
         problems.append(f"{where}: side_effect needs a list of successive return values")
     return Dependency(
-        name=name, returns=d.get("returns"), raises=cast("str | None", d.get("raises")),
+        name=name, returns=d.get("returns"), raises=d.get("raises"),
         side_effect=_as_list(side), is_async=bool(d.get("async", False)),
         has_returns="returns" in d, value=d.get("value"), has_value="value" in d,
     )
@@ -355,9 +431,12 @@ def parse_spec(source: str | dict[str, Any]) -> Spec:
             _check_value(v, f"{where}.call.{k}", problems)
         expect = _as_dict(c.get("expect")) or {}
         kinds = [k for k in EXPECT_KINDS if k in expect]
-        if len(kinds) != 1 or set(expect) - set(EXPECT_KINDS):
+        if len(kinds) != 1 or set(expect) - set(EXPECT_KINDS) - {"match"}:
             problems.append(f"{where}.expect: needs exactly one of {list(EXPECT_KINDS)}")
             continue
+        match = expect.get("match")
+        if "match" in expect and (kinds[0] != "raises" or not isinstance(match, str)):
+            problems.append(f"{where}.expect.match: a message substring, only with raises")
         ekind = kinds[0]
         evalue = expect[ekind]
         if ekind in ("returns",):
@@ -400,6 +479,7 @@ def parse_spec(source: str | dict[str, Any]) -> Spec:
         cases.append(Case(
             name=str(c.get("name", f"case {i}")), call=call, expect_kind=ekind,
             expect_value=evalue, dependencies=case_deps, calls=checks, state_after=state_after,
+            expect_match=match if isinstance(match, str) else None,
             state=case_state,
         ))
 

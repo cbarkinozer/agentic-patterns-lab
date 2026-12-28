@@ -5,7 +5,7 @@ unit with values inside a property's domain and its `requires` holds, the case's
 expected result must make the property's `ensures` true. A translation error that
 changes one representation but not the other (a 10% rule next to an example that
 shows 20%) shows up here, without running the code. Cases whose values can't be
-evaluated without the real module ($mock, $ref) are skipped, not guessed.
+evaluated without the real module ($mock, $ref, $obj, $new, ...) are skipped, not guessed.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ class _Opaque(Exception):
 def to_python(value: object) -> object:
     if isinstance(value, dict):
         d = cast("dict[str, Any]", value)
-        if len(d) == 1 and next(iter(d)).startswith("$"):
+        if len(d) == 1 and str(next(iter(d))).startswith("$"):
             tag, inner = next(iter(d.items()))
             if tag == "$tuple":
                 return tuple(to_python(v) for v in cast("list[Any]", inner))

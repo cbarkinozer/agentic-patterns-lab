@@ -1,0 +1,21 @@
+unit: {name: _require_owner, kind: method, owner: Solution, async: true}
+dependencies:
+  - {name: permission_service.resolve_owner_user_id, async: true, returns: owner}
+  - {name: user_scope_service.is_owner, async: true, returns: true}
+  - {name: HTTPException, value: {$class: {name: HTTPException, base: Exception}}}
+cases:
+  - name: owner returned
+    call: {object_type: doc, object_id: obj, user_id: user}
+    expect: {returns: owner}
+    calls:
+      - {name: permission_service.resolve_owner_user_id, with: {args: [doc, obj]}}
+      - {name: user_scope_service.is_owner, with: {args: [owner, user]}}
+  - name: unresolved owner is not found
+    dependencies: [{name: permission_service.resolve_owner_user_id, async: true, returns: null}]
+    call: {object_type: doc, object_id: obj, user_id: user}
+    expect: {raises: HTTPException}
+    calls: [{name: user_scope_service.is_owner, called: false}]
+  - name: non-owner is not found
+    dependencies: [{name: user_scope_service.is_owner, async: true, returns: false}]
+    call: {object_type: doc, object_id: obj, user_id: user}
+    expect: {raises: HTTPException}

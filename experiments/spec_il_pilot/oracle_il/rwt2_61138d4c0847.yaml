@@ -1,0 +1,14 @@
+unit: {name: peek_filelike_length, kind: method, owner: Solution}
+cases:
+  - name: descriptor size
+    dependencies: [{name: os.fstat, returns: {$obj: {st_size: 12}}}]
+    call: {stream: {$obj: {"fileno()": 7}}}
+    expect: {returns: 12}
+    calls: [{name: os.fstat, with: {args: [7]}}]
+  - name: seek fallback restores position
+    call: {stream: {$new: {type: io.BytesIO, args: [{$bytes: abcdef}]}}}
+    expect: {satisfies: "result == 6 and stream.tell() == 0"}
+  - {name: no file operations, call: {stream: {$obj: {}}}, expect: {returns: null}}
+  - name: other errors propagate
+    call: {stream: {$obj: {"fileno()": {$raises: {type: ValueError, args: [closed]}}}}}
+    expect: {raises: ValueError}

@@ -1,0 +1,15 @@
+unit: {name: _is_fitted, kind: method, owner: Solution}
+cases:
+  - name: attribute name string ignores hook
+    call: {estimator: {$obj: {coef_: null, "__sklearn_is_fitted__()": false}}, attributes: coef_}
+    expect: {returns: true}
+  - name: list with any
+    call: {estimator: {$obj: {a_: 1}}, attributes: [a_, b_], all_or_any: {$ref: builtins.any}}
+    expect: {returns: true}
+  - {name: empty list, call: {estimator: {$obj: {}}, attributes: []}, expect: {returns: true}}
+  - name: hook result returned unchanged
+    call: {estimator: {$obj: {"__sklearn_is_fitted__()": ready}}}
+    expect: {returns: ready}
+  - {name: trailing underscore attribute, call: {estimator: {$obj: {coef_: 1}}}, expect: {returns: true}}
+  - {name: dunder and plain attributes only, call: {estimator: {$obj: {__hidden_: 1, ordinary: 2}}}, expect: {returns: false}}
+  - {name: no instance dict, call: {estimator: 1}, expect: {raises: TypeError}}

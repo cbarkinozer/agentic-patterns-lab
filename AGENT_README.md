@@ -8,6 +8,20 @@ history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **Specs in, IL v0.1, oracle check 13/13 (2026-12-28).** User's agent wrote the 30 template specs
+  (`spec_writing/specs/`, 131 examples it says it ran against the reference; its note
+  `spec_writing/VERIFICATION.md`; its driver was in /tmp and is not kept). My checks: template structure,
+  names and async flag OK on 30/30; flagged "copied" lines are interface values (messages, call
+  arguments), one local variable name leaks (cmd_sync_receipt). Oracle S2 (I translated 13 specs to IL
+  WITHOUT reading code, `experiments/spec_il_pilot/oracle_il/`, `scripts/score_oracle_il.py`): strict
+  13/13, mutants 55/82. Needed IL v0.1: `$obj` (plain object, only listed attributes), `$new` (real
+  object, e.g. io.BytesIO), `$instance` (passes isinstance), `$class` (stand-in class/exception for an
+  uninstalled module, kwargs become attributes), `{"m()": {$raises: ...}}`, `raises: {type, args}`,
+  `expect.match`, `$ref`/names resolve builtins and importable modules, patches create missing names
+  and parents. Bug fixed: `satisfies` re-built the call arguments, so checks on a passed object looked
+  at a copy; args are now bound once (`_il_args`). Int dict keys no longer crash. S2 prompt teaches the
+  new tags. Spec gap seen: L3 specs don't say HOW a dependency is called (query chains), so tests
+  must guess; a "dependency protocol" line may belong in the template.
 - **Spec-first arms ready (2026-12-28, not yet run; waiting for specs).** `patterns/spec_first/`:
   `APL_SPEC_ARM` = S0h (tier-A card) | S1 (template spec) -> model writes tests, both with
   HARNESS_LINE (patch via `_reference.<name>`, instance = `<name>.__self__`; facts the S2 compiler

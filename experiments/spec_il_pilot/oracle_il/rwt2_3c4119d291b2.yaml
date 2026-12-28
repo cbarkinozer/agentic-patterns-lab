@@ -1,0 +1,11 @@
+unit: {name: is_fsspec_url, kind: method, owner: Solution}
+dependencies:
+  - {name: _FSSPEC_URL_PATTERN, value: {$obj: {"match()": true}}}
+cases:
+  - {name: matched non-http url, call: {url: "s3://bucket/key"}, expect: {returns: true}}
+  - {name: http excluded, call: {url: "https://a"}, expect: {returns: false}}
+  - name: no match
+    dependencies: [{name: _FSSPEC_URL_PATTERN, value: {$obj: {"match()": null}}}]
+    call: {url: plain}
+    expect: {returns: false}
+  - {name: not a string, call: {url: null}, expect: {returns: false}}

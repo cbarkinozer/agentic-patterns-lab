@@ -44,6 +44,7 @@ state:                           # methods only: attributes of self before the c
 dependencies:                    # module-level names the unit uses, replaced in every case
   - {name: <dotted.name>, returns: <value>}     # a callable fake that returns <value>
   - {name: <dotted.name>, raises: <Exception>}  # a callable fake that raises
+  - {name: <dotted.name>, raises: {type: <Exception>, args: [<message>]}}
   - {name: <dotted.name>, side_effect: [<v1>, <v2>]}  # successive return values
   - {name: <dotted.name>, value: <value>}       # a constant or object replaced by <value>
   - {name: <dotted.name>, async: true, returns: <value>}  # an async callable fake
@@ -52,7 +53,7 @@ cases:
     state: {<attr>: <value>}               # optional, overrides state for this case
     dependencies: [<as above>]             # optional, overrides by name for this case
     call: {<param>: <value>}               # keyword arguments; {} for none
-    expect: {returns: <value>}             # or {raises: <ExceptionName>}
+    expect: {returns: <value>}             # or {raises: <ExceptionName>, match: "<message text>"}
                                            # or {returns_approx: <number>}
                                            # or {satisfies: "<expression using result and params>"}
     calls: [{name: <dependency>, called: true, with: {args: [<v>], kwargs: {<k>: <v>}}}]  # optional
@@ -65,8 +66,14 @@ properties:                                # optional; only rules true for every
 
 Values: YAML scalars, lists and mappings, plus
   {$tuple: [..]}  {$set: [..]}  {$bytes: "..."}
-  {$mock: {<attr>: <value>, "<method>()": <return value>}}   # an object with these attributes
+  {$obj: {<attr>: <value>, "<method>()": <return value>}}    # object with ONLY these attributes
+  {$mock: {<attr>: <value>, "<method>()": <return value>}}   # mock: any other attribute exists too
+  {"<method>()": {$raises: <Exception>}}                      # inside $obj/$mock: the method raises
+  {$new: {type: io.BytesIO, args: [..]}}                      # a real object, e.g. pathlib.Path
+  {$instance: <ClassName>}                                    # passes isinstance(x, ClassName)
   {$ref: <Name.MEMBER>}                                       # a name from the module, e.g. an enum member
+  A class or exception from a module that may not be installed: give it a stand-in first,
+  - {name: <ClassName>, value: {$class: {name: <ClassName>, base: Exception}}}   # or base: object
 Strategies: {int: [lo, hi]} {int: null} {float: [lo, hi]} {text: {max: 20}} {bool: null}
   {none: null} {just: <value>} {one_of: [<values>]} {any_of: [int, text, none]}
   {list: {of: <strategy>, max: 10}} {dict_of: {keys: <strategy>, values: <strategy>}}

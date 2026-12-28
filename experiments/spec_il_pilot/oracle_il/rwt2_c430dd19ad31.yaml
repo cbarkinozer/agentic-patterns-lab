@@ -1,0 +1,17 @@
+unit: {name: get_tool_call_visibility, kind: method, owner: Solution}
+dependencies:
+  - {name: DEFAULT_TOOL_CALL_VISIBILITY, value: default}
+  - {name: TOOL_CALL_VISIBILITY_MODES, value: {$set: [default, shown, hidden]}}
+  - {name: window_store.window_states, value: {w: {$obj: {tool_call_visibility: hidden}}}}
+cases:
+  - {name: stored mode, call: {window_id: w}, expect: {returns: hidden}}
+  - name: missing window
+    dependencies: [{name: window_store.window_states, value: {}}, {name: TOOL_CALL_VISIBILITY_MODES, value: {$set: [default]}}]
+    call: {window_id: w}
+    expect: {returns: default}
+  - name: invalid mode
+    dependencies:
+      - {name: window_store.window_states, value: {w: {$obj: {tool_call_visibility: invalid}}}}
+      - {name: TOOL_CALL_VISIBILITY_MODES, value: {$set: [default]}}
+    call: {window_id: w}
+    expect: {returns: default}

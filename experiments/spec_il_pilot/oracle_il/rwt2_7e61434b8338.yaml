@@ -1,0 +1,8 @@
+unit: {name: infer_filename, kind: method, owner: Solution}
+cases:
+  - {name: zip suffix removed, state: {buffer: {$obj: {filename: /a/data.csv.zip}}}, call: {}, expect: {returns: data.csv}}
+  - name: path object and case-sensitive suffix
+    state: {buffer: {$obj: {filename: {$new: {type: pathlib.Path, args: [/a/data.ZIP]}}}}}
+    call: {}
+    expect: {returns: data.ZIP}
+  - {name: not a path, state: {buffer: {$obj: {filename: null}}}, call: {}, expect: {returns: null}}

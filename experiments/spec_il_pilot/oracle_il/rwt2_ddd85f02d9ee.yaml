@@ -1,0 +1,25 @@
+unit: {name: isfile, kind: method, owner: Solution}
+dependencies:
+  - {name: LocalFileSystem, value: {$class: LocalFileSystem}}
+  - {name: _isdir, returns: false}
+cases:
+  - name: local fs delegates
+    call: {fs: {$instance: {type: LocalFileSystem, attrs: {"isfile()": true}}}, path: a}
+    expect: {returns: true}
+  - name: non-local directory is not a file
+    dependencies: [{name: _isdir, returns: true}]
+    call: {fs: {$obj: {}}, path: a}
+    expect: {returns: false}
+    calls: [{name: _isdir, with: {args: [{$obj: {}}, a]}}]
+  - {name: non-local non-directory is a file, call: {fs: {$obj: {}}, path: a}, expect: {returns: true}}
+  - name: missing path is not a file
+    dependencies: [{name: _isdir, raises: FileNotFoundError}]
+    call: {fs: {$obj: {}}, path: a}
+    expect: {returns: false}
+  - name: other errors propagate
+    dependencies: [{name: _isdir, raises: PermissionError}]
+    call: {fs: {$obj: {}}, path: a}
+    expect: {raises: PermissionError}
+  - name: local errors propagate
+    call: {fs: {$instance: {type: LocalFileSystem, attrs: {"isfile()": {$raises: FileNotFoundError}}}}, path: a}
+    expect: {raises: FileNotFoundError}

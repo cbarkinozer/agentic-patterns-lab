@@ -1,0 +1,17 @@
+unit: {name: from_dict, kind: method, owner: Solution}
+cases:
+  - name: missing mappings default to empty
+    state: {user_window_offsets: {1: [9]}, user_dir_favorites: {1: [/x]}}
+    call: {data: {}}
+    expect: {returns: null}
+    state_after: {user_window_offsets: {}, user_dir_favorites: {}}
+  - name: keys converted to int
+    call: {data: {user_window_offsets: {"7": [1, 2]}, user_dir_favorites: {"7": [/a]}}}
+    expect: {returns: null}
+    state_after: {user_window_offsets: {7: [1, 2]}, user_dir_favorites: {7: [/a]}}
+  - name: favorites failure keeps new offsets
+    state: {user_dir_favorites: {9: []}}
+    call: {data: {user_window_offsets: {"2": [3]}, user_dir_favorites: {bad: []}}}
+    expect: {raises: ValueError}
+    state_after: {user_window_offsets: {2: [3]}, user_dir_favorites: {9: []}}
+  - {name: none key, call: {data: {user_window_offsets: {null: []}}}, expect: {raises: TypeError}}

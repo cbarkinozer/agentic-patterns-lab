@@ -269,3 +269,94 @@ cases:
     with pytest.raises(SpecError, match="only one of"):
         parse_spec("unit: {name: f}\ndependencies: [{name: X, value: 1, returns: 2}]\n"
                    "cases: [{call: {}, expect: {returns: 1}}]")
+
+
+# --- v0.1 test doubles -------------------------------------------------------
+
+DOUBLES_REF = """
+import io
+from fake_vendor import LocalFS, VendorError, HTTPError
+
+def size_of(stream):
+    try:
+        return stream.fileno() * 10
+    except (AttributeError, OSError):
+        pos = stream.tell()
+        end = stream.seek(0, io.SEEK_END)
+        stream.seek(pos)
+        return end
+
+def kind(fs):
+    return "local" if isinstance(fs, LocalFS) else "remote"
+
+def fetch(client, key):
+    try:
+        return client.get(key)
+    except VendorError as exc:
+        raise HTTPError(code=503, detail=str(exc))
+
+def log_and_count(items):
+    audit.log(len(items))
+    return {i: str(i) for i in items}
+"""
+
+
+def test_obj_has_only_its_attributes_and_new_builds_real_objects():
+    spec = """
+unit: {name: size_of}
+cases:
+  - {name: descriptor, call: {stream: {$obj: {"fileno()": 4}}}, expect: {returns: 40}}
+  - name: fallback leaves the passed stream where it was
+    call: {stream: {$new: {type: io.BytesIO, args: [{$bytes: abcdef}]}}}
+    expect: {satisfies: "result == 6 and stream.tell() == 0"}
+  - name: method raises with arguments
+    call: {stream: {$obj: {"fileno()": {$raises: {type: ValueError, args: [closed]}}}}}
+    expect: {raises: ValueError, match: closed}
+"""
+    r = run(spec, DOUBLES_REF, "size_of")
+    assert r.passed and r.tests_total == 3, r.stdout_tail
+
+
+def test_class_stand_ins_for_uninstalled_modules():
+    spec = """
+unit: {name: kind}
+dependencies: [{name: LocalFS, value: {$class: LocalFS}}]
+cases:
+  - {name: instance passes isinstance, call: {fs: {$instance: LocalFS}}, expect: {returns: local}}
+  - {name: plain object does not, call: {fs: {$obj: {}}}, expect: {returns: remote}}
+"""
+    assert run(spec, DOUBLES_REF, "kind").passed
+    spec2 = """
+unit: {name: fetch}
+dependencies:
+  - {name: VendorError, value: {$class: {name: VendorError, base: Exception}}}
+  - {name: HTTPError, value: {$class: {name: HTTPError, base: Exception}}}
+cases:
+  - name: vendor error becomes http error
+    call: {client: {$obj: {"get()": {$raises: {type: VendorError, args: [down]}}}}, key: k}
+    expect: {raises: HTTPError}
+  - {name: value passes through, call: {client: {$obj: {"get()": 5}}, key: k}, expect: {returns: 5}}
+"""
+    r = run(spec2, DOUBLES_REF, "fetch")
+    assert r.passed and r.tests_total == 2, r.stdout_tail
+
+
+def test_missing_parent_names_and_int_keys():
+    spec = """
+unit: {name: log_and_count}
+dependencies: [{name: audit.log, returns: null}]
+cases:
+  - name: int keys
+    call: {items: [1, 2]}
+    expect: {returns: {1: "1", 2: "2"}}
+    calls: [{name: audit.log, with: {args: [2]}}]
+"""
+    r = run(spec, DOUBLES_REF, "log_and_count")
+    assert r.passed, r.stdout_tail
+
+
+def test_raises_tag_only_in_method_slots():
+    with pytest.raises(SpecError, match=r"\$raises only goes on"):
+        parse_spec("unit: {name: f}\ncases: [{call: {x: {$raises: ValueError}}, expect: {returns: 1}}]")
+    with pytest.raises(SpecError, match="only with raises"):
+        parse_spec("unit: {name: f}\ncases: [{call: {}, expect: {returns: 1, match: x}}]")
