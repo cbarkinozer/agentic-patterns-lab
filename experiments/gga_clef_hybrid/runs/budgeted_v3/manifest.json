@@ -15,9 +15,13 @@
   "input_hz": 5,
   "launch_helper": "off for all conditions",
   "warmup": "CLEF and all three supervisor protocols outside measured episodes",
-  "notebook_sha256": "2360ea8c718836e680adc3a7fe574afbc5d69d04ca8f9f32bac4ee98dbd9f303",
+  "notebook_sha256": "9e2acb24233da22d9dc48bb6744206fa30df49d4375262d01f64e60d843569be",
   "official_submissions": 0,
   "kernel": "cbarkinozer/gga-budget-aware-v3",
-  "kernel_version": 1,
-  "local_tests": "50/50 experiment tests and root gate passed; live-browser smoke used mocked models"
+  "kernel_version": 2,
+  "local_tests": "50/50 experiment tests and root gate passed; live-browser smoke used mocked models",
+  "notebook": "version2/notebook.ipynb",
+  "development_load_wait_minutes": 50,
+  "official_rerun_load_wait_minutes": 13.5,
+  "first_attempt": "failure-v1.json"
 }

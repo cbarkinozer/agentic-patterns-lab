@@ -32,6 +32,9 @@ history resets. Decisions live here; rationale and details live in the chat.
   leases, measured scheduling budgets and remaining-time/event-aware supervision. Frozen
   artifact/config at `experiments/gga_clef_hybrid/runs/budgeted_v3/`; 50 local experiment
   tests + root gate pass. No official submission; real outcome pending.
+  V3 attempt 1 timed out on checkpoint I/O before any game; attempt 2 is running,
+  with duplicate model precaching removed and longer development-only load wait.
+  Official rerun startup limit is unchanged. Frozen retry is under `version2/`.
 
 - **Q3 + Q1 pilot result (Vast RTX 4090, vLLM 0.36, LFM3-1.7B bf16, smoke 30, 2026-12-28; rows in
   `experiments/vast_2026-12-28/`).** Code arms, hidden tests solved: C0 paragraph 12/30, C2 template 12/30,

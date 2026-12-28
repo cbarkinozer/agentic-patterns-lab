@@ -131,7 +131,12 @@ separate `budgeted` arm; details in [BUDGETED.md](gga-skills/clef/BUDGETED.md).
 Exact uploaded source/configuration is frozen in `runs/budgeted_v3/`.
 
 Actual GPU job: https://www.kaggle.com/code/cbarkinozer/gga-budget-aware-v3,
-version 1, private, currently running. Thirty matched episodes: five games,
+version 2, private, currently running. Version 1 timed out before gameplay due
+to unusually slow checkpoint I/O (12/38 shards; about 56 s per large shard).
+The retry removes duplicate full-checkpoint precaching and extends ONLY the
+development wait to 50 minutes; official rerun keeps 13.5 minutes. It also
+enforces neutral input after a function lease expires, covered by a local test.
+Thirty matched episodes: five games,
 three arms (prompt/functions/budgeted), two seeds, 45 seconds, 20 FPS / 5 Hz.
 Automatic launch helpers are off in ALL arms. Real supervisor protocol checks
 and warmup precede measurements. No official submission; no local model load.

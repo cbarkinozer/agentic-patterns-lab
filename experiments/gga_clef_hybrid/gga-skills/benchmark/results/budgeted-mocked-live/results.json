@@ -5,9 +5,9 @@
       "game": "breakout",
       "seed": 0,
       "mode": "hybrid",
-      "duration_s": 8.04,
+      "duration_s": 8.076,
       "raw": {
-        "frames": 163,
+        "frames": 164,
         "progress": 0,
         "failures": 0,
         "returns": 0,
@@ -16,15 +16,15 @@
       "metric": "fraction of original bricks cleared",
       "proxy_index": 0.0,
       "ticks": 40,
-      "controller_hz": 4.98,
-      "game_fps": 20.02,
-      "max_tick_gap_s": 0.201,
-      "median_tick_work_s": 0.0488,
+      "controller_hz": 4.95,
+      "game_fps": 20.06,
+      "max_tick_gap_s": 0.202,
+      "median_tick_work_s": 0.0598,
       "ticks_while_coach_pending": 14,
       "events": [],
       "coach": [
         {
-          "latency_s": 0.402,
+          "latency_s": 0.404,
           "request": 1,
           "usage": {
             "mock": true
@@ -39,99 +39,99 @@
         "calls": 14,
         "events": [
           {
-            "latency_s": 0.025018625000000072,
+            "latency_s": 0.02752770800000004,
             "choice": "space",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.02501979199999993,
+            "latency_s": 0.029492209000000047,
             "choice": "space",
             "confidence": 0.5,
             "usage": {},
             "status": "superseded"
           },
           {
-            "latency_s": 0.022424458000000147,
+            "latency_s": 0.030021082999999837,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.024637291999999977,
+            "latency_s": 0.02254162500000012,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.025025459000000083,
+            "latency_s": 0.02742412500000002,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.0250213330000002,
+            "latency_s": 0.02262625000000007,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.025029916999999458,
+            "latency_s": 0.02848424999999999,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.02158158300000057,
+            "latency_s": 0.0300326670000004,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.025017000000000067,
+            "latency_s": 0.025631999999999877,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.02503337500000047,
+            "latency_s": 0.028994125000000537,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.023469624999999716,
+            "latency_s": 0.021174957999999577,
             "choice": "wait",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.02376945900000038,
+            "latency_s": 0.02596445800000069,
             "choice": "wait",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.024967999999999435,
+            "latency_s": 0.030010708999999913,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           }
         ],
-        "median_latency_s": 0.025017000000000067,
-        "p95_latency_s": 0.025031300199999863
+        "median_latency_s": 0.02752770800000004,
+        "p95_latency_s": 0.030025716600000064
       },
       "coach_model": "MOCK supervisor",
       "coach_backend": "local",
@@ -201,42 +201,42 @@
         },
         "recent_choices": [
           {
-            "latency_s": 0.02158158300000057,
+            "latency_s": 0.0300326670000004,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.025017000000000067,
+            "latency_s": 0.025631999999999877,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.02503337500000047,
+            "latency_s": 0.028994125000000537,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.023469624999999716,
+            "latency_s": 0.021174957999999577,
             "choice": "wait",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.02376945900000038,
+            "latency_s": 0.02596445800000069,
             "choice": "wait",
             "confidence": 0.5,
             "usage": {},
             "status": "accepted"
           },
           {
-            "latency_s": 0.024967999999999435,
+            "latency_s": 0.030010708999999913,
             "choice": "follow_ball",
             "confidence": 0.5,
             "usage": {},
@@ -245,7 +245,7 @@
         ],
         "recent_events": [
           {
-            "t": 0.40167395800000005,
+            "t": 0.4042303330000001,
             "event": "plan_applied",
             "version": 1
           }
@@ -282,18 +282,19 @@
           "function_executions": 25,
           "leases_granted": 9,
           "lease_ticks": 16,
+          "lease_expirations": 8,
           "lease_aborts": 1,
           "guard_rejections": 2,
           "wait_choices": 2
         },
         "budget": {
-          "remaining_s": 0.16,
+          "remaining_s": 0.13,
           "tick_ms": 200,
           "preview_budget_ms": 40,
           "tool_cost_ms": {
-            "follow_ball": 4.3
+            "follow_ball": 5.058
           },
-          "clef_median_ms": 24.99,
+          "clef_median_ms": 27.95,
           "lease_remaining_s": 0
         },
         "replan_reasons": [

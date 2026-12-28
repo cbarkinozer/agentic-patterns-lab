@@ -1,0 +1,9 @@
+{
+  "status": "ERROR",
+  "stage": "Qwen checkpoint loading before CLEF/gameplay",
+  "loaded_shards": 12,
+  "total_shards": 38,
+  "seconds_per_large_shard_approx": 56,
+  "gameplay_episodes": 0,
+  "conclusion": "No model-quality result; retry with reduced duplicate I/O and longer development-only wait."
+}

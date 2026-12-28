@@ -27,10 +27,12 @@ is a small JSON object of estimates, not verified reward or hidden state.
 
 A selected function can run on fresh pixels during its short lease without
 another CLEF inference on each tick. Guard failure, scene change or function
-failure interrupts it. After the lease, CLEF chooses again. The existing input
-staleness lease (2 s) still bounds how long a prior held input can persist while
-a new model decision is pending; the function lease is not a hard neutral-input
-deadline. Counters distinguish model calls, function execution and leased ticks.
+failure interrupts it. At the first control tick after expiry, held inputs are
+released until CLEF grants another choice; a local test covers this boundary.
+The existing input staleness lease (2 s) also bounds raw actions while a new
+model decision is pending. These checks run on the observation cadence, not an
+independent hard real-time timer. Counters distinguish model calls, function
+execution and leased ticks.
 
 The preview scheduler has a 40 ms scheduling budget and rotates candidate order.
 It cannot preempt an already executing function; original compiler execution
@@ -69,3 +71,10 @@ Local tests use the original compiler/pixel API with mocked models. The
 eight-second live-browser smoke was also mocked and is not model-quality data.
 Its 40 control ticks included 25 actual function calls and 16 leased ticks with
 14 mock decision requests, demonstrating the execution path only.
+
+The first GPU attempt timed out before gameplay: only 12/38 Qwen checkpoint
+shards loaded during the original 13.5-minute preparation window. The retry
+disables redundant whole-checkpoint precaching and allows 50 minutes only for
+non-rerun development preparation, with progress logging. The official rerun
+limit remains 13.5 minutes before serving. A slow experimental load does not
+prove the configuration can meet the official startup deadline.

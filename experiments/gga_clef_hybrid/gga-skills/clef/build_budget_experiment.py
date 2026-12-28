@@ -24,6 +24,24 @@ def build(seconds=45,seeds=(0,1)):
     files['clef/budgeted.py']=(ROOT/'clef/budgeted.py').read_text()
     for cell in notebook['cells']:
         source=''.join(cell['source'])
+        if cell['cell_type']=='code' and 'SERVE_AT_S = 13.5 * 60' in source:
+            source=source.replace('SERVE_AT_S = 13.5 * 60',
+                                  'SERVE_AT_S = (13.5 if RERUN else 50) * 60')
+        if cell['cell_type']=='code' and 'threading.Thread(target=precache' in source:
+            source=source.replace('threading.Thread(target=precache, args=(str(FLASH_MODEL_DIR),),\n                     kwargs={"threads": 8}, daemon=True).start()',
+                                  'print("Using loader one-shard lookahead; duplicate whole-checkpoint precache disabled.")')
+        if cell['cell_type']=='code' and '# Keep CLEF in the notebook process' in source:
+            source=source.replace('MANAGER.wait_until(SERVE_AT_S)', '''last_progress=0
+while time.time()-NOTEBOOK_START_TIME<SERVE_AT_S and not MANAGER.ready():
+    elapsed=time.time()-NOTEBOOK_START_TIME
+    if elapsed-last_progress>=30:
+        print('MODEL_LOAD_PROGRESS',round(elapsed,1),flush=True)
+        show_log_tail(700)
+        sys.stdout.flush()
+        last_progress=elapsed
+    if FLASH_PROC is not None and FLASH_PROC.poll() is not None and MANAGER.relaunches>=2:
+        raise RuntimeError('Model process repeatedly exited; inspect serve.log')
+    time.sleep(2)''')
         if cell['cell_type']=='code' and 'HYBRID_FILES=json.loads(' in source:
             # Replace only the package literal; preserve GPU setup and attribution.
             tree=ast.parse(source)

@@ -166,6 +166,8 @@ class BudgetedPlayer(HybridPlayer):
         self.history=deque(maxlen=12)
         self.previous_view=None; self.last_scene_change=-100
         self.preview_cursor=0
+        self.neutral_until_choice=False
+        self.last_option=None
 
     def set_budget(self,remaining_s,episode_s):
         self.remaining_s=max(0,float(remaining_s)); self.episode_s=episode_s
@@ -184,6 +186,7 @@ class BudgetedPlayer(HybridPlayer):
             self.contracts,self.guards=contracts,guards
             self.stable={}; self.lease_name=None; self.lease_until=0
             self.replan_reasons.clear()
+            self.neutral_until_choice=True; self.last_option=None
 
     def _guard(self,name,checks,current,old,now):
         evidence=[]
@@ -266,6 +269,7 @@ class BudgetedPlayer(HybridPlayer):
         if self.lease_name and now-self.last_scene_change<=0.4:
             self.counts['lease_aborts']+=1
             self.lease_name=None; self.lease_until=0
+            self.neutral_until_choice=True
             return 'wait 100'
         if self.lease_name and now<self.lease_until and self.lease_name in by_name and now-self.last_scene_change>0.4:
             ready,_=self._guard(self.lease_name,self.guards.get(self.lease_name,[]),current,old,now)
@@ -275,8 +279,12 @@ class BudgetedPlayer(HybridPlayer):
                 return command
             self.counts['lease_aborts']+=1
             self.lease_name=None; self.lease_until=0
+            self.neutral_until_choice=True
             self.replan_reasons.add('guard_or_function_handback')
             return 'wait 100'
+        if self.lease_name is not None:
+            self.counts['lease_expirations']+=1
+            self.neutral_until_choice=True
         self.lease_name=None
         started=time.perf_counter()
         actions={'wait':('wait','Release inputs when evidence is missing or no action applies.')}
@@ -304,6 +312,8 @@ class BudgetedPlayer(HybridPlayer):
                 compact[name]={'input':command,'guarded':bool(evidence),'hints':json.dumps(features)[:240]}
             elif not ready:self.counts['guard_rejections']+=1
         self.observations=observations
+        if self.last_option and self.last_option not in actions:
+            self.neutral_until_choice=True
         if len(actions)==1:self.replan_reasons.add('no_available_tools')
         context={'candidates':compact,'budget':self.budget(now)}
         self.decision.set_policy(actions,self.plan['instructions'] if self.plan else '',context,self.version)
@@ -314,10 +324,11 @@ class BudgetedPlayer(HybridPlayer):
             return 'wait 100'
         if chosen is None:
             self.decision.request(now,frames)
-            return 'wait 100' if now-self.last_selected_at>self.decision.max_age else None
+            return 'wait 100' if self.neutral_until_choice or now-self.last_selected_at>self.decision.max_age else None
         self.last_selected_at=now
         if chosen in ('wait','wait 100'):
             self.counts['wait_choices']+=1
+            self.last_option=None
             self.decision.request(now,frames)
             return 'wait 100'
         if chosen not in actions:
@@ -325,6 +336,8 @@ class BudgetedPlayer(HybridPlayer):
             self.decision.request(now,frames)
             return 'wait 100'
         command=self._execute(by_name[chosen],view,previous,now,tracker)
+        self.neutral_until_choice=command is None
+        self.last_option=chosen if command is not None else None
         if command is not None:
             lease=self.contracts.get(chosen,{}).get('lease_s',0)
             if chosen in self.functions and lease>0 and now-self.last_scene_change>0.4:

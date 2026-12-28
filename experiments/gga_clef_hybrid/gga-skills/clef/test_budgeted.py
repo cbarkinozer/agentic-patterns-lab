@@ -91,6 +91,8 @@ class BudgetedTest(unittest.TestCase):
         self.assertEqual(self.player.decision.calls,1)
         self.assertEqual(self.player.counts['lease_ticks'],2)
         self.assertNotIn('contracts',self.requests[0]['state']['function_observations'])
+        self.assertEqual(self.player.step(1,self.frames,self.view,self.view),'wait 100')
+        self.assertEqual(self.player.counts['lease_expirations'],1)
 
     def test_guard_loss_interrupts_lease_and_scene_cut_releases(self):
         tool=option();tool['guards']=[{'kind':'visible','rgb':[200,40,40]}]
@@ -127,6 +129,9 @@ class BudgetedTest(unittest.TestCase):
         self.assertIn("'--launch-helper','off'",experiment)
         self.assertIn("('budgeted','hybrid','budgeted')",experiment)
         self.assertIn('EXPERIMENT_SEEDS=[0, 1]',experiment)
+        all_code='\n'.join(''.join(c['source']) for c in notebook['cells'] if c['cell_type']=='code')
+        self.assertTrue('(13.5 if RERUN else 50) * 60' in all_code,'experimental wait differs; rerun retains strict limit')
+        self.assertFalse('threading.Thread(target=precache' in all_code,'duplicate whole-checkpoint prefetch must be absent')
 
     def test_legacy_supervisor_payload_is_byte_identical_to_frozen_v2(self):
         frozen=json.loads((ROOT.parent/'runs/co_resident_v2/notebook.ipynb').read_text())
