@@ -11,7 +11,7 @@ dependencies = [
     "anthropic>=2.21.0",
     "langfuse>=5.3.0",
     "langgraph>=1.3.3",
-    "mlx-lm>=0.32.2",
+    "mlx-lm>=0.32.2; sys_platform == 'darwin'",
     "pydantic>=2.9",
     "pytest-cov>=7.1.0",
     "pyyaml>=6.0.4",
@@ -38,7 +38,7 @@ mlx-lm = { git = "https://github.com/techwritescode/mlx-lm", rev = "add-lfm3" }
 # ratchet mode: today's findings are recorded, only NEW ones fail the gate.
 [tool.ruff]
 line-length = 100
-extend-exclude = ["mutants", "langfuse", "experiments"]
+extend-exclude = ["mutants", "langfuse", "experiments", "colab"]  # colab: runbook notebooks
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PTH", "ANN"]

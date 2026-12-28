@@ -12,10 +12,11 @@ from pathlib import Path
 
 from agentic_patterns_lab.core.schemas import ContextTier
 
-DATASET_PATH = Path(
+DATASET_PATH = Path(os.environ.get(
+    "APL_DATASET_PATH",  # set on machines other than the lab Mac (e.g. Colab)
     "/Users/cbarkinozer/Documents/GitHub/slm_test_generation/TestEval/data/"
-    "realworld-py-v2-tier-B.jsonl"
-)
+    "realworld-py-v2-tier-B.jsonl",
+))
 TIERS: tuple[ContextTier, ...] = ("A", "B", "C")
 
 # APL_MODEL selects which checkpoint + sampling profile to run (one variable at a
@@ -33,6 +34,19 @@ MODEL_PROFILES = {
         "backend": "mlx",
         "precision": "bf16",
         # LFM3 model card's "general (chat, tools, agents, coding)" profile
+        "kwargs": {
+            "temperature": 0.1,
+            "top_k": 50,
+            "top_p": 1.0,
+            "repetition_penalty": 1.1,
+        },
+    },
+    # 2026-12-28: LFM3 1.7B on a CUDA/GGUF server (vLLM or llama-server), for Colab.
+    # Same sampling profile as lfm3-1.7b; results are NOT comparable with the MLX runs.
+    "lfm3-1.7b-oai": {
+        "checkpoint": os.environ.get("APL_OAI_MODEL", "LiquidAI/LFM3-1.7B"),
+        "backend": "openai",
+        "precision": os.environ.get("APL_OAI_PRECISION", "fp16"),
         "kwargs": {
             "temperature": 0.1,
             "top_k": 50,
@@ -92,6 +106,10 @@ def build_provider(profile: dict):
         from agentic_patterns_lab.providers.mlx_provider import MLXProvider
 
         return MLXProvider(profile["checkpoint"])
+    if backend == "openai":
+        from agentic_patterns_lab.providers.openai_compat_provider import OpenAICompatProvider
+
+        return OpenAICompatProvider(profile["checkpoint"])
     if backend == "api":
         from agentic_patterns_lab.providers.anthropic_provider import AnthropicProvider
 

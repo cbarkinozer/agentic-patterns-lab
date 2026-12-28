@@ -8,6 +8,24 @@ history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **Q3 code-generation experiment built (user, 2026-12-28): the REAL research question.** User: goal is
+  reliable/accurate SLM vibe coding in Python; does plain paragraph -> code (or TDD) improve when the
+  request is template English -> IL -> unit tests -> code in a fixed format (contracts in docstrings)?
+  Only big effects matter (20-30%, not 3-5%). Arms (`patterns/spec_first/codegen.py`, runner
+  `run_codegen.py`, APL_CODE_ARM): C0 paragraph->code, C1 paragraph->own tests->code fixed against them,
+  C2 template->code, C3 template->IL->compiled tests->code fixed against them (invalid IL after 1
+  validator round -> C2-style single shot, il_valid=False), C3k = C3 + pre:/post: docstring contracts.
+  Same information and same module skeleton (focal body replaced by `...`) in every arm. Grading:
+  `scripts/score_codegen.py` splices the method into the real module and runs HIDDEN Spec IL tests
+  (`codegen_inputs/hidden/`, to be written by the user's agent from the code, different values from
+  the spec examples, only spec-stated interface) + paired sign test. Paragraph versions
+  (`codegen_inputs/paragraphs/`) also come from the agent; its prompt: `codegen_inputs/PROMPT.md`.
+  Splice validated: reference method round-trips AST-identical on 30/30 smoke tasks; oracle tests pass
+  13/13 on spliced modules. Backend for free Colab (user: "not MLX; CUDA, else GGUF"):
+  `providers/openai_compat_provider.py` (vLLM or llama-server, stdlib HTTP), profile `lfm3-1.7b-oai`
+  (`LiquidAI/LFM3-1.7B`, transformers-format, open; GGUF repo has F16/Q8_0), `APL_DATASET_PATH`
+  env override, mlx-lm marked darwin-only, notebook `colab/spec_il_codegen.ipynb` (generation on Colab
+  straight to Drive, grading on the Mac). Colab numbers are NOT comparable with MLX runs.
 - **Specs in, IL v0.1, oracle check 13/13 (2026-12-28).** User's agent wrote the 30 template specs
   (`spec_writing/specs/`, 131 examples it says it ran against the reference; its note
   `spec_writing/VERIFICATION.md`; its driver was in /tmp and is not kept). My checks: template structure,

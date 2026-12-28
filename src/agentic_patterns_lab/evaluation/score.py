@@ -26,10 +26,7 @@ from agentic_patterns_lab.evaluation.oracle_taxonomy import best_oracle_class, c
 from agentic_patterns_lab.evaluation.sandbox import extract_code_block, run_generated_test
 from agentic_patterns_lab.evaluation.test_smells import SMELL_NAMES, analyze_test_code
 
-DATASET_PATH = Path(
-    "/Users/cbarkinozer/Documents/GitHub/slm_test_generation/TestEval/data/"
-    "realworld-py-v2-tier-B.jsonl"
-)
+from agentic_patterns_lab.domains.unit_test_generation.experiment_config import DATASET_PATH
 EXCLUDED_TASKS_PATH = (
     Path(__file__).resolve().parent.parent
     / "domains" / "unit_test_generation" / "excluded_tasks.json"
