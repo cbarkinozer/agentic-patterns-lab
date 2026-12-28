@@ -36,6 +36,12 @@ history resets. Decisions live here; rationale and details live in the chat.
   with duplicate model precaching removed and longer development-only load wait.
   Official rerun startup limit is unchanged. Frozen retry is under `version2/`.
 
+- **SANDBOX PATH BUG on Vast -> fix-loop arms C1/C3/C3k INVALID, rerun running (2026-12-28).** The sandbox
+  exec'd `pytest` via PATH; on Vast the unactivated venv left system `/usr/local/bin/pytest` first, so every
+  in-loop test run failed with empty output (`loop_passed=True` 0/81 rows): the loop arms got 2 blind
+  rewrites, not test feedback. Single-shot arms, Q1 arms and all hidden-test grading (done on the Mac) are
+  valid. Fix: `sys.executable -m pytest` + regression test in `tests/test_sandbox.py`. Rerun labels
+  `code<arm>fix[sN]`, 3 seeds, `/workspace/queue3.sh`. Full write-up: `experiments/spec_il_pilot/REPORT.md`.
 - **Contract without IL + 3 seeds (user, 2026-12-28: "try paragraph/template + contract without IL").**
   New arms C0k / C2k = C0 / C2 single shot + only the CONTRACT_LINE (no IL, no tests). Seeds default, 1, 2
   (APL_SEED -> request seed), same Vast setup. Solved per seed, pooled /90: C0 12,10,10 = 36%; C0k 13,12,10

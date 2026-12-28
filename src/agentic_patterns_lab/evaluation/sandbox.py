@@ -420,7 +420,10 @@ def run_generated_test(
                 [
                     sys.executable, "-I", "-c", _LIMITED_EXEC,
                     str(SANDBOX_TIMEOUT_SECONDS), str(_SANDBOX_MEM_BYTES),
-                    "pytest", "test_generated.py", "-q", "--no-header", "-p", "no:cacheprovider",
+                    # this interpreter's pytest, not whatever `pytest` is first on PATH: on Vast
+                    # (2026-12-28) PATH had a system pytest without pytest-cov, so every in-loop
+                    # run failed with empty stdout and the C1/C3/C3k fix loops never saw a pass
+                    sys.executable, "-m", "pytest", "test_generated.py", "-q", "--no-header", "-p", "no:cacheprovider",
                     "--cov=_reference", "--cov-report=json:coverage.json",
                 ],
                 cwd=tmp_path,

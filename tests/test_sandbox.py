@@ -316,3 +316,11 @@ def test_bad():
     result = run_generated_test(mixed, SOLUTION_WRAPPED_SOURCE, "add")
     assert result.passed is False
     assert (result.tests_passed, result.tests_total) == (1, 2)
+
+
+def test_uses_this_interpreters_pytest_not_the_one_on_path(monkeypatch) -> None:
+    # Vast 2026-12-28: an unactivated venv left a system pytest (no pytest-cov) first on
+    # PATH, so every sandbox run failed with empty output. PATH must not matter.
+    monkeypatch.setenv("PATH", "/nonexistent")
+    result = run_generated_test(PASSING_TEST, BARE_FUNCTION_SOURCE, "add")
+    assert result.passed, result.stdout_tail

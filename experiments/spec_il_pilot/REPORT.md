@@ -1,0 +1,149 @@
+# Spec IL pilot — report (2026-12-28)
+
+One place for the hypotheses, setup, results, observations and conclusions of the spec-first pilot,
+so the work can be picked up later. Raw rows, logs and graders are under
+`experiments/vast_2026-12-28/`; the inputs are under `experiments/spec_il_pilot/`.
+
+## Research goal (user)
+
+Make Python vibe coding with small language models (SLMs) more reliable and accurate. If something
+works with an SLM, it is then pushed down to the smallest model that keeps it. Later the approach
+should carry over to .NET, Java and C++. **Only large effects count: 20-30 points, not 3-5.**
+
+## Hypotheses
+
+| id | Hypothesis | Arms that test it |
+|---|---|---|
+| H1 | A controlled-English **template** spec gives better code than a free **paragraph** with the same facts. | C2 vs C0 |
+| H2 | Asking for **pre:/post: contracts** in the docstring (PEP 316 style) makes the model write more correct code, even without IL or tests. | C0k vs C0, C2k vs C2 |
+| H3 | Template → model-written **Spec IL** → deterministically compiled tests → code **fixed against those tests** beats a single shot. | C3 vs C2, C3k vs C2k |
+| H4 | The model writing its **own tests** from the paragraph and fixing against them (plain TDD) beats a single shot. | C1 vs C0 |
+| H5 (Q1) | For **test generation**, model writes IL → compiler makes pytest (S2) beats the model writing pytest directly from the spec (S1) or from the task card (S0h). | S2 vs S1 vs S0h |
+
+## Setup
+
+- **Tasks:** the lab's smoke sample, 30 real-world Python methods (tier B dataset,
+  `realworld-py-v2-tier-B.jsonl`), levels L0-L3 (8/8/7/7).
+- **Inputs, same facts in every arm:** template specs in `spec_writing/specs/` (written by the user's
+  Sonnet agent, checked against the reference); paragraphs in `codegen_inputs/paragraphs/`
+  (`scripts/render_paragraphs.py`, deterministic template → prose). Every code arm also gets the
+  same module skeleton (focal body replaced by `...`).
+- **Arms** (`src/agentic_patterns_lab/patterns/spec_first/codegen.py`):
+  - C0 paragraph → code, single shot. C0k = C0 + `CONTRACT_LINE`.
+  - C2 template → code, single shot. C2k = C2 + `CONTRACT_LINE`.
+  - C1 paragraph → model's own tests → code → up to 2 fix rounds against those tests.
+  - C3 template → IL (1 validator repair round) → compiled tests → code → up to 2 fix rounds.
+    Invalid IL falls back to a C2-style single shot (`il_valid=False`).
+  - C3k = C3 + `CONTRACT_LINE`.
+  - The k arms differ from their base only by that one line (test
+    `test_c0k_c2k_are_c0_c2_plus_only_the_contract_line`).
+- **Grading:** `scripts/score_codegen.py` splices the generated method into the real module and runs
+  **hidden** Spec IL tests (`codegen_inputs/hidden/`, 30 files written from the reference code with
+  other values than the spec examples, all pass on the reference). Solved = every hidden test passes
+  and the focal method actually ran. Paired sign test between arms on the same tasks.
+- **Model / backend:** LFM3-1.7B (`LiquidAI/LFM3-1.7B`, bf16) on vLLM 0.36.0, torch 2.14 cu130,
+  rented Vast.ai RTX 4090 24 GB (`--max-model-len 32768 --max-num-seqs 32 --seed 0`), 30 workers,
+  16384 max tokens per call. The model emits reasoning before the answer. Scripts and server log:
+  `experiments/vast_2026-12-28/remote/`. **Not comparable with the lab's Mac MLX runs** (different
+  backend and sampling).
+- **Seeds:** "default" = no `APL_SEED` (request seed from the default config); s1, s2 = `APL_SEED=1/2`.
+
+## Results
+
+### Single-shot arms (valid)
+
+Hidden tests solved, out of 30 per seed:
+
+| Arm | default | s1 | s2 | pooled /90 |
+|---|---|---|---|---|
+| C0 paragraph | 12 | 10 | 10 | 32 (36%) |
+| C0k paragraph + contract | 13 | 12 | 10 | 35 (39%) |
+| C2 template | 12 | 14 | 10 | 36 (40%) |
+| C2k template + contract | 11 | 10 | 11 | 32 (36%) |
+
+Paired over 90 task attempts (same seed, same task):
+- **C0k vs C0:** +7 / −4, net +3%, p=0.55.
+- **C2k vs C2:** +9 / −13, net −4%, p=0.52.
+- **C2 vs C0:** +13 / −9, net +4%, p=0.52.
+- **C2k vs C0:** +8 / −8.
+
+### Fix-loop arms, first runs (INVALID, kept as evidence)
+
+| Arm | default | s1 | s2 |
+|---|---|---|---|
+| C1 | 12 | – | – |
+| C3 | 11 | – | – |
+| C3k | 16 | 13 | 9 |
+
+**These runs did not test H3/H4.** On the Vast machine the sandbox started `pytest` through PATH
+(`os.execvp("pytest")`). The venv was not activated, so PATH had the system `/usr/local/bin/pytest`
+(no lab deps, no pytest-cov). Every in-loop test run failed with empty output: `loop_passed=True`
+appears 0 times in 81 C1/C3/C3k rows, and every round reason is `test_failed` with no test counts.
+So the model always got "failed" with an empty failure text and did two blind repair rounds. A row
+that passes its loop tests locally (4/4) failed the same way on Vast; with the venv on PATH it passed.
+Hidden-test grading ran on the Mac, so the scores are right — but the arms measured "generate + 2
+blind rewrites", not "fix against tests".
+
+**Fix:** `src/agentic_patterns_lab/evaluation/sandbox.py` now runs `sys.executable -m pytest`.
+Regression test: `tests/test_sandbox.py::test_uses_this_interpreters_pytest_not_the_one_on_path`
+(PATH set to `/nonexistent`; it fails without the fix). Rerun rows are labelled `code<arm>fix[sN]`.
+
+### Fix-loop arms, rerun after the fix
+
+RERUN_PLACEHOLDER
+
+### Q1 test generation (strict Pass@1, call contract on)
+
+| Arm | Pass@1 /30 | Notes |
+|---|---|---|
+| S0h (task card → pytest) | 5 | |
+| S1 (template spec → pytest) | 3 | 6 rows hit the token cap |
+| S2 (template spec → IL → compiled pytest) | 1 | 16/30 valid IL, 17 hit the 16384 token cap |
+
+These arms do not use the sandbox during generation; scoring ran on the Mac, so they are valid.
+
+## Observations
+
+- **The 1.7B model thinks a lot.** A single-shot answer needs a median of about 8-11k generated
+  tokens. 2-8 of 30 single-shot rows hit the 16384 cap per run (C0 7, C2k s1 8). IL arms need a
+  median of about 43-47k tokens over about 3.7 calls.
+- **IL is the weak link.** Only 11-17 of 30 IL documents are valid after one validator repair round
+  (C3k s1: 11/30). For test generation, S2 hits the token cap on 17/30.
+- **The contract line adds length, not correctness.** k arms generate about 1-2k more tokens per row;
+  no consistent change in solved count.
+- **Seed noise is about ±3-4 tasks out of 30** (C3k ranged 16 → 9; C2 14 → 10). One run of 30 cannot
+  show anything below about 25 points; the first run's C3k "+13%" was such noise.
+- **Solved by at least one of 3 seeds:** C0 14, C0k 15, C2 16, C2k 16, C3k(invalid) 17 of 30. About half
+  the tasks are never solved by any arm or seed: a ceiling of this model, not of the prompt format.
+- **Harness lesson:** never rely on PATH inside the sandbox; check `loop_passed` counts before trusting
+  a fix-loop arm. A loop arm with 0 passes is a red flag.
+- **Ops lesson:** before using the Mac GPU, check all heavy processes; the user's media pipeline was
+  running. Vast instance: `/workspace` is not persistent; pull everything before destroying.
+
+## Conclusions so far
+
+1. **H1 (template vs paragraph): not supported** at the size that matters. +4%, p=0.52.
+2. **H2 (contracts without IL): not supported.** +3% with a paragraph, −4% with a template.
+3. **H5 (IL for test generation): rejected for this model.** S2 1/30 vs S1 3/30 vs S0h 5/30; IL makes
+   it worse, mainly through invalid IL and token-cap hits.
+4. **H3/H4 (fix against tests): open until the rerun.** See the rerun section.
+5. For this 1.7B model, the input format (paragraph, template, contract, IL) moves correctness by a
+   few points at most; all valid single-shot arms sit at 36-40%.
+
+## Next ideas (not decided)
+
+- Same arms with a stronger 7-8B model: if the method works there, step down in size.
+- Higher token cap or a no-reasoning mode, to separate "can't" from "ran out of tokens".
+- More hidden tests (beyond the 30 smoke tasks) for a bigger sample; at n=30 per run only very large
+  effects show up.
+- A smaller, more learnable IL (fewer tags), since IL validity is the bottleneck.
+
+## Files
+
+- `experiments/vast_2026-12-28/*.jsonl` — every generated row (prompt tokens, raw texts, reasoning,
+  IL, loop tests, rounds). `*.verdicts.jsonl` — Q1 sandbox verdicts.
+- `experiments/vast_2026-12-28/per_task.csv` — one line per (run, task): solved, reason, hidden pass
+  fraction, IL validity, rounds, tokens, finish reason. `summary.txt` — per-run grader output.
+- `experiments/vast_2026-12-28/grade_all.py` (writes the two files above), `pool_seeds.py` (pooled
+  and paired numbers). Run both from the repo root with `PYTHONPATH=src`.
+- `experiments/vast_2026-12-28/queue*.log`, `remote/` — run logs, queue scripts, vLLM log, setup.

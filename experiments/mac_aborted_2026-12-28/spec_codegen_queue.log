@@ -1,0 +1,5 @@
+=== 12:22:05 arm C0
+arm=C0 model=lfm3-1.7b sample=smoke rounds=2 il_repairs=1: 30 tasks, 0 done -> experiments/codec0_lfm3-1.7b_smoke.jsonl
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 4649.54it/s]
+parallel: 5 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=C0 calls=1 il_valid=None wall=211.6s
