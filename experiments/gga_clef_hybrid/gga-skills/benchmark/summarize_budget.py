@@ -32,19 +32,21 @@ def summarize(source,destination):
         lines.append('| '+game+' | '+' | '.join(values)+' |')
     lines+=['\nBreakout progress is bricks, Pong is returns, Snake is best apples in one life.\n',
             '## Paired directional outcomes\n',
-            'An improvement requires at least as much progress AND no more failures, '
-            'with one strict improvement. Regression is the reverse. Other changes '
-            'are tradeoffs. Counts are descriptive; two seeds/five related examples '
-            'do not establish significance or held-out-game generalization.\n']
+            'Progress is the primary outcome. Fewer failures are secondary: an '
+            'agent that never launches and makes zero progress must not be called '
+            'better for avoiding deaths. Counts are descriptive; two seeds/five '
+            'related examples do not establish significance or generalization.\n']
     for reference in ('prompt','functions'):
         outcomes=collections.Counter()
         for key in keys:
             old=indexes[reference][key]['raw'];new=indexes['budgeted'][key]['raw']
             p=new['progress']-old['progress'];f=new['failures']-old['failures']
-            result=('tie' if p==f==0 else 'improvement' if p>=0 and f<=0 else
-                    'regression' if p<=0 and f>=0 else 'tradeoff')
+            result='progress_gain' if p>0 else 'progress_loss' if p<0 else 'equal_progress'
             outcomes[result]+=1
-        lines.append('- Budgeted versus '+reference+': '+', '.join(str(outcomes[k])+' '+k for k in ('improvement','regression','tradeoff','tie'))+'.')
+            if p==0 and new['progress']>0 and f<0:outcomes['fewer_failures_at_equal_positive_progress']+=1
+            if p==0 and new['progress']==0:outcomes['zero_progress_both']+=1
+        lines.append('- Budgeted versus '+reference+': '+', '.join(str(outcomes[k])+' '+k for k in
+                     ('progress_gain','progress_loss','equal_progress','fewer_failures_at_equal_positive_progress','zero_progress_both'))+'.')
     lines+=['\n## Cost, latency and execution\n',
             '| Arm | Coach calls | Failed replies / plans | CLEF calls | Median episode CLEF latency (ms) | Largest tick gap (s) |',
             '| --- | ---: | ---: | ---: | ---: | ---: |']

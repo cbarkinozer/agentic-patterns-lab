@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "complete",
   "model_compute": "Kaggle RTX Pro 6000 only; no local model inference",
   "conditions": [
     "prompt",
@@ -23,5 +23,9 @@
   "notebook": "version2/notebook.ipynb",
   "development_load_wait_minutes": 50,
   "official_rerun_load_wait_minutes": 13.5,
-  "first_attempt": "failure-v1.json"
+  "first_attempt": "failure-v1.json",
+  "results": "version2/results.json",
+  "summary": "version2/RESULTS.md",
+  "results_sha256": "e17b482bd3e36a1738c274841ffd9e7d61083274eaf85ad985d796b22f35bf9f",
+  "evaluation": "Exploratory: two different seeds, no fixed-seed repeated runs; no official score"
 }

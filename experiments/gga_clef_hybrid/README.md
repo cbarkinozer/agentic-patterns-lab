@@ -67,3 +67,8 @@ with the complete starting agent before spending an official submission.
 
 Kaggle notebook commits do not consume a competition submission. No official
 submission or public Kaggle notebook publication has been made for this work.
+
+The completed [V3 comparison](runs/budgeted_v3/version2/RESULTS.md) reduced
+model calls but did not show a general progress improvement. It is exploratory:
+two different seeds do not measure repeat variance at a fixed seed. Confirmation
+requires at least three independent repeats per fixed game/seed/configuration.

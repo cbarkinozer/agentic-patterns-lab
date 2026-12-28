@@ -1335,3 +1335,14 @@ shape validator accesses `.replace` before its `typing.Any` identity check; and
 `_is_fitted` may return a non-bool hook result. Conclusion: outputs are ready for
 human review before S1/S2 with lfm3; comparative benchmark conclusions remain open.
 Only Markdown artifacts changed, with no repository code or contract edits.
+
+## 2026-12-28 — GGA budget-aware V3 results
+
+Real Qwen + CLEF Kaggle GPU comparison completed, 30 episodes, three arms,
+five example games and two seeds. Budgeted versus legacy functions: 1 progress
+gain, 4 losses, 5 ties; model calls declined but no general quality improvement.
+Raw data/report: experiments/gga_clef_hybrid/runs/budgeted_v3/version2/.
+No official submission or reproduced 0.429. User highlighted nondeterminism:
+two seeds are not repeated runs. Future confirmation requires >=3 repeats per
+fixed game/seed/arm and mean/spread plus paired differences, not Pass@3 or
+best-of-three. All model compute stayed on Kaggle; local CPU only.

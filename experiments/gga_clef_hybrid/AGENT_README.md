@@ -131,7 +131,7 @@ separate `budgeted` arm; details in [BUDGETED.md](gga-skills/clef/BUDGETED.md).
 Exact uploaded source/configuration is frozen in `runs/budgeted_v3/`.
 
 Actual GPU job: https://www.kaggle.com/code/cbarkinozer/gga-budget-aware-v3,
-version 2, private, currently running. Version 1 timed out before gameplay due
+version 2, private, completed. Version 1 timed out before gameplay due
 to unusually slow checkpoint I/O (12/38 shards; about 56 s per large shard).
 The retry removes duplicate full-checkpoint precaching and extends ONLY the
 development wait to 50 minutes; official rerun keeps 13.5 minutes. It also
@@ -150,10 +150,21 @@ isolated. The old supervisor request matches frozen v2 byte-for-byte in a test.
 
 Validation: 50 experiment tests pass (17 skills, 25 CLEF/hybrid, 8 benchmark),
 root gate passes, mocked eight-second browser smoke exercises leased execution.
-Do not substitute that mock result for real GPU outcomes. Wait for the actual
-run, examine errors/selection/latency and compare paired game/seed outcomes.
+Do not substitute that mock result for real GPU outcomes. Real outcomes and
+raw data are archived in runs/budgeted_v3/version2/.
 
 ### Remaining work after V3
+
+User raised run-to-run nondeterminism during the active V3 run. Agreed that the
+two environment seeds do NOT measure repeated-run variance at a fixed seed.
+Treat V3 as exploratory screening. Confirmation should repeat each fixed
+game/seed/configuration at least 3 times (preferably 5), counterbalance order,
+and report mean/spread plus paired differences. This is repeated score
+estimation, not Pass@3 (at least one binary success) or post-hoc best-of-three.
+Do not infer nondeterminism from V2-versus-V3 alone: episode duration, helper
+configuration and starting seeds also differ. The present harness is native
+browser real-time timing, not the competition's full virtual lockstep gateway;
+initialization and timing variance must be distinguished from policy variance.
 
 1. V2 collection, summary and diagnosis are complete. Keep the exact raw JSON
    and frozen notebook; the default source builder may have evolved afterward.
@@ -165,3 +176,32 @@ run, examine errors/selection/latency and compare paired game/seed outcomes.
    attribution to the public starting notebook and the original sample solvers.
 5. Run the experiment's tests explicitly; the main repository gate excludes
    `experiments/` by its existing configuration. No checks were weakened here.
+
+### V3 completed: retain as exploratory evidence
+
+All 30 real-model episodes completed. See
+[runs/budgeted_v3/version2/RESULTS.md](runs/budgeted_v3/version2/RESULTS.md).
+Budgeted versus legacy functions: 1 progress gain, 4 losses, 5 ties. Do not
+promote this bundle as a general improvement. Supervisor calls fell 40 to 31
+and CLEF calls 1626 to 1007; neither is a GPU energy measurement. Median of
+episode CLEF latencies increased 130.9 to 304.2 ms. Tick gaps stayed <=0.202 s.
+
+Budgeted had 11 failed replies/plans: eight missing required contract fields,
+two invalid-code replies, one invalid option-field reply. Legacy functions had
+eight combined errors/rejections, seven involving out-of-range grid columns.
+Budgeted Snake seed 1 activated no supervisor plan. Guard checks rejected 680
+candidates; there were 313 wait choices, 618 function executions and 305 leased
+ticks. Counts alone cannot establish why reward changed. Follow-up should first
+check repair feedback for reply-validation errors and whether guards / lease
+expiry neutral inputs impede play; these are hypotheses, not proven causes.
+
+Qwen became ready after about 862 seconds, followed by CLEF loading. This
+synchronous development startup does not establish compliance with the official
+13.5-minute rerun startup budget. No official submission or 0.429 improvement.
+
+Confirmation protocol: freeze code/configuration first; repeat each fixed
+(game, seed, arm) >=3 times, preferably 5, rotating arm order. Preserve timing,
+actions and error logs. Report score mean, sample SD, range and paired score
+differences per game/seed. Keep environmental seed variation separate from
+repeat variance; pool neither raw units across genres nor select best-of-three.
+Pass@3 is appropriate only for a separately defined binary success criterion.

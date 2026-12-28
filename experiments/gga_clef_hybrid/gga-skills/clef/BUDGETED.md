@@ -78,3 +78,9 @@ disables redundant whole-checkpoint precaching and allows 50 minutes only for
 non-rerun development preparation, with progress logging. The official rerun
 limit remains 13.5 minutes before serving. A slow experimental load does not
 prove the configuration can meet the official startup deadline.
+
+Completed real-model results: [V3 report](../../runs/budgeted_v3/version2/RESULTS.md).
+The bundle reduced model calls but had 1 progress gain / 4 losses / 5 ties versus
+legacy functions. Missing required contract fields caused eight reply failures.
+Treat this as an exploratory prototype, not an improved competition agent;
+fixed-seed repeats and repair/guard diagnostics are needed before promotion.
