@@ -90,7 +90,31 @@ Regression test: `tests/test_sandbox.py::test_uses_this_interpreters_pytest_not_
 
 ### Fix-loop arms, rerun after the fix
 
-RERUN_PLACEHOLDER
+Same setup, sandbox fixed, rows `code<arm>fix[sN]`, 3 seeds. Hidden tests solved /30:
+
+| Arm | default | s1 | s2 | pooled /90 |
+|---|---|---|---|---|
+| C1 paragraph → own tests → fix | 12 | 11 | 12 | 35 (39%) |
+| C3 template → IL → tests → fix | 12 | 11 | 10 | 33 (37%) |
+| C3k = C3 + contract | 13 | 11 | 12 | 36 (40%) |
+
+Paired over 90:
+- **C1 vs C0:** +9 / −6, net +3%, p=0.61.
+- **C3 vs C2:** +8 / −11, net −3%, p=0.65.
+- **C3k vs C2k:** +12 / −8, net +4%, p=0.50.
+- **C3k vs C0:** +11 / −7, net +4%, p=0.48.
+- **C3k vs C3:** +11 / −8, net +3%.
+
+The loops now work. They still rarely reach a pass: the last round passes its own tests in only 1-4 of
+30 rows per run. IL valid: C3 13/20/21, C3k 17/15/15 of 30.
+
+**Why the loop does not help: the model's own tests are wrong.** Each row's loop tests were run on
+the reference code (`loop_tests_vs_reference.py`, `.csv`). The reference passes them in only
+**6/90 C1, 4/54 C3, 3/47 C3k rows (about 7%)**, so the loop mostly pushes the code toward wrong
+expectations. When the tests were right, the row was solved **12/13 (92%)**. When they were wrong, it
+was solved 61/178 (34%). Part of this gap is task difficulty: easy tasks get both right tests and
+right code. Still, test correctness is the bottleneck, not the loop. Valid IL does not help either:
+C3 solved 19/54 with valid IL and 14/36 without it; C3k 19/47 vs 17/43.
 
 ### Q1 test generation (strict Pass@1, call contract on)
 
@@ -117,6 +141,8 @@ These arms do not use the sandbox during generation; scoring ran on the Mac, so 
   the tasks are never solved by any arm or seed: a ceiling of this model, not of the prompt format.
 - **Harness lesson:** never rely on PATH inside the sandbox; check `loop_passed` counts before trusting
   a fix-loop arm. A loop arm with 0 passes is a red flag.
+- **Measurement lesson:** a `pgrep -f <script>` wait loop matches its own command line and never ends;
+  wait on the PID or an output file instead.
 - **Ops lesson:** before using the Mac GPU, check all heavy processes; the user's media pipeline was
   running. Vast instance: `/workspace` is not persistent; pull everything before destroying.
 
@@ -126,11 +152,20 @@ These arms do not use the sandbox during generation; scoring ran on the Mac, so 
 2. **H2 (contracts without IL): not supported.** +3% with a paragraph, −4% with a template.
 3. **H5 (IL for test generation): rejected for this model.** S2 1/30 vs S1 3/30 vs S0h 5/30; IL makes
    it worse, mainly through invalid IL and token-cap hits.
-4. **H3/H4 (fix against tests): open until the rerun.** See the rerun section.
-5. For this 1.7B model, the input format (paragraph, template, contract, IL) moves correctness by a
-   few points at most; all valid single-shot arms sit at 36-40%.
+4. **H3/H4 (fix against tests): not supported.** With working loops, C1 +3% vs C0, C3 −3% vs C2,
+   C3k +4% vs C2k. The tests the 1.7B model writes, directly or through IL, are wrong about 93% of the
+   time: even the reference fails them.
+5. For this 1.7B model, the input format and the pipeline (paragraph, template, contract, IL, fix
+   loop) move correctness by a few points at most: every valid arm sits at 36-40% pooled.
+6. **The working lever is correct tests.** When the loop tests are right, 12/13 rows are solved. The
+   question becomes who writes correct tests or specs, not how the code is generated.
 
 ## Next ideas (not decided)
+
+- **Upper-bound check: the fix loop with correct tests.** Use human- or oracle-written IL
+  (`oracle_il/`, 13 tasks, 13/13 strict on the reference) or the hidden tests' own style as loop
+  tests. If the solve rate jumps to the 20-30 point range, the pipeline is right and the work is
+  "spec → correct tests": a bigger model, a human check of the IL, or IL from the spec examples only.
 
 - Same arms with a stronger 7-8B model: if the method works there, step down in size.
 - Higher token cap or a no-reasoning mode, to separate "can't" from "ran out of tokens".
@@ -145,5 +180,6 @@ These arms do not use the sandbox during generation; scoring ran on the Mac, so 
 - `experiments/vast_2026-12-28/per_task.csv` — one line per (run, task): solved, reason, hidden pass
   fraction, IL validity, rounds, tokens, finish reason. `summary.txt` — per-run grader output.
 - `experiments/vast_2026-12-28/grade_all.py` (writes the two files above), `pool_seeds.py` (pooled
-  and paired numbers). Run both from the repo root with `PYTHONPATH=src`.
+  and paired numbers, first runs), `pool_seeds_fix.py` + `.out` (with the rerun arms),
+  `loop_tests_vs_reference.py` + `.csv` (loop tests on the reference). Run both from the repo root with `PYTHONPATH=src`.
 - `experiments/vast_2026-12-28/queue*.log`, `remote/` — run logs, queue scripts, vLLM log, setup.

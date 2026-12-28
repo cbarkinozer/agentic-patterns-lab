@@ -1,0 +1,44 @@
+codec0_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 61%
+codec0s1_lfm3-1.7b-oai_smoke.jsonl: solved 10/30 = 33%; mean hidden tests passed 68%
+codec0s2_lfm3-1.7b-oai_smoke.jsonl: solved 10/30 = 33%; mean hidden tests passed 65%
+codec0k_lfm3-1.7b-oai_smoke.jsonl: solved 13/30 = 43%; mean hidden tests passed 63%
+codec0ks1_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 69%
+codec0ks2_lfm3-1.7b-oai_smoke.jsonl: solved 10/30 = 33%; mean hidden tests passed 58%
+codec2_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 74%
+codec2s1_lfm3-1.7b-oai_smoke.jsonl: solved 14/30 = 47%; mean hidden tests passed 71%
+codec2s2_lfm3-1.7b-oai_smoke.jsonl: solved 10/30 = 33%; mean hidden tests passed 66%
+codec2k_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 61%
+codec2ks1_lfm3-1.7b-oai_smoke.jsonl: solved 10/30 = 33%; mean hidden tests passed 57%
+codec2ks2_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 67%
+codec3kfix_lfm3-1.7b-oai_smoke.jsonl: solved 13/30 = 43%; mean hidden tests passed 59%
+codec3kfixs1_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 55%
+codec3kfixs2_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 63%
+codec1fix_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 69%
+codec1fixs1_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 61%
+codec1fixs2_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 64%
+codec3fix_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 66%
+codec3fixs1_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 63%
+codec3fixs2_lfm3-1.7b-oai_smoke.jsonl: solved 10/30 = 33%; mean hidden tests passed 59%
+
+c0   per seed [12, 10, 10]  pooled 32/90 = 36%
+c0k  per seed [13, 12, 10]  pooled 35/90 = 39%
+c2   per seed [12, 14, 10]  pooled 36/90 = 40%
+c2k  per seed [11, 10, 11]  pooled 32/90 = 36%
+c3kfix per seed [13, 11, 12]  pooled 36/90 = 40%
+c1fix per seed [12, 11, 12]  pooled 35/90 = 39%
+c3fix per seed [12, 11, 10]  pooled 33/90 = 37%
+
+c1fix vs c0: +9 / -6 over 90 paired, net +3 (+3%), p=0.607
+c3fix vs c2: +8 / -11 over 90 paired, net -3 (-3%), p=0.648
+c3kfix vs c2k: +12 / -8 over 90 paired, net +4 (+4%), p=0.503
+c3kfix vs c0: +11 / -7 over 90 paired, net +4 (+4%), p=0.481
+c3fix vs c0: +10 / -9 over 90 paired, net +1 (+1%), p=1.000
+c3kfix vs c3fix: +11 / -8 over 90 paired, net +3 (+3%), p=0.648
+
+c0: solved by any seed 14/30, majority 11/30
+c0k: solved by any seed 15/30, majority 13/30
+c2: solved by any seed 16/30, majority 13/30
+c2k: solved by any seed 16/30, majority 11/30
+c3kfix: solved by any seed 17/30, majority 13/30
+c1fix: solved by any seed 14/30, majority 12/30
+c3fix: solved by any seed 16/30, majority 10/30

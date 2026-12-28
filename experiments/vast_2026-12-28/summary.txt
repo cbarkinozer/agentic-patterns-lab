@@ -27,6 +27,18 @@ codec1_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 6
   by level: L0 5/8  L1 4/8  L2 3/7  L3 0/7
   outcomes: test_failed=15, pass=12, no_method=2, import_error=1
 
+codec1fix_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 69%
+  by level: L0 6/8  L1 4/8  L2 2/7  L3 0/7
+  outcomes: test_failed=16, pass=12, no_method=2
+
+codec1fixs1_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 61%
+  by level: L0 3/8  L1 5/8  L2 3/7  L3 0/7
+  outcomes: test_failed=13, pass=11, no_method=5, import_error=1
+
+codec1fixs2_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 64%
+  by level: L0 4/8  L1 5/8  L2 3/7  L3 0/7
+  outcomes: test_failed=14, pass=12, no_method=4
+
 codec2_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 74%
   by level: L0 4/8  L1 3/8  L2 3/7  L3 2/7
   outcomes: test_failed=16, pass=12, no_method=2
@@ -55,9 +67,33 @@ codec3_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 6
   by level: L0 4/8  L1 3/8  L2 3/7  L3 1/7
   outcomes: test_failed=15, pass=11, no_method=4
 
+codec3fix_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 66%
+  by level: L0 3/8  L1 4/8  L2 3/7  L3 2/7
+  outcomes: test_failed=16, pass=12, no_method=2
+
+codec3fixs1_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 63%
+  by level: L0 4/8  L1 3/8  L2 4/7  L3 0/7
+  outcomes: test_failed=15, pass=11, no_method=4
+
+codec3fixs2_lfm3-1.7b-oai_smoke.jsonl: solved 10/30 = 33%; mean hidden tests passed 59%
+  by level: L0 3/8  L1 3/8  L2 3/7  L3 1/7
+  outcomes: test_failed=14, pass=10, no_method=6
+
 codec3k_lfm3-1.7b-oai_smoke.jsonl: solved 16/30 = 53%; mean hidden tests passed 72%
   by level: L0 6/8  L1 5/8  L2 3/7  L3 2/7
   outcomes: pass=16, test_failed=11, no_method=3
+
+codec3kfix_lfm3-1.7b-oai_smoke.jsonl: solved 13/30 = 43%; mean hidden tests passed 59%
+  by level: L0 5/8  L1 3/8  L2 3/7  L3 2/7
+  outcomes: pass=13, test_failed=10, no_method=6, import_error=1
+
+codec3kfixs1_lfm3-1.7b-oai_smoke.jsonl: solved 11/30 = 37%; mean hidden tests passed 55%
+  by level: L0 3/8  L1 4/8  L2 3/7  L3 1/7
+  outcomes: test_failed=15, pass=11, no_method=4
+
+codec3kfixs2_lfm3-1.7b-oai_smoke.jsonl: solved 12/30 = 40%; mean hidden tests passed 63%
+  by level: L0 4/8  L1 4/8  L2 2/7  L3 2/7
+  outcomes: test_failed=13, pass=12, no_method=5
 
 codec3ks1_lfm3-1.7b-oai_smoke.jsonl: solved 13/30 = 43%; mean hidden tests passed 65%
   by level: L0 4/8  L1 6/8  L2 3/7  L3 0/7
