@@ -1,0 +1,265 @@
+=== 09:54:20 code arm C0
+arm=C0 model=lfm3-1.7b-oai sample=smoke rounds=2 il_repairs=1: 30 tasks, 0 done -> experiments/codec0_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_90dddace1e79 arm=C0 calls=1 il_valid=None wall=12.3s
+[2/30] rwt2_1da9d503f7bb arm=C0 calls=1 il_valid=None wall=13.1s
+[3/30] rwt2_b6312ef8c6dc arm=C0 calls=1 il_valid=None wall=16.7s
+[4/30] rwt2_218891a8ae7f arm=C0 calls=1 il_valid=None wall=17.2s
+[5/30] rwt2_3c4119d291b2 arm=C0 calls=1 il_valid=None wall=17.6s
+[6/30] rwt2_c430dd19ad31 arm=C0 calls=1 il_valid=None wall=22.7s
+[7/30] rwt2_ddd85f02d9ee arm=C0 calls=1 il_valid=None wall=24.5s
+[8/30] rwt2_910927285dd0 arm=C0 calls=1 il_valid=None wall=25.2s
+[9/30] rwt2_7e61434b8338 arm=C0 calls=1 il_valid=None wall=27.5s
+[10/30] rwt2_9f8cc7f24703 arm=C0 calls=1 il_valid=None wall=34.1s
+[11/30] rwt2_38372942255c arm=C0 calls=1 il_valid=None wall=36.5s
+[12/30] rwt2_949afa411914 arm=C0 calls=1 il_valid=None wall=39.1s
+[13/30] rwt2_0cde1dfc1c11 arm=C0 calls=1 il_valid=None wall=53.3s
+[14/30] rwt2_27767686474f arm=C0 calls=1 il_valid=None wall=55.2s
+[15/30] rwt2_163d4effb723 arm=C0 calls=1 il_valid=None wall=57.5s
+[16/30] rwt2_5c97a3dc9d25 arm=C0 calls=1 il_valid=None wall=62.5s
+[17/30] rwt2_ae78eaf6b9f7 arm=C0 calls=1 il_valid=None wall=67.7s
+[18/30] rwt2_570eaa20b3d9 arm=C0 calls=1 il_valid=None wall=74.2s
+[19/30] rwt2_3ade07b5e9f9 arm=C0 calls=1 il_valid=None wall=76.5s
+[20/30] rwt2_49608b91b9ef arm=C0 calls=1 il_valid=None wall=87.2s
+[21/30] rwt2_eb1891bc86df arm=C0 calls=1 il_valid=None wall=87.7s
+[22/30] rwt2_38a6c633f4a5 arm=C0 calls=1 il_valid=None wall=95.7s
+[23/30] rwt2_354f47f132b4 arm=C0 calls=1 il_valid=None wall=96.7s
+[24/30] rwt2_238daa8a05cf arm=C0 calls=1 il_valid=None wall=109.9s
+[25/30] rwt2_c3cecdc1ff09 arm=C0 calls=1 il_valid=None wall=109.9s
+[26/30] rwt2_3874ea867139 arm=C0 calls=1 il_valid=None wall=109.9s
+[27/30] rwt2_61138d4c0847 arm=C0 calls=1 il_valid=None wall=109.9s
+[28/30] rwt2_651700ad3043 arm=C0 calls=1 il_valid=None wall=109.9s
+[29/30] rwt2_3a43538335fb arm=C0 calls=1 il_valid=None wall=109.9s
+[30/30] rwt2_12a782a830b8 arm=C0 calls=1 il_valid=None wall=109.9s
+=== 09:56:12 code arm C2
+arm=C2 model=lfm3-1.7b-oai sample=smoke rounds=2 il_repairs=1: 30 tasks, 0 done -> experiments/codec2_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=C2 calls=1 il_valid=None wall=6.4s
+[2/30] rwt2_3c4119d291b2 arm=C2 calls=1 il_valid=None wall=7.3s
+[3/30] rwt2_90dddace1e79 arm=C2 calls=1 il_valid=None wall=17.0s
+[4/30] rwt2_ddd85f02d9ee arm=C2 calls=1 il_valid=None wall=18.7s
+[5/30] rwt2_b6312ef8c6dc arm=C2 calls=1 il_valid=None wall=22.1s
+[6/30] rwt2_c430dd19ad31 arm=C2 calls=1 il_valid=None wall=22.7s
+[7/30] rwt2_218891a8ae7f arm=C2 calls=1 il_valid=None wall=27.8s
+[8/30] rwt2_38372942255c arm=C2 calls=1 il_valid=None wall=31.1s
+[9/30] rwt2_949afa411914 arm=C2 calls=1 il_valid=None wall=32.1s
+[10/30] rwt2_9f8cc7f24703 arm=C2 calls=1 il_valid=None wall=35.4s
+[11/30] rwt2_910927285dd0 arm=C2 calls=1 il_valid=None wall=38.6s
+[12/30] rwt2_49608b91b9ef arm=C2 calls=1 il_valid=None wall=39.0s
+[13/30] rwt2_7e61434b8338 arm=C2 calls=1 il_valid=None wall=45.2s
+[14/30] rwt2_ae78eaf6b9f7 arm=C2 calls=1 il_valid=None wall=52.4s
+[15/30] rwt2_eb1891bc86df arm=C2 calls=1 il_valid=None wall=55.5s
+[16/30] rwt2_3ade07b5e9f9 arm=C2 calls=1 il_valid=None wall=58.3s
+[17/30] rwt2_5c97a3dc9d25 arm=C2 calls=1 il_valid=None wall=59.0s
+[18/30] rwt2_570eaa20b3d9 arm=C2 calls=1 il_valid=None wall=60.8s
+[19/30] rwt2_61138d4c0847 arm=C2 calls=1 il_valid=None wall=63.4s
+[20/30] rwt2_3874ea867139 arm=C2 calls=1 il_valid=None wall=65.0s
+[21/30] rwt2_0cde1dfc1c11 arm=C2 calls=1 il_valid=None wall=70.9s
+[22/30] rwt2_651700ad3043 arm=C2 calls=1 il_valid=None wall=71.6s
+[23/30] rwt2_163d4effb723 arm=C2 calls=1 il_valid=None wall=73.7s
+[24/30] rwt2_27767686474f arm=C2 calls=1 il_valid=None wall=76.6s
+[25/30] rwt2_12a782a830b8 arm=C2 calls=1 il_valid=None wall=97.6s
+[26/30] rwt2_3a43538335fb arm=C2 calls=1 il_valid=None wall=97.7s
+[27/30] rwt2_38a6c633f4a5 arm=C2 calls=1 il_valid=None wall=99.5s
+[28/30] rwt2_c3cecdc1ff09 arm=C2 calls=1 il_valid=None wall=104.7s
+[29/30] rwt2_238daa8a05cf arm=C2 calls=1 il_valid=None wall=104.7s
+[30/30] rwt2_354f47f132b4 arm=C2 calls=1 il_valid=None wall=104.7s
+=== 09:57:58 code arm C3
+arm=C3 model=lfm3-1.7b-oai sample=smoke rounds=2 il_repairs=1: 30 tasks, 0 done -> experiments/codec3_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=159.4s
+[2/30] rwt2_c430dd19ad31 arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=207.2s
+[3/30] rwt2_949afa411914 arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=282.2s
+[4/30] rwt2_9f8cc7f24703 arm=C3 calls=3 il_valid=False wall=282.8s
+[5/30] rwt2_3c4119d291b2 arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=284.2s
+[6/30] rwt2_218891a8ae7f arm=C3 calls=3 il_valid=False wall=295.7s
+[7/30] rwt2_38372942255c arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=299.3s
+[8/30] rwt2_b6312ef8c6dc arm=C3 calls=3 il_valid=False wall=304.3s
+[9/30] rwt2_163d4effb723 arm=C3 calls=3 il_valid=False wall=305.0s
+[10/30] rwt2_7e61434b8338 arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=318.9s
+[11/30] rwt2_ae78eaf6b9f7 arm=C3 calls=3 il_valid=False wall=325.5s
+[12/30] rwt2_90dddace1e79 arm=C3 calls=5 loop_passed=False rounds=3 il_valid=True wall=329.4s
+[13/30] rwt2_27767686474f arm=C3 calls=3 il_valid=False wall=336.4s
+[14/30] rwt2_3ade07b5e9f9 arm=C3 calls=3 il_valid=False wall=339.2s
+[15/30] rwt2_eb1891bc86df arm=C3 calls=3 il_valid=False wall=346.8s
+[16/30] rwt2_ddd85f02d9ee arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=347.5s
+[17/30] rwt2_570eaa20b3d9 arm=C3 calls=3 il_valid=False wall=352.0s
+[18/30] rwt2_354f47f132b4 arm=C3 calls=3 il_valid=False wall=356.4s
+[19/30] rwt2_3874ea867139 arm=C3 calls=3 il_valid=False wall=360.4s
+[20/30] rwt2_651700ad3043 arm=C3 calls=3 il_valid=False wall=367.5s
+[21/30] rwt2_49608b91b9ef arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=382.7s
+[22/30] rwt2_61138d4c0847 arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=392.0s
+[23/30] rwt2_238daa8a05cf arm=C3 calls=3 il_valid=False wall=392.2s
+[24/30] rwt2_910927285dd0 arm=C3 calls=5 loop_passed=False rounds=3 il_valid=True wall=411.8s
+[25/30] rwt2_0cde1dfc1c11 arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=415.6s
+[26/30] rwt2_3a43538335fb arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=415.9s
+[27/30] rwt2_5c97a3dc9d25 arm=C3 calls=4 loop_passed=None rounds=3 il_valid=True wall=443.1s
+[28/30] rwt2_c3cecdc1ff09 arm=C3 calls=4 loop_passed=False rounds=3 il_valid=True wall=472.5s
+[29/30] rwt2_38a6c633f4a5 arm=C3 calls=5 loop_passed=False rounds=3 il_valid=True wall=478.8s
+[30/30] rwt2_12a782a830b8 arm=C3 calls=5 loop_passed=None rounds=3 il_valid=True wall=556.8s
+=== 10:07:15 code arm C1
+arm=C1 model=lfm3-1.7b-oai sample=smoke rounds=2 il_repairs=1: 30 tasks, 0 done -> experiments/codec1_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=92.0s
+[2/30] rwt2_90dddace1e79 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=133.1s
+[3/30] rwt2_3c4119d291b2 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=140.1s
+[4/30] rwt2_218891a8ae7f arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=153.5s
+[5/30] rwt2_38372942255c arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=165.5s
+[6/30] rwt2_c430dd19ad31 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=192.0s
+[7/30] rwt2_7e61434b8338 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=197.5s
+[8/30] rwt2_3874ea867139 arm=C1 calls=2 il_valid=None wall=207.8s
+[9/30] rwt2_570eaa20b3d9 arm=C1 calls=2 il_valid=None wall=207.9s
+[10/30] rwt2_49608b91b9ef arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=213.9s
+[11/30] rwt2_949afa411914 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=228.6s
+[12/30] rwt2_c3cecdc1ff09 arm=C1 calls=2 il_valid=None wall=236.1s
+[13/30] rwt2_9f8cc7f24703 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=249.3s
+[14/30] rwt2_910927285dd0 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=254.6s
+[15/30] rwt2_ddd85f02d9ee arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=254.9s
+[16/30] rwt2_0cde1dfc1c11 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=259.9s
+[17/30] rwt2_b6312ef8c6dc arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=268.2s
+[18/30] rwt2_5c97a3dc9d25 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=276.5s
+[19/30] rwt2_3ade07b5e9f9 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=283.5s
+[20/30] rwt2_eb1891bc86df arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=293.7s
+[21/30] rwt2_163d4effb723 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=297.5s
+[22/30] rwt2_354f47f132b4 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=333.9s
+[23/30] rwt2_12a782a830b8 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=349.3s
+[24/30] rwt2_61138d4c0847 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=363.3s
+[25/30] rwt2_3a43538335fb arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=372.9s
+[26/30] rwt2_38a6c633f4a5 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=379.7s
+[27/30] rwt2_651700ad3043 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=419.8s
+[28/30] rwt2_27767686474f arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=422.1s
+[29/30] rwt2_ae78eaf6b9f7 arm=C1 calls=4 loop_passed=False rounds=3 il_valid=None wall=428.0s
+[30/30] rwt2_238daa8a05cf arm=C1 calls=4 loop_passed=None rounds=3 il_valid=None wall=437.8s
+=== 10:14:34 code arm C3k
+arm=C3k model=lfm3-1.7b-oai sample=smoke rounds=2 il_repairs=1: 30 tasks, 0 done -> experiments/codec3k_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=185.8s
+[2/30] rwt2_38372942255c arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=285.0s
+[3/30] rwt2_3c4119d291b2 arm=C3k calls=3 il_valid=False wall=308.0s
+[4/30] rwt2_ae78eaf6b9f7 arm=C3k calls=3 il_valid=False wall=315.1s
+[5/30] rwt2_b6312ef8c6dc arm=C3k calls=3 il_valid=False wall=323.5s
+[6/30] rwt2_7e61434b8338 arm=C3k calls=3 il_valid=False wall=330.6s
+[7/30] rwt2_49608b91b9ef arm=C3k calls=3 il_valid=False wall=336.2s
+[8/30] rwt2_ddd85f02d9ee arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=348.3s
+[9/30] rwt2_910927285dd0 arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=365.8s
+[10/30] rwt2_3874ea867139 arm=C3k calls=3 il_valid=False wall=377.7s
+[11/30] rwt2_651700ad3043 arm=C3k calls=3 il_valid=False wall=380.1s
+[12/30] rwt2_90dddace1e79 arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=383.5s
+[13/30] rwt2_12a782a830b8 arm=C3k calls=3 il_valid=False wall=389.6s
+[14/30] rwt2_38a6c633f4a5 arm=C3k calls=3 il_valid=False wall=389.7s
+[15/30] rwt2_c430dd19ad31 arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=390.4s
+[16/30] rwt2_eb1891bc86df arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=391.1s
+[17/30] rwt2_570eaa20b3d9 arm=C3k calls=3 il_valid=False wall=399.9s
+[18/30] rwt2_c3cecdc1ff09 arm=C3k calls=3 il_valid=False wall=404.7s
+[19/30] rwt2_3a43538335fb arm=C3k calls=3 il_valid=False wall=404.7s
+[20/30] rwt2_354f47f132b4 arm=C3k calls=3 il_valid=False wall=404.7s
+[21/30] rwt2_3ade07b5e9f9 arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=410.5s
+[22/30] rwt2_5c97a3dc9d25 arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=412.9s
+[23/30] rwt2_218891a8ae7f arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=425.0s
+[24/30] rwt2_949afa411914 arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=431.7s
+[25/30] rwt2_27767686474f arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=446.9s
+[26/30] rwt2_61138d4c0847 arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=447.5s
+[27/30] rwt2_0cde1dfc1c11 arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=455.9s
+[28/30] rwt2_163d4effb723 arm=C3k calls=4 loop_passed=False rounds=3 il_valid=True wall=475.0s
+[29/30] rwt2_9f8cc7f24703 arm=C3k calls=5 loop_passed=False rounds=3 il_valid=True wall=481.2s
+[30/30] rwt2_238daa8a05cf arm=C3k calls=4 loop_passed=None rounds=3 il_valid=True wall=484.0s
+=== 10:22:39 test-gen arm S0h
+arm=S0h model=lfm3-1.7b-oai sample=smoke contract=True repairs=1: 30 tasks, 0 already done -> experiments/specs0hccr1_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=S0h tokens=3425 wall=20.6s finish=stop
+[2/30] rwt2_90dddace1e79 arm=S0h tokens=4037 wall=24.6s finish=stop
+[3/30] rwt2_651700ad3043 arm=S0h tokens=4139 wall=25.3s finish=stop
+[4/30] rwt2_3c4119d291b2 arm=S0h tokens=4174 wall=25.5s finish=stop
+[5/30] rwt2_eb1891bc86df arm=S0h tokens=4960 wall=30.8s finish=stop
+[6/30] rwt2_61138d4c0847 arm=S0h tokens=5076 wall=31.6s finish=stop
+[7/30] rwt2_3874ea867139 arm=S0h tokens=5354 wall=33.4s finish=stop
+[8/30] rwt2_949afa411914 arm=S0h tokens=5396 wall=33.8s finish=stop
+[9/30] rwt2_ae78eaf6b9f7 arm=S0h tokens=5584 wall=35.0s finish=stop
+[10/30] rwt2_49608b91b9ef arm=S0h tokens=5820 wall=36.6s finish=stop
+[11/30] rwt2_570eaa20b3d9 arm=S0h tokens=6076 wall=38.3s finish=stop
+[12/30] rwt2_7e61434b8338 arm=S0h tokens=6266 wall=39.5s finish=stop
+[13/30] rwt2_c430dd19ad31 arm=S0h tokens=6364 wall=40.2s finish=stop
+[14/30] rwt2_910927285dd0 arm=S0h tokens=6422 wall=40.5s finish=stop
+[15/30] rwt2_5c97a3dc9d25 arm=S0h tokens=6494 wall=41.0s finish=stop
+[16/30] rwt2_354f47f132b4 arm=S0h tokens=6529 wall=41.2s finish=stop
+[17/30] rwt2_3a43538335fb arm=S0h tokens=6664 wall=42.1s finish=stop
+[18/30] rwt2_3ade07b5e9f9 arm=S0h tokens=7548 wall=47.6s finish=stop
+[19/30] rwt2_c3cecdc1ff09 arm=S0h tokens=7767 wall=49.0s finish=stop
+[20/30] rwt2_38372942255c arm=S0h tokens=8102 wall=51.0s finish=stop
+[21/30] rwt2_b6312ef8c6dc arm=S0h tokens=8251 wall=51.9s finish=stop
+[22/30] rwt2_38a6c633f4a5 arm=S0h tokens=8472 wall=53.3s finish=stop
+[23/30] rwt2_ddd85f02d9ee arm=S0h tokens=8703 wall=54.6s finish=stop
+[24/30] rwt2_238daa8a05cf arm=S0h tokens=9189 wall=57.4s finish=stop
+[25/30] rwt2_218891a8ae7f arm=S0h tokens=9463 wall=59.0s finish=stop
+[26/30] rwt2_163d4effb723 arm=S0h tokens=9788 wall=60.8s finish=stop
+[27/30] rwt2_0cde1dfc1c11 arm=S0h tokens=10344 wall=63.8s finish=stop
+[28/30] rwt2_12a782a830b8 arm=S0h tokens=11304 wall=68.8s finish=stop
+[29/30] rwt2_9f8cc7f24703 arm=S0h tokens=11949 wall=72.2s finish=stop
+[30/30] rwt2_27767686474f arm=S0h tokens=14711 wall=84.7s finish=stop
+=== 10:24:04 test-gen arm S1
+arm=S1 model=lfm3-1.7b-oai sample=smoke contract=True repairs=1: 30 tasks, 0 already done -> experiments/specs1ccr1_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=S1 tokens=3962 wall=25.3s finish=stop
+[2/30] rwt2_90dddace1e79 arm=S1 tokens=8295 wall=59.0s finish=stop
+[3/30] rwt2_9f8cc7f24703 arm=S1 tokens=8466 wall=60.4s finish=stop
+[4/30] rwt2_c430dd19ad31 arm=S1 tokens=8700 wall=62.4s finish=stop
+[5/30] rwt2_910927285dd0 arm=S1 tokens=9317 wall=67.6s finish=stop
+[6/30] rwt2_3c4119d291b2 arm=S1 tokens=9824 wall=71.9s finish=stop
+[7/30] rwt2_27767686474f arm=S1 tokens=10052 wall=73.8s finish=stop
+[8/30] rwt2_38372942255c arm=S1 tokens=12037 wall=90.8s finish=stop
+[9/30] rwt2_eb1891bc86df arm=S1 tokens=12332 wall=93.4s finish=stop
+[10/30] rwt2_ae78eaf6b9f7 arm=S1 tokens=12413 wall=94.1s finish=stop
+[11/30] rwt2_0cde1dfc1c11 arm=S1 tokens=12714 wall=96.6s finish=stop
+[12/30] rwt2_38a6c633f4a5 arm=S1 tokens=13349 wall=101.9s finish=stop
+[13/30] rwt2_b6312ef8c6dc arm=S1 tokens=13666 wall=104.6s finish=stop
+[14/30] rwt2_218891a8ae7f arm=S1 tokens=13756 wall=105.4s finish=stop
+[15/30] rwt2_949afa411914 arm=S1 tokens=13910 wall=106.6s finish=stop
+[16/30] rwt2_49608b91b9ef arm=S1 tokens=14190 wall=108.8s finish=stop
+[17/30] rwt2_354f47f132b4 arm=S1 tokens=14196 wall=108.8s finish=stop
+[18/30] rwt2_7e61434b8338 arm=S1 tokens=14451 wall=110.8s finish=stop
+[19/30] rwt2_5c97a3dc9d25 arm=S1 tokens=14656 wall=112.3s finish=stop
+[20/30] rwt2_163d4effb723 arm=S1 tokens=14802 wall=113.4s finish=stop
+[21/30] rwt2_651700ad3043 arm=S1 tokens=14808 wall=113.4s finish=stop
+[22/30] rwt2_3ade07b5e9f9 arm=S1 tokens=14810 wall=113.5s finish=stop
+[23/30] rwt2_ddd85f02d9ee arm=S1 tokens=15655 wall=119.0s finish=stop
+[24/30] rwt2_3a43538335fb arm=S1 tokens=15688 wall=119.2s finish=stop
+[25/30] rwt2_570eaa20b3d9 arm=S1 tokens=16384 wall=123.6s finish=length
+[26/30] rwt2_c3cecdc1ff09 arm=S1 tokens=16384 wall=123.6s finish=length
+[27/30] rwt2_61138d4c0847 arm=S1 tokens=16384 wall=123.6s finish=length
+[28/30] rwt2_238daa8a05cf arm=S1 tokens=16384 wall=123.6s finish=length
+[29/30] rwt2_12a782a830b8 arm=S1 tokens=16384 wall=123.6s finish=length
+[30/30] rwt2_3874ea867139 arm=S1 tokens=16384 wall=123.6s finish=length
+=== 10:26:09 test-gen arm S2
+arm=S2 model=lfm3-1.7b-oai sample=smoke contract=True repairs=1: 30 tasks, 0 already done -> experiments/specs2ccr1_lfm3-1.7b-oai_smoke.jsonl
+parallel: 30 workers over 30 generations
+[1/30] rwt2_1da9d503f7bb arm=S2 il_valid=True rounds=1 tokens=6260 wall=43.0s finish=stop
+[2/30] rwt2_c430dd19ad31 arm=S2 il_valid=True rounds=1 tokens=10188 wall=77.0s finish=stop
+[3/30] rwt2_163d4effb723 arm=S2 il_valid=True rounds=1 tokens=12483 wall=99.2s finish=stop
+[4/30] rwt2_9f8cc7f24703 arm=S2 il_valid=True rounds=1 tokens=13492 wall=109.3s finish=stop
+[5/30] rwt2_90dddace1e79 arm=S2 il_valid=True rounds=1 tokens=14246 wall=116.8s finish=stop
+[6/30] rwt2_3ade07b5e9f9 arm=S2 il_valid=True rounds=1 tokens=15566 wall=130.0s finish=stop
+[7/30] rwt2_38372942255c arm=S2 il_valid=True rounds=1 tokens=16384 wall=137.3s finish=length
+[8/30] rwt2_61138d4c0847 arm=S2 il_valid=True rounds=1 tokens=16384 wall=137.3s finish=length
+[9/30] rwt2_b6312ef8c6dc arm=S2 il_valid=True rounds=1 tokens=16384 wall=137.3s finish=length
+[10/30] rwt2_0cde1dfc1c11 arm=S2 il_valid=True rounds=1 tokens=16384 wall=137.4s finish=length
+[11/30] rwt2_ddd85f02d9ee arm=S2 il_valid=True rounds=1 tokens=16384 wall=137.5s finish=length
+[12/30] rwt2_218891a8ae7f arm=S2 il_valid=True rounds=1 tokens=16384 wall=137.5s finish=length
+[13/30] rwt2_49608b91b9ef arm=S2 il_valid=True rounds=1 tokens=16384 wall=137.5s finish=length
+[14/30] rwt2_3c4119d291b2 arm=S2 il_valid=True rounds=2 tokens=24291 wall=188.5s finish=stop
+[15/30] rwt2_7e61434b8338 arm=S2 il_valid=True rounds=2 tokens=24798 wall=192.1s finish=stop
+[16/30] rwt2_5c97a3dc9d25 arm=S2 il_valid=False rounds=2 tokens=25892 wall=200.1s finish=stop
+[17/30] rwt2_eb1891bc86df arm=S2 il_valid=False rounds=2 tokens=28991 wall=223.4s finish=stop
+[18/30] rwt2_3a43538335fb arm=S2 il_valid=False rounds=2 tokens=29903 wall=230.4s finish=length
+[19/30] rwt2_354f47f132b4 arm=S2 il_valid=False rounds=2 tokens=30241 wall=232.9s finish=stop
+[20/30] rwt2_238daa8a05cf arm=S2 il_valid=False rounds=2 tokens=31337 wall=241.2s finish=length
+[21/30] rwt2_3874ea867139 arm=S2 il_valid=False rounds=2 tokens=31401 wall=241.6s finish=length
+[22/30] rwt2_38a6c633f4a5 arm=S2 il_valid=True rounds=2 tokens=32190 wall=247.6s finish=stop
+[23/30] rwt2_c3cecdc1ff09 arm=S2 il_valid=False rounds=2 tokens=32591 wall=250.3s finish=stop
+[24/30] rwt2_910927285dd0 arm=S2 il_valid=False rounds=2 tokens=32683 wall=250.9s finish=length
+[25/30] rwt2_570eaa20b3d9 arm=S2 il_valid=False rounds=2 tokens=32768 wall=251.4s finish=length
+[26/30] rwt2_949afa411914 arm=S2 il_valid=False rounds=2 tokens=32768 wall=251.4s finish=length
+[27/30] rwt2_ae78eaf6b9f7 arm=S2 il_valid=False rounds=2 tokens=32768 wall=251.5s finish=length
+[28/30] rwt2_651700ad3043 arm=S2 il_valid=False rounds=2 tokens=32768 wall=251.4s finish=length
+[29/30] rwt2_27767686474f arm=S2 il_valid=False rounds=2 tokens=32768 wall=251.5s finish=length
+[30/30] rwt2_12a782a830b8 arm=S2 il_valid=False rounds=2 tokens=32768 wall=251.5s finish=length
+=== 10:30:21 ALL DONE
