@@ -1,0 +1,14 @@
+{
+  "competition": "generalist-gaming-agent",
+  "submission_ref": 60620626,
+  "kernel": "cbarkinozer/gga-repairs-v4-repeated",
+  "version": 1,
+  "file": "submission.parquet",
+  "submitted_at_utc": "2026-12-28T15:44:21.503000Z",
+  "status": "PENDING",
+  "public_score": null,
+  "private_score": null,
+  "submissions_remaining_today": 0,
+  "selected_player": "functions",
+  "selection_limitation": "No statistically established overall winner; budgeted did not demonstrate general superiority."
+}

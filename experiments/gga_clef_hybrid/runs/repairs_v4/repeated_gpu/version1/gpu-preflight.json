@@ -1,0 +1,7 @@
+{
+  "torch": "2.11.0+cu130",
+  "compiled_cuda": "13.0",
+  "cuda_available": true,
+  "nvidia_smi_code": 0,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+}

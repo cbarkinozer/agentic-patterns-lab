@@ -240,3 +240,33 @@ are rejected. This is end-to-end variation, not Pass@3. No frozen V3 budgeted
 arm: do not claim isolated repair effects. No score yet; successful upload does
 not establish model startup or completed evaluation. No local GPU inference.
 New tests passed, benchmark suite 10/10, CLEF suite 30/30, root gate 4/4.
+
+
+## 2026-12-28: V4 repeated evaluation completed; competition candidate
+
+Kaggle `cbarkinozer/gga-repairs-v4-repeated`, version 1, completed all 90
+episodes: 30 per arm, five games, two fixed seeds, three repeats. Raw results,
+paired mean/sample-SD/range tables, GPU preflight, notebook log and submission
+artifact are preserved in `runs/repairs_v4/repeated_gpu/version1/`.
+
+Budgeted versus prompt-only has higher mean progress in 5 of 10 game/seed
+settings and ties in 5. Versus functions it wins 4, loses 5, ties 1. This does
+not establish general superiority. Pong favors functions (3.667 mean progress
+for each seed versus budgeted 3.333/3.000); budgeted shows gains in some Snake
+variants. Repeated identical configurations vary: budgeted Snake seed 1 spans
+0–3 progress. Three repeats have limited precision; native real-time timing and
+model randomness remain uncontrolled. Do not pool raw scores across games,
+call this Pass@3, infer causal improvement over V3, or claim an official score.
+
+User authorized an official competition submission on 2026-12-28. Selected the
+existing function-based competition adapter in frozen notebook version 1,
+rather than promoting the unproven budgeted variant or selecting lucky single
+runs. There is no unique statistically established overall winner. The notebook
+retains inherited public practice solvers/start wrapper; custom benchmark
+numbers are not predictions of official score. Official 13.5-minute startup
+compliance remains unresolved. Submission receipt/status is recorded separately.
+
+Official submission accepted: **60620626**, 2026-12-28 15:44:21 UTC, frozen
+`cbarkinozer/gga-repairs-v4-repeated` version 1, `submission.parquet`. Status
+PENDING at first check; no score yet. Kaggle reports zero submissions remaining
+today. Receipt: `runs/repairs_v4/repeated_gpu/version1/submission-receipt.json`.
