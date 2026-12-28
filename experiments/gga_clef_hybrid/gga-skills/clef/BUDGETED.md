@@ -27,8 +27,10 @@ is a small JSON object of estimates, not verified reward or hidden state.
 
 A selected function can run on fresh pixels during its short lease without
 another CLEF inference on each tick. Guard failure, scene change or function
-failure interrupts it. At the first control tick after expiry, held inputs are
-released until CLEF grants another choice; a local test covers this boundary.
+failure interrupts it. The repaired implementation prefetches a CLEF choice near expiry using measured
+latency plus one control tick. At expiry it consumes that choice only after
+rebuilding the current candidate menu and executing against fresh pixels. If no
+valid choice is ready, inputs are released. Guard failure still interrupts it.
 The existing input staleness lease (2 s) also bounds raw actions while a new
 model decision is pending. These checks run on the observation cadence, not an
 independent hard real-time timer. Counters distinguish model calls, function
@@ -84,3 +86,36 @@ The bundle reduced model calls but had 1 progress gain / 4 losses / 5 ties versu
 legacy functions. Missing required contract fields caused eight reply failures.
 Treat this as an exploratory prototype, not an improved competition agent;
 fixed-seed repeats and repair/guard diagnostics are needed before promotion.
+
+## Repair bundle after V3 (not yet a real-model result)
+
+Six targeted changes address observed failures:
+
+- The next coach request includes the last three bounded validation errors,
+  including errors collected in the same poll. Activation rejections also trigger
+  replanning and remain in the existing recent-event feedback.
+- A complete valid output example accompanies mandatory contract fields. Optional
+  `--coach-json-schema` sends the schema on a verified compatible endpoint. Default
+  remains JSON object transport until provider support is tested; no fallback
+  requests or safety-field defaults conceal invalid replies.
+- Skill capability precheck uses the authoritative parameter validator, rejects
+  unsupported grid dimensions and recommends another skill or bounded custom
+  code. It does not infer a game's grid dimensions automatically.
+- A bounded screenshot palette and query/guard blob positions and sizes help the
+  coach calibrate colours and object filters. Zero-match queries are reported as
+  failed detection evidence; persistent loss triggers replanning after 0.6 s.
+  Colour frequency is not object identity, and absent hazards can be legitimate.
+- Wait counters distinguish pending decisions, model-selected waits, no tools,
+  unavailable selections, scene/guard aborts and failed execution. Persistent
+  unavailability triggers replanning; these are diagnostics, not reward signals.
+- Lease prefetch reduces the opportunity for neutral handoff gaps while retaining
+  expiry, version, age and fresh candidate checks. It adds speculative previews
+  near expiry, so actual latency/cost must be measured on Kaggle.
+
+Local validation: 55 experiment tests (17 skills, 30 CLEF, 8 benchmark).
+Eight-second browser smoke uses **both models mocked**: 40 ticks, 33 actual
+function executions, 21 leased ticks, 10 prefetches, 16 decision requests. This
+validates plumbing only. Its report is in `runs/repairs_v4/`. Previous V3 GPU
+artifacts are unchanged. No claim of improved score or model accuracy is made.
+Next evaluation must freeze this bundle and compare matched fixed-seed repeats
+(at least three per condition), reporting mean, sample SD and paired changes.

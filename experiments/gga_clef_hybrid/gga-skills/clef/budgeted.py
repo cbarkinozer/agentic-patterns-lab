@@ -10,6 +10,8 @@ import json
 import math
 import statistics
 import time
+
+import numpy as np
 from collections import Counter, deque
 
 from skill_library import SKILLS, validate_params
@@ -32,6 +34,58 @@ def skill_contracts():
                     {'enum':['x','y']} if key=='axis' else {'type':'key'}))
         for key,value in item['defaults'].items()}}
         for name,item in SKILLS.items()}
+
+
+def example_proposal():
+    """Complete structural example; colours/rules must still be calibrated."""
+    return {'plan':{'instructions':'Use observed controls; withdraw when the target is missing.',
+        'options':[{'name':'follow','description':'Track the identified target using fresh pixels',
+        'code':"def control(s):\n    targets=s.find([220,60,60],tol=15,min_n=1)\n    if len(targets)!=1: return 'DONE'\n    return 'move '+str(int(targets[0].x))+' 900'",
+        'guards':[{'kind':'visible','rgb':[220,60,60],'tol':15,'min_n':1}],
+        'contract':{'purpose':'Move pointer below the identified target',
+        'when':'Exactly one calibrated target is visible','avoid':'Missing target or incompatible pointer controls',
+        'success':'Pointer follows the visible target position','failure':'Target missing or pointer fails to follow',
+        'effect':'control','lease_s':0.4,'max_eval_ms':20}}]}}
+
+
+def proposal_schema():
+    """Opt-in schema transport; semantic/compiler checks remain authoritative."""
+    text={'type':'string','minLength':8,'maxLength':240}
+    contract={'type':'object','additionalProperties':False,'required':[
+        'purpose','when','avoid','success','failure','effect','lease_s','max_eval_ms'],
+        'properties':{**{k:dict(text) for k in ('purpose','when','avoid','success','failure')},
+        'effect':{'enum':['move','control','launch','interact','jump','attack']},
+        'lease_s':{'type':'number','minimum':0,'maximum':0.8},
+        'max_eval_ms':{'type':'number','minimum':1,'maximum':30}}}
+    guard={'type':'object','additionalProperties':False,'required':['kind','rgb'],
+        'properties':{'kind':{'enum':['visible','moving','stationary']},
+        'rgb':{'type':'array','minItems':3,'maxItems':3,'items':{'type':'integer','minimum':0,'maximum':255}},
+        **{k:{'type':'integer' if k=='min_n' else 'number','minimum':lo,'maximum':hi}
+           for k,lo,hi in [('tol',0,120),('min_n',1,1000),('max_w',1,1000),('max_h',1,1000),('motion',0,100),('stable_s',0.2,1)]}}}
+    option={'type':'object','additionalProperties':False,'required':['name','description','contract','guards'],
+        'properties':{'name':{'type':'string','pattern':'^[a-z][a-z0-9_]{0,31}$'},
+        'description':{'type':'string','minLength':1,'maxLength':400},'contract':contract,
+        'guards':{'type':'array','maxItems':2,'items':guard},
+        'code':{'type':'string','maxLength':3000},'command':{'type':'string','maxLength':100},
+        'skill':{'type':'object','required':['name'],'additionalProperties':False,
+                 'properties':{'name':{'enum':list(SKILLS)},'params':{'type':'object'}}}},
+        'oneOf':[{'required':[key]} for key in ('code','command','skill')]}
+    return {'type':'object','additionalProperties':False,'properties':{
+        'plan':{'anyOf':[{'type':'null'},{'type':'object','additionalProperties':False,
+            'required':['instructions','options'],'properties':{
+            'instructions':{'type':'string','minLength':1,'maxLength':2000},
+            'options':{'type':'array','minItems':1,'maxItems':4,'items':option}}}]},
+        'review':{'type':'object','additionalProperties':False,'required':['decision','evidence'],
+            'properties':{'decision':{'enum':['keep','tune','edit','switch','stop']},
+            'evidence':{'type':'string','minLength':1,'maxLength':600}}}}}
+
+
+def capability_precheck(spec):
+    try:
+        validate_params(spec.get('name'),spec.get('params',{}))
+    except (ValueError,KeyError,TypeError) as error:
+        raise ValueError('skill capability precheck: '+str(error)+
+            '; choose a compatible catalog skill or bounded custom code; do not enlarge unsupported bounds') from None
 
 
 def coach_instructions(brief):
@@ -91,7 +145,7 @@ must stay unknown. Review={"decision":"keep|tune|edit|switch|stop","evidence":"o
 Do not claim correctness because code compiled or because CLEF is confident.
 
 EXECUTABLE CATALOG WITH REAL PARAMETER BOUNDS:
-''' + json.dumps(skill_contracts(),separators=(',',':'))
+''' + json.dumps(skill_contracts(),separators=(',',':')) + '\nCOMPLETE VALID SHAPE EXAMPLE (illustrative colours only):\n' + json.dumps(example_proposal()) + '\nUse runtime pixel_palette and object query geometry to calibrate detectors. A zero match is failed detection, not evidence the game lacks the object. Repair reported validation/activation errors before repeating a proposal.'
 
 
 def finite(value,low,high):
@@ -150,7 +204,7 @@ def validate_proposal(proposal):
             if 'skill' in option:
                 spec=option['skill']
                 if isinstance(spec,dict):
-                    validate_params(spec.get('name'),spec.get('params',{}))
+                    capability_precheck(spec)
     validate_legacy(candidate)
     return proposal
 
@@ -168,6 +222,14 @@ class BudgetedPlayer(HybridPlayer):
         self.preview_cursor=0
         self.neutral_until_choice=False
         self.last_option=None
+        self.unavailable_since=None; self.wait_reason=None
+        self.pixel_palette=[]
+        self.perception_missing_since=None
+
+    def _wait(self,reason):
+        self.wait_reason=reason
+        self.counts['wait_'+reason]+=1
+        return 'wait 100'
 
     def set_budget(self,remaining_s,episode_s):
         self.remaining_s=max(0,float(remaining_s)); self.episode_s=episode_s
@@ -186,6 +248,7 @@ class BudgetedPlayer(HybridPlayer):
             self.contracts,self.guards=contracts,guards
             self.stable={}; self.lease_name=None; self.lease_until=0
             self.replan_reasons.clear()
+            self.unavailable_since=None; self.perception_missing_since=None
             self.neutral_until_choice=True; self.last_option=None
 
     def _guard(self,name,checks,current,old,now):
@@ -210,7 +273,8 @@ class BudgetedPlayer(HybridPlayer):
                 else:self.stable.pop(key,None)
                 ready=ready and now-self.stable.get(key,now)>=guard.get('stable_s',0.4)
             else:matched=ready
-            evidence.append({'kind':kind,'count':len(blobs),'displacement':movement,'ready':ready})
+            evidence.append({'kind':kind,'count':len(blobs),'displacement':movement,'ready':ready,'rgb':guard['rgb'],
+                             'objects':[{'x':b.x,'y':b.y,'w':b.w,'h':b.h} for b in blobs[:4]]})
             if not ready:
                 if not matched:
                     for old_key in list(self.stable):
@@ -232,7 +296,8 @@ class BudgetedPlayer(HybridPlayer):
         elapsed=(time.perf_counter()-started)*1000
         self.costs[name]=round(elapsed,3)
         if not preview:self.counts['function_executions']+=1
-        queries=[{'query':str(q)[:100],'count':len(blobs)} for q,blobs in list(candidate.last_seen.items())[:4]]
+        queries=[{'query':str(q)[:100],'count':len(blobs),
+                  'objects':[{'x':b.x,'y':b.y,'w':b.w,'h':b.h} for b in blobs[:4]]} for q,blobs in list(candidate.last_seen.items())[:4]]
         features=candidate.mem.get('features',{})
         try:
             encoded=json.dumps(features,allow_nan=False)
@@ -258,6 +323,7 @@ class BudgetedPlayer(HybridPlayer):
         return option['command']
 
     def step(self,now,frames,view,previous,tracker=None):
+        self.wait_reason=None
         current=self.runtime['CtlState'](view,previous,{},now,0,'',tracker)
         old=self.runtime['CtlState'](previous,None,{},now,0,'') if previous is not None else None
         options=self._options(); by_name={o['name']:o for o in options}
@@ -266,26 +332,36 @@ class BudgetedPlayer(HybridPlayer):
             change=float(abs(view.astype('float32')-self.previous_view.astype('float32')).mean())
             if change>30:self.last_scene_change=now; self.replan_reasons.add('scene_change')
         self.previous_view=view
+        # Bounded exact-colour sample: screenshot evidence only, including rare colours.
+        pixels=view[::2,::2,:3].reshape(-1,3)
+        colours,numbers=np.unique(pixels,axis=0,return_counts=True)
+        order=np.argsort(numbers)[::-1][:16]
+        self.pixel_palette=[{'rgb':[int(v) for v in colours[i]],'sample_pixels':int(numbers[i])} for i in order]
         if self.lease_name and now-self.last_scene_change<=0.4:
             self.counts['lease_aborts']+=1
             self.lease_name=None; self.lease_until=0
             self.neutral_until_choice=True
-            return 'wait 100'
+            return self._wait('scene_abort')
+        leased_command=None
         if self.lease_name and now<self.lease_until and self.lease_name in by_name and now-self.last_scene_change>0.4:
             ready,_=self._guard(self.lease_name,self.guards.get(self.lease_name,[]),current,old,now)
             command=self._execute(by_name[self.lease_name],view,previous,now,tracker) if ready else None
             if command is not None:
                 self.counts['lease_ticks']+=1
-                return command
-            self.counts['lease_aborts']+=1
-            self.lease_name=None; self.lease_until=0
-            self.neutral_until_choice=True
-            self.replan_reasons.add('guard_or_function_handback')
-            return 'wait 100'
-        if self.lease_name is not None:
+                lead=max(0.2,(self.budget(now)['clef_median_ms'] or 200)/1000+0.2)
+                if self.lease_until-now>lead:
+                    return command
+                leased_command=command
+            else:
+                self.counts['lease_aborts']+=1
+                self.lease_name=None; self.lease_until=0
+                self.neutral_until_choice=True
+                self.replan_reasons.add('guard_or_function_handback')
+                return self._wait('lease_guard_or_function')
+        if self.lease_name is not None and leased_command is None:
             self.counts['lease_expirations']+=1
             self.neutral_until_choice=True
-        self.lease_name=None
+        if leased_command is None:self.lease_name=None
         started=time.perf_counter()
         actions={'wait':('wait','Release inputs when evidence is missing or no action applies.')}
         observations={}; compact={}
@@ -306,35 +382,55 @@ class BudgetedPlayer(HybridPlayer):
                     command,error,queries,features=self._evaluate(name,view,previous,now,tracker,True)
                 else:command,error=option['command'],''
             observations[name]={'available':command is not None,'proposed_input':command,'error':error,
-                                'guards':evidence,'queries':queries,'features':features}
+                                'guards':evidence,'queries':queries,'features':features,
+                                'diagnosis':('guard_missing_or_ambiguous' if not ready else
+                                    'detector_zero_matches' if queries and not any(q['count'] for q in queries) else
+                                    'function_unavailable' if command is None else 'available')}
             if command is not None:
                 actions[name]=(name,option['description'])
                 compact[name]={'input':command,'guarded':bool(evidence),'hints':json.dumps(features)[:240]}
             elif not ready:self.counts['guard_rejections']+=1
         self.observations=observations
+        missing=any(o.get('diagnosis')=='detector_zero_matches' for o in observations.values())
+        if missing:
+            self.counts['detector_zero_match_ticks']+=1
+            if self.perception_missing_since is None:self.perception_missing_since=now
+            if now-self.perception_missing_since>=0.6:self.replan_reasons.add('persistent_detector_zero_matches')
+        else:self.perception_missing_since=None
         if self.last_option and self.last_option not in actions:
             self.neutral_until_choice=True
-        if len(actions)==1:self.replan_reasons.add('no_available_tools')
+        if len(actions)==1:
+            if self.unavailable_since is None:self.unavailable_since=now
+            self.counts['no_available_tool_ticks']+=1
+            if now-self.unavailable_since>=0.6:self.replan_reasons.add('persistent_no_available_tools')
+        else:self.unavailable_since=None
         context={'candidates':compact,'budget':self.budget(now)}
         self.decision.set_policy(actions,self.plan['instructions'] if self.plan else '',context,self.version)
+        if leased_command is not None:
+            # Prefetch only. Completed choices stay pending until expiry, when the
+            # current candidate menu and fresh execution validate them again.
+            before=self.decision.calls
+            self.decision.request(now,frames)
+            self.counts['lease_prefetches']+=self.decision.calls-before
+            return leased_command
         chosen=self.decision.poll(now,frames,request=False)
         if self.reset_pending:
             self.reset_pending=False
             self.decision.request(now,frames)
-            return 'wait 100'
+            return self._wait('plan_reset')
         if chosen is None:
             self.decision.request(now,frames)
-            return 'wait 100' if self.neutral_until_choice or now-self.last_selected_at>self.decision.max_age else None
+            return self._wait('decision_pending') if self.neutral_until_choice or now-self.last_selected_at>self.decision.max_age else None
         self.last_selected_at=now
         if chosen in ('wait','wait 100'):
             self.counts['wait_choices']+=1
             self.last_option=None
             self.decision.request(now,frames)
-            return 'wait 100'
+            return self._wait('no_available_tools' if len(actions)==1 else 'model_selected')
         if chosen not in actions:
             self.counts['unavailable_choices']+=1
             self.decision.request(now,frames)
-            return 'wait 100'
+            return self._wait('unavailable_choice')
         command=self._execute(by_name[chosen],view,previous,now,tracker)
         self.neutral_until_choice=command is None
         self.last_option=chosen if command is not None else None
@@ -346,7 +442,7 @@ class BudgetedPlayer(HybridPlayer):
             self.history.append(command)
             if len(self.history)>=8 and len(set(self.history))==1:self.replan_reasons.add('repeated_input')
         if self.lease_name is None:self.decision.request(now,frames)
-        return command or 'wait 100'
+        return command or self._wait('execution_failed')
 
     def budget(self,now):
         latencies=[e['latency_s'] for e in self.decision.events[-12:] if 'latency_s' in e]
@@ -357,7 +453,8 @@ class BudgetedPlayer(HybridPlayer):
 
     def feedback(self):
         info=super().feedback()
-        info.update(contracts=self.contracts,guards=self.guards,counters=dict(self.counts),
+        info.update(pixel_palette=self.pixel_palette,wait_reason=self.wait_reason,
+                    unavailable_since=self.unavailable_since,contracts=self.contracts,guards=self.guards,counters=dict(self.counts),
                     budget=self.budget((self.episode_s-self.remaining_s) if self.episode_s is not None else self.last_selected_at),
                     replan_reasons=sorted(self.replan_reasons))
         return info

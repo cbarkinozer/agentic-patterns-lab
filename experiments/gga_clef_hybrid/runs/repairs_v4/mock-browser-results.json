@@ -1,0 +1,433 @@
+{
+  "kind": "BOTH MODELS MOCKED; live browser plumbing only",
+  "results": [
+    {
+      "game": "breakout",
+      "seed": 0,
+      "mode": "hybrid",
+      "duration_s": 8.069,
+      "raw": {
+        "frames": 164,
+        "progress": 0,
+        "failures": 0,
+        "returns": 0,
+        "total": 112
+      },
+      "metric": "fraction of original bricks cleared",
+      "proxy_index": 0.0,
+      "ticks": 40,
+      "controller_hz": 4.96,
+      "game_fps": 19.95,
+      "max_tick_gap_s": 0.23,
+      "median_tick_work_s": 0.0676,
+      "ticks_while_coach_pending": 16,
+      "events": [],
+      "coach": [
+        {
+          "latency_s": 0.402,
+          "request": 1,
+          "usage": {
+            "mock": true
+          },
+          "status": "accepted"
+        }
+      ],
+      "api_calls": 1,
+      "model": "MOCK decision head; no CLEF loaded",
+      "backend": "joint_schema_head",
+      "decision": {
+        "calls": 16,
+        "events": [
+          {
+            "latency_s": 0.022920709000000095,
+            "choice": "space",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02377687500000003,
+            "choice": "space",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "superseded"
+          },
+          {
+            "latency_s": 0.025091541000000106,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.021803541999999787,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.025027249999999945,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.023417332999999818,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024894165999999718,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02427470800000009,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02502341699999988,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.022603499999999777,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.022070874999999823,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024997374999999877,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.021244165999999787,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02359041699999942,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024505125000001016,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024424124999999464,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          }
+        ],
+        "median_latency_s": 0.02402579150000006,
+        "p95_latency_s": 0.025043322749999986
+      },
+      "coach_model": "MOCK supervisor",
+      "coach_backend": "local",
+      "hybrid": {
+        "plan_version": 1,
+        "plan": {
+          "instructions": "Track visible ball; otherwise release.",
+          "options": [
+            {
+              "name": "follow_ball",
+              "description": "Move paddle to track the visible ball",
+              "skill": {
+                "name": "paddle_follow",
+                "params": {
+                  "player_rgb": [
+                    0,
+                    255,
+                    255
+                  ],
+                  "target_rgb": [
+                    211,
+                    211,
+                    211
+                  ],
+                  "tol": 20,
+                  "deadband": 15,
+                  "min_n": 1,
+                  "target_max_w": 40,
+                  "target_max_h": 40
+                }
+              }
+            }
+          ]
+        },
+        "function_observations": {
+          "follow_ball": {
+            "available": true,
+            "proposed_input": "hold ArrowLeft",
+            "error": "",
+            "guards": [
+              {
+                "kind": "visible",
+                "count": 1,
+                "displacement": null,
+                "ready": true,
+                "rgb": [
+                  211,
+                  211,
+                  211
+                ],
+                "objects": [
+                  {
+                    "x": 847,
+                    "y": 618,
+                    "w": 15,
+                    "h": 12
+                  }
+                ]
+              }
+            ],
+            "queries": [
+              {
+                "query": "('me',)",
+                "count": 0,
+                "objects": []
+              },
+              {
+                "query": "('find', (0, 255, 255), 20)",
+                "count": 1,
+                "objects": [
+                  {
+                    "x": 857,
+                    "y": 892,
+                    "w": 65,
+                    "h": 24
+                  }
+                ]
+              },
+              {
+                "query": "('find', (211, 211, 211), 20)",
+                "count": 2,
+                "objects": [
+                  {
+                    "x": 500,
+                    "y": 366,
+                    "w": 1000,
+                    "h": 1000
+                  },
+                  {
+                    "x": 847,
+                    "y": 618,
+                    "w": 15,
+                    "h": 12
+                  }
+                ]
+              }
+            ],
+            "features": {},
+            "diagnosis": "available"
+          }
+        },
+        "function_sources": {
+          "follow_ball": "P = {'player_rgb': [0, 255, 255], 'target_rgb': [211, 211, 211], 'tol': 20, 'min_n': 1, 'axis': 'x', 'deadband': 15, 'player_x': 500, 'player_y': 850, 'target_max_w': 40, 'target_max_h': 40, 'negative': 'ArrowLeft', 'positive': 'ArrowRight', 'lead_s': 0.2, 'missing_limit': 5}\ndef control(s):\n    p = s.me() or s.nearest(s.find(P['player_rgb'], tol=P['tol'], min_n=P['min_n']), P['player_x'], P['player_y'])\n    targets = [b for b in s.find(P['target_rgb'], tol=P['tol'], min_n=P['min_n']) if not b.static and b.w <= P['target_max_w'] and b.h <= P['target_max_h']]\n    target = s.nearest(targets, p.x, p.y) if p else None\n    if not p or not target:\n        s.mem['missing'] = s.mem.get('missing', 0) + 1\n        return 'DONE' if s.mem['missing'] >= P['missing_limit'] else 'wait 100'\n    s.mem['missing'] = 0\n    x,y = s.lead(target, P['lead_s'])\n    delta = x-p.x if P['axis'] == 'x' else y-p.y\n    if abs(delta) <= P['deadband']:\n        return 'wait 100'\n    return 'hold ' + (P['negative'] if delta < 0 else P['positive'])"
+        },
+        "recent_choices": [
+          {
+            "latency_s": 0.022070874999999823,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024997374999999877,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.021244165999999787,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.02359041699999942,
+            "choice": "wait",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024505125000001016,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          },
+          {
+            "latency_s": 0.024424124999999464,
+            "choice": "follow_ball",
+            "confidence": 0.5,
+            "usage": {},
+            "status": "accepted"
+          }
+        ],
+        "recent_events": [
+          {
+            "t": 0.40219874999999994,
+            "event": "plan_applied",
+            "version": 1
+          }
+        ],
+        "experience": [],
+        "pixel_palette": [
+          {
+            "rgb": [
+              0,
+              0,
+              0
+            ],
+            "sample_pixels": 9264
+          },
+          {
+            "rgb": [
+              211,
+              211,
+              211
+            ],
+            "sample_pixels": 1034
+          },
+          {
+            "rgb": [
+              255,
+              255,
+              0
+            ],
+            "sample_pixels": 546
+          },
+          {
+            "rgb": [
+              255,
+              165,
+              0
+            ],
+            "sample_pixels": 546
+          },
+          {
+            "rgb": [
+              255,
+              0,
+              0
+            ],
+            "sample_pixels": 546
+          },
+          {
+            "rgb": [
+              0,
+              128,
+              0
+            ],
+            "sample_pixels": 546
+          },
+          {
+            "rgb": [
+              0,
+              255,
+              255
+            ],
+            "sample_pixels": 18
+          }
+        ],
+        "wait_reason": null,
+        "unavailable_since": null,
+        "contracts": {
+          "follow_ball": {
+            "purpose": "Track the ball with the controlled paddle",
+            "when": "One visible ball and a controlled paddle",
+            "avoid": "Menus or lost ball observations",
+            "success": "Paddle approaches the ball intercept",
+            "failure": "Ball is lost or paddle becomes stuck",
+            "effect": "control",
+            "lease_s": 0.6,
+            "max_eval_ms": 30
+          }
+        },
+        "guards": {
+          "follow_ball": [
+            {
+              "kind": "visible",
+              "rgb": [
+                211,
+                211,
+                211
+              ],
+              "max_w": 40,
+              "max_h": 40
+            }
+          ]
+        },
+        "counters": {
+          "command_executions": 1,
+          "wait_plan_reset": 1,
+          "function_executions": 33,
+          "leases_granted": 12,
+          "lease_ticks": 21,
+          "lease_prefetches": 10,
+          "lease_expirations": 10,
+          "lease_aborts": 1,
+          "wait_lease_guard_or_function": 1,
+          "guard_rejections": 2,
+          "no_available_tool_ticks": 2,
+          "wait_decision_pending": 1,
+          "wait_choices": 2,
+          "wait_no_available_tools": 1,
+          "wait_model_selected": 1
+        },
+        "budget": {
+          "remaining_s": 0.13,
+          "tick_ms": 200,
+          "preview_budget_ms": 40,
+          "tool_cost_ms": {
+            "follow_ball": 3.883
+          },
+          "clef_median_ms": 24.35,
+          "lease_remaining_s": 0.6
+        },
+        "replan_reasons": [
+          "guard_or_function_handback"
+        ]
+      },
+      "hybrid_variant": "budgeted",
+      "launch_helper": "off"
+    }
+  ]
+}

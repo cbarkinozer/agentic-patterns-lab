@@ -205,3 +205,20 @@ actions and error logs. Report score mean, sample SD, range and paired score
 differences per game/seed. Keep environmental seed variation separate from
 repeat variance; pool neither raw units across genres nor select best-of-three.
 Pass@3 is appropriate only for a separately defined binary success criterion.
+
+
+## Post-V3 six-failure repair bundle
+
+Implemented coach rejection feedback (same-poll collection included), complete
+contract example and opt-in schema transport, authoritative skill capability
+precheck, screenshot palette/query geometry, persistent detector/tool-loss
+replanning and wait diagnostics, and CLEF prefetch before lease handoff.
+Legacy coach request byte-equivalence still passes. Prefetched actions must pass
+fresh availability checks; absent decisions release inputs after expiry.
+
+55 experiment tests pass. Both-model-mocked browser smoke: 40 ticks, 33 function
+executions, 21 leased ticks, 10 prefetches, 16 CLEF requests. Saved separately in
+runs/repairs_v4/mock-browser-results.json; old smoke and V3 GPU evidence preserved.
+No real-model score exists for this revision. Schema transport is opt-in pending
+endpoint compatibility confirmation; default remains JSON object plus semantic
+validation. No local GPU was used. Need matched Kaggle repeats before promotion.

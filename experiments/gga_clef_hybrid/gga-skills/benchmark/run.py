@@ -183,7 +183,12 @@ class Coach:
                    'temperature': 0}
         headers = {'Content-Type': 'application/json'}
         if self.args.mode=='hybrid' and getattr(self.args,'hybrid_variant','functions')=='budgeted':
-            payload['response_format']={'type':'json_object'}
+            if getattr(self.args,'coach_json_schema',False):
+                from clef.budgeted import proposal_schema
+                payload['response_format']={'type':'json_schema','json_schema':{
+                    'name':'game_plan','schema':proposal_schema()}}
+            else:
+                payload['response_format']={'type':'json_object'}
         if self.args.backend == 'openrouter':
             payload['reasoning'] = {'enabled': False}
             headers['Authorization'] = 'Bearer ' + os.environ['OPENROUTER_API_KEY']
@@ -228,7 +233,13 @@ class Coach:
             self.calls += 1
             self.started = now
             self.next_due = now + self.args.coach_every
-            self.future = self.pool.submit(self.call, list(frames), dict(runtime))
+            request_runtime=dict(runtime)
+            if self.args.mode=='hybrid' and getattr(self.args,'hybrid_variant','functions')=='budgeted':
+                # Collected above, so a rejection is visible even when the next
+                # request is submitted during this same poll. Never include raw replies.
+                request_runtime['recent_coach_errors']=[{'request':e['request'],'error':e['error']}
+                    for e in self.events if e.get('status')=='error'][-3:]
+            self.future = self.pool.submit(self.call, list(frames), request_runtime)
         return result
 
     def close(self, wait=False):
@@ -404,6 +415,8 @@ async def run_episode(browser, args, runtime, game, seed, output, clef_loaded=No
                         events.append({'t': round(elapsed, 2), 'event': 'reject', 'reason': str(error)[:120]})
                         if hybrid:
                             hybrid.events.append({'t':elapsed,'event':'plan_rejected','reason':str(error)[:160]})
+                            if args.hybrid_variant=='budgeted':
+                                hybrid.replan_reasons.add('plan_activation_rejected')
             if decision:
                 chosen = (hybrid.step(elapsed,frames,view,previous,tracker) if hybrid
                           else decision.poll(elapsed, frames))
@@ -507,6 +520,7 @@ def parser():
     p.add_argument('--mode', choices=['idle', 'skills', 'mock', 'coach', 'clef', 'hybrid'], default='skills')
     p.add_argument('--clef-path', default=None)
     p.add_argument('--hybrid-variant',choices=['prompt','functions','budgeted'],default='functions')
+    p.add_argument('--coach-json-schema',action='store_true',help='Budgeted arm only: use schema transport on a verified compatible endpoint; no retry fallback')
     p.add_argument('--launch-helper',choices=['shared','off'],default='shared')
     p.add_argument('--image-side', type=int, default=384)
     p.add_argument('--decision-max-age', type=float, default=2)

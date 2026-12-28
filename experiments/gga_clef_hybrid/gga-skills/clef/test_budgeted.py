@@ -13,7 +13,7 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from controller_runtime import load_runtime
-from clef.budgeted import BudgetedPlayer, BudgetCoach, skill_contracts, validate_proposal
+from clef.budgeted import BudgetedPlayer, BudgetCoach, skill_contracts, validate_proposal, example_proposal, proposal_schema
 from clef.build_budget_experiment import build,embedded_files
 from benchmark.run import Coach
 
@@ -77,7 +77,7 @@ class BudgetedTest(unittest.TestCase):
         current,old=self.states(stationary,stationary)
         self.assertFalse(self.player._guard('launch',guard,current,old,1)[0])
 
-    def test_lease_commits_current_function_without_extra_clef_requests(self):
+    def test_lease_prefetch_handoff_uses_fresh_execution(self):
         tool=option(code="def control(s):\n    s.mem['calls']=s.mem.get('calls',0)+1\n    return 'hold ArrowRight'")
         self.player.apply(self.plan([tool]),0)
         self.player.step(0,self.frames,self.view,None)
@@ -88,10 +88,13 @@ class BudgetedTest(unittest.TestCase):
         for now in (0.4,0.6):
             self.assertEqual(self.player.step(now,self.frames,self.view,self.view),'hold ArrowRight')
         self.assertEqual(self.player.functions['follow'].mem,{'calls':3})
-        self.assertEqual(self.player.decision.calls,1)
+        self.assertEqual(self.player.decision.calls,2)
+        self.player.decision.future.result(timeout=2)
+        self.assertEqual(self.player.counts['lease_prefetches'],1)
         self.assertEqual(self.player.counts['lease_ticks'],2)
         self.assertNotIn('contracts',self.requests[0]['state']['function_observations'])
-        self.assertEqual(self.player.step(1,self.frames,self.view,self.view),'wait 100')
+        self.assertEqual(self.player.step(1,self.frames,self.view,self.view),'hold ArrowRight')
+        self.assertEqual(self.player.functions['follow'].mem,{'calls':4})
         self.assertEqual(self.player.counts['lease_expirations'],1)
 
     def test_guard_loss_interrupts_lease_and_scene_cut_releases(self):
@@ -103,6 +106,75 @@ class BudgetedTest(unittest.TestCase):
         self.player.step(0.2,self.frames,visible,visible)
         self.assertEqual(self.player.step(0.4,self.frames,self.view,visible),'wait 100')
         self.assertEqual(self.player.counts['lease_aborts'],1)
+
+    def test_expired_lease_without_completed_decision_releases_input(self):
+        self.player.apply(self.plan(),0)
+        self.player.step(0,self.frames,self.view,None)
+        self.player.decision.future.result(timeout=2)
+        self.player.step(0.2,self.frames,self.view,self.view)
+        from concurrent.futures import Future
+        self.player.decision.future=Future()
+        self.assertEqual(self.player.step(1,self.frames,self.view,self.view),'wait 100')
+        self.assertEqual(self.player.wait_reason,'decision_pending')
+        self.player.decision.future=None
+
+    def test_prefetched_choice_cannot_bypass_fresh_guard(self):
+        tool=option();tool['guards']=[{'kind':'visible','rgb':[200,40,40]}]
+        visible=self.view.copy();visible[120:126,150:156]=[200,40,40]
+        self.player.apply(self.plan([tool]),0)
+        self.player.step(0,self.frames,visible,None)
+        self.player.decision.future.result(timeout=2)
+        self.player.step(0.2,self.frames,visible,visible)
+        self.player.step(0.6,self.frames,visible,visible)
+        self.player.decision.future.result(timeout=2)
+        self.assertEqual(self.player.step(1,self.frames,self.view,visible),'wait 100')
+        self.assertEqual(self.player.wait_reason,'unavailable_choice')
+
+    def test_complete_example_and_schema_transport(self):
+        validate_proposal(example_proposal())
+        schema=proposal_schema()
+        contract=schema['properties']['plan']['anyOf'][1]['properties']['options']['items']['properties']['contract']
+        self.assertEqual(set(contract['required']),set(example_proposal()['plan']['options'][0]['contract']))
+        args=SimpleNamespace(mode='hybrid',hybrid_variant='budgeted',model='test',backend='local',
+                             api_base='http://localhost/v1',api_timeout=5,coach_json_schema=True)
+        coach=Coach(args,'brief',None);self.addCleanup(coach.close)
+        captured=[]
+        def endpoint(request,timeout):
+            captured.append(json.loads(request.data))
+            return io.BytesIO(b'{"choices":[{"message":{"content":"{}"}}]}')
+        import urllib.request
+        with patch.object(urllib.request,'urlopen',endpoint):coach.call([b'png'],{})
+        self.assertEqual(captured[0]['response_format']['json_schema']['schema'],schema)
+
+    def test_rejected_response_reaches_next_request_in_same_poll(self):
+        from concurrent.futures import Future
+        args=SimpleNamespace(mode='hybrid',hybrid_variant='budgeted',max_calls=3,coach_every=0,max_age=20)
+        coach=BudgetCoach(args,'brief',None);self.addCleanup(coach.close)
+        coach.future=Future();coach.future.set_exception(ValueError('contract needs lease_s'))
+        coach.calls=1
+        seen=[]
+        def reply(frames,runtime):
+            seen.append(runtime)
+            return {},{}
+        with patch.object(coach,'call',side_effect=reply):
+            coach.poll(1,self.frames,{'plan_version':0,'budget':{'remaining_s':30}})
+            coach.future.result(timeout=2)
+        self.assertEqual(seen[0]['recent_coach_errors'],[{'request':1,'error':'contract needs lease_s'}])
+
+    def test_palette_geometry_and_persistent_detector_loss(self):
+        tool=option(code="def control(s):\n    targets=s.find([200,40,40],tol=5,min_n=1)\n    if not targets: return 'DONE'\n    return 'hold ArrowRight'")
+        self.player.apply(self.plan([tool]),0)
+        visible=self.view.copy();visible[120:126,150:156]=[200,40,40]
+        self.player.step(0,self.frames,visible,None)
+        query=self.player.observations['follow']['queries'][0]
+        self.assertEqual(query['count'],1)
+        self.assertGreater(query['objects'][0]['w'],0)
+        self.assertIn([200,40,40],[item['rgb'] for item in self.player.feedback()['pixel_palette']])
+        self.player.step(0.2,self.frames,self.view,visible)
+        self.player.step(1,self.frames,self.view,self.view)
+        self.assertIn('persistent_detector_zero_matches',self.player.replan_reasons)
+        self.assertIn('persistent_no_available_tools',self.player.replan_reasons)
+        self.assertEqual(self.player.observations['follow']['diagnosis'],'detector_zero_matches')
 
     def test_low_remaining_time_blocks_new_coach_work(self):
         args=SimpleNamespace(mode='hybrid',hybrid_variant='budgeted',max_calls=4,coach_every=10,max_age=20)
