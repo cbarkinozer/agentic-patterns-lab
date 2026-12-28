@@ -7,6 +7,53 @@ experiment is now archived under `experiments/gga_clef_hybrid/` (user request, 2
 This is the AGENT working-notes file (the human-facing overview is README.md). It is a "note to self" kept so we can pick up where we left off even if the chat
 history resets. Decisions live here; rationale and details live in the chat.
 
+## LESSONS FROM THE SPEC-FIRST PILOT (2026-12-28) — apply these in every later experiment
+
+User: "write these down so they are not forgotten; we will use them in later experiments". The pilot is
+closed. Full write-up: `experiments/spec_il_pilot/REPORT.md`; raw data:
+`experiments/vast_2026-12-28/`. The work goes back to the agentic patterns.
+
+**Findings (LFM3-1.7B, smoke 30, 3 seeds)**
+1. Input format and pipeline do not move code correctness for this SLM. Paragraph, template,
+   contract line, IL and fix loop all pool at 36-40% hidden-test solved: no 20-30 point effect.
+2. **Test correctness has two parts; measure them separately.** Use `scripts/test_correctness.py`
+   (sandbox `per_test=True`): **setup accuracy** (the test reaches its check) and **oracle
+   accuracy** (the expected value is right when it does).
+3. **The bottleneck is setup, not the oracle.** Plain pytest: oracle about 90% (S1 36/40, C1 88-95%)
+   but setup only 10-33%. Caveat: few tests reach their check and they are likely the easy ones, so
+   treat 90% as an upper estimate until a clean rerun.
+4. **Each extra format the SLM must write costs accuracy.** IL improves setup (about 40%) but drops the
+   oracle to 34-58%, and only about half the IL documents are valid. Principle: the model does only
+   what only it can do (predict outputs, write code); construction, mocks, patches and format are
+   done deterministically.
+5. **A fix loop is only as good as its tests.** The model's loop tests failed on the reference about
+   93% of the time, but rows with right tests were solved 12/13. Before trusting a loop arm, check its
+   `loop_passed` count and run its tests on the reference.
+6. **Likely reason execution-feedback patterns (P06, P09) beat single shot:** they repair setup
+   errors. Check this with the setup/oracle split on the pattern rows.
+7. **Seed noise is about ±3-4 tasks out of 30.** A single run of 30 hides anything under about 25
+   points: use several seeds, pool, and pair (sign test).
+
+**Harness and ops lessons**
+- **Never rely on PATH inside the sandbox.** It now runs `sys.executable -m pytest`. On Vast, PATH
+  had a system pytest and every in-loop test failed silently.
+- **The benchmark's `class Solution` wrapper is a TestEval-harness artefact.** User: "forget Solution".
+  - Spec-first code loads `load_tasks(unwrap_solution=True)`; real classes are in
+    `original_owners.json` (smoke only; 96 method tasks are still unresolved).
+  - Patterns P00-P22 still load the wrapped module (frozen comparability); moving them needs the
+    user's call.
+  - The sandbox prefers classes defined in the module over imported ones.
+- **A `pgrep -f <script>` wait loop matches its own command line.** Wait on a PID or a file instead.
+- **Before using the Mac GPU, check all heavy processes** (the user's media pipeline runs there).
+  On Vast, `/workspace` is not persistent: pull everything first. Setup scripts are in
+  `experiments/vast_2026-12-28/remote/`.
+- **The thesis repo `slm_test_generation` is read-only for us.** Never change it without asking.
+
+**Ideas left open**
+- T1: the model writes only input → expected value lines; the harness builds the setup.
+- The fix loop with oracle IL as the upper bound.
+- A 7-8B model.
+
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
 - **New domain: live game supervisor + fast player (user, 2026-12-28).** Separate experiment
