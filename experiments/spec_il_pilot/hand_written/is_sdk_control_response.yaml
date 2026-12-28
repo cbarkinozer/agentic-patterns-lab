@@ -1,0 +1,12 @@
+unit: {name: is_sdk_control_response, kind: method, owner: Solution}
+cases:
+  - {name: shaped dict, call: {value: {type: control_response, response: {}}}, expect: {returns: true}}
+  - {name: response may be anything, call: {value: {type: control_response, response: null}}, expect: {returns: true}}
+  - {name: missing response, call: {value: {type: control_response}}, expect: {returns: false}}
+  - {name: other type, call: {value: {type: control_request, response: {}}}, expect: {returns: false}}
+  - {name: not a dict, call: {value: control_response}, expect: {returns: false}}
+  - {name: none, call: {value: null}, expect: {returns: false}}
+properties:
+  - name: non-dicts are never responses
+    forall: {value: {any_of: [int, text, none, bool]}}
+    ensures: "result == False"

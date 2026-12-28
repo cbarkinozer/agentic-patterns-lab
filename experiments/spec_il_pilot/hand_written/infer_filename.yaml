@@ -1,0 +1,7 @@
+unit: {name: infer_filename, kind: method, owner: Solution}
+cases:
+  - {name: zip suffix dropped, state: {buffer: {$mock: {filename: data.csv.zip}}}, call: {}, expect: {returns: data.csv}}
+  - {name: directory stripped, state: {buffer: {$mock: {filename: /tmp/out/report.csv}}}, call: {}, expect: {returns: report.csv}}
+  - {name: only last zip suffix, state: {buffer: {$mock: {filename: a.zip.zip}}}, call: {}, expect: {returns: a.zip}}
+  - {name: not a path, state: {buffer: {$mock: {filename: 42}}}, call: {}, expect: {returns: null}}
+  - {name: no suffix, state: {buffer: {$mock: {filename: README}}}, call: {}, expect: {returns: README}}

@@ -1,0 +1,10 @@
+unit: {name: get_tool_call_visibility, kind: method, owner: Solution}
+dependencies:
+  - {name: DEFAULT_TOOL_CALL_VISIBILITY, value: default}
+  - {name: TOOL_CALL_VISIBILITY_MODES, value: [default, shown, hidden]}
+  - name: window_store.window_states
+    value: {w1: {$mock: {tool_call_visibility: shown}}, w2: {$mock: {tool_call_visibility: bogus}}}
+cases:
+  - {name: stored mode returned, call: {window_id: w1}, expect: {returns: shown}}
+  - {name: invalid stored mode falls back, call: {window_id: w2}, expect: {returns: default}}
+  - {name: unknown window falls back, call: {window_id: w9}, expect: {returns: default}}

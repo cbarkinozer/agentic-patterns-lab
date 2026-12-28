@@ -8,6 +8,29 @@ history resets. Decisions live here; rationale and details live in the chat.
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **Spec IL v0 built (user, 2026-12-28: "IL is your design; first trial on our benchmark").**
+  Research direction (user): controlled-English spec (a TEMPLATE) -> verifiable IL -> tests/contracts
+  compiled DETERMINISTICALLY -> SLM writes code. Package `src/agentic_patterns_lab/spec_il/` (strict
+  typing): `schema.py` (YAML IL + validator that lists every problem, usable as model feedback),
+  `compile_pytest.py` (IL -> pytest + mock + Hypothesis, fitted to the sandbox), `consistency.py`
+  (examples must satisfy properties, checked before any code exists). IL features: unit (function /
+  method, owner class, optional construct, async), state and per-case state, dependencies (callable
+  fake returns/raises/side_effect, or plain `value` for constants), cases (returns / returns_approx /
+  raises / satisfies, call checks, state_after), properties (forall strategies, requires, ensures).
+  Expressions = whitelisted Python subset (other backends translate the AST). Design rulings: YAML
+  core with template-English and Gherkin as generated views; compiled tests never contain an import
+  statement (the sandbox comments out import lines containing the focal name or "Solution") and all
+  helpers are `_il_`-prefixed; classes reached via `sys.modules["_reference"]`. By construction the
+  compiler can't produce focal_not_executed / invented imports / own copies. Validated: 20 unit tests
+  through the real sandbox; 3 real smoke tasks with HAND-written IL (written from reference code, so
+  not experiment data; `experiments/spec_il_pilot/hand_written/`) all strict-pass, mutants killed
+  6/7, 4/7, 1/2. Harness check on the way: a do-nothing test binds the focal on 296/300 tasks (the 4
+  others fail anyway), so the sandbox's method binding is not what blocks stateful tasks.
+  **Benchmark caveat found:** tier-A docstrings are one-liners (15/300 have examples), not the clear
+  spec the research assumes. Plan: a spec writer (proposed: Sonnet from the reference code, user
+  spot-checks) produces template specs; arms on smoke, lfm3, contract ON, no reference feedback:
+  S0 docstring -> tests (= p00cc 22/90), S1 template -> tests, S2 template -> IL -> compiler. S1 vs S2
+  is the one-variable IL effect. Pending user approval: Sonnet spend for spec writing.
 - **safe-fast-python gate adopted (user, 2026-12-28).** The skill (written this session; global
   copy in `~/.claude/skills/`, versioned copy in `.claude/skills/safe-fast-python/`) is installed
   in ratchet mode, with no source changes: `scripts/gate.py` + `scripts/check_dynamic.py`, config in
