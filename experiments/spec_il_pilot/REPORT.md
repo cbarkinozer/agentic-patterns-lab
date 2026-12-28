@@ -132,6 +132,21 @@ C3 solved 19/54 with valid IL and 14/36 without it; C3k 19/47 vs 17/43.
   The template already holds expected values checked against the reference, so the model could copy
   them instead of inventing new ones.
 
+**Confound found: the `Solution` wrapper (user, 2026-12-28: "where did Solution come from?").**
+- **Where it comes from.** The lab reads the reference module from the benchmark record's
+  `python_solution_full`. That field wraps every focal unit in `class Solution`:
+  - 18 of the 30 smoke tasks are plain module functions, turned into `Solution` methods with an added
+    `self`;
+  - the other 12 are real methods whose class name was replaced by `Solution`.
+- **It reached every input.** The spec inputs, the template specs and the paragraphs say "class
+  `Solution`" in 30/30.
+- **Effect on tests.** The harness hides `Solution` and exposes the unit by its own name. A
+  model-written test that calls `Solution()` therefore crashes: 14 of the 29 wrong C1 rows above.
+- **Consequence.** The "~93% wrong tests" figure mixes our format artefact and setup errors with real
+  oracle errors. It does **not** yet show that the model cannot predict the oracle.
+- **Not affected.** Code grading with the hidden tests (they do not use `Solution`), so the code-arm
+  scores stand.
+
 ### Q1 test generation (strict Pass@1, call contract on)
 
 | Arm | Pass@1 /30 | Notes |
