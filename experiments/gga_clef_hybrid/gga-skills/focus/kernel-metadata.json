@@ -1,0 +1,18 @@
+{
+  "id": "cbarkinozer/gga-off-line-actor-study-v1",
+  "title": "GGA Off Line Actor Study V1",
+  "code_file": "study.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "kernel_sources": [
+    "cbarkinozer/gga-small-actor-cache"
+  ],
+  "competition_sources": [
+    "generalist-gaming-agent"
+  ]
+}

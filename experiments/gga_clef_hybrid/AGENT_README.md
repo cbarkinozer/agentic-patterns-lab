@@ -549,3 +549,28 @@ neural policies, controllers and macros need explicit versioned mode handoffs.
 Test33ms action substeps against our50ms frame grid, continuous holds, action
 validity, actual latency and teacher GPU contention. No code changed, models
 loaded, GPU jobs started, training run, publication or submission in this turn.
+
+## Public practice optimization started — 29 December 2026
+
+User requests sustained hypothesis/experiment/interpretation loops and a 70%
+public benchmark target. Initial focus explicitly announced: official Off Line,
+10-minute episodes, normalized >=0.70 (raw >=547 / reference781), at least three
+repeats. This is one-game performance, not a four-game aggregate or completion
+rate. Its fixed course means repeats measure runtime variation, not new courses.
+
+Isolated implementation: `gga-skills/focus/`. Published/scored hybrid untouched.
+CPU cache job `cbarkinozer/gga-small-actor-cache` v1 completed: pinned d1-2B and
+GameScaling-2B-S3 plus Transformers5.19 offline wheels. No local inference.
+Initial study uses d1-2B native `system_one` image decisions, separate axes that
+permit simultaneous keys, a restart question, and bounded 200ms programs with
+explicit release. Only screenshots/public brief/action history reach the actor.
+Official `gga.Game` evaluator alone reads scores after stopping; no inherited
+solver or DOM/state observations. Record timestamped decisions, probabilities,
+latency, refusals, sampled screenshots, frozen official score and renderer stats.
+A one-minute plumbing pilot precedes three ten-minute repeats.
+
+Three CPU adapter tests passed; all18 axis/restart combinations accepted by the
+actual official protocol. Root gate4/4 passed. GPU study v1 failed before setup:
+cache output still uploading, so Kaggle rejected the source attachment. No game
+ran and it is not a gameplay failure. Re-pushed v2 after cache COMPLETE. Pending
+live model/benchmark results; 70% has NOT been achieved or measured yet.

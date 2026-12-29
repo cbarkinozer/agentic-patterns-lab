@@ -1,0 +1,179 @@
+"""Image-only d1 actor study using the official, continuously running GGA game.
+
+Scores are evaluator-only. No inherited solver, DOM observations, or game state
+is supplied to the actor. Run this script on Kaggle, never on the local GPU.
+"""
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+
+def questions():
+    return {
+        "horizontal": {"type": "choice", "instructions": "Choose horizontal steering for the next 200ms.",
+                       "criteria": {"left": "Hold ArrowLeft", "neutral": "Release horizontal arrows",
+                                    "right": "Hold ArrowRight"}},
+        "vertical": {"type": "choice", "instructions": "Choose vertical steering for the next 200ms.",
+                     "criteria": {"up": "Hold ArrowUp", "neutral": "Release vertical arrows",
+                                  "down": "Hold ArrowDown"}},
+        "restart": {"type": "noul", "instructions": "Is the game waiting for Space to start or restart after death?"},
+    }
+
+
+def decode_answers(answers):
+    keys = []
+    axes = {"horizontal": {"left": "ArrowLeft", "right": "ArrowRight"},
+            "vertical": {"up": "ArrowUp", "down": "ArrowDown"}}
+    for axis, mapping in axes.items():
+        value = answers[axis]["choice"]
+        if value not in {*mapping, "neutral"}:
+            raise ValueError(f"Unexpected {axis} choice: {value}")
+        if value in mapping:
+            keys.append(mapping[value])
+    if float(answers["restart"]["noul"]) > 0.5:
+        keys.append("Space")
+    # Explicit release bounds stale inputs even if subsequent inference fails.
+    return {"steps": [{"keys": keys, "duration_frames": 4},
+                      {"keys": [], "duration_frames": 0}]}
+
+
+def setup():
+    if not Path("/kaggle/input").exists():
+        raise RuntimeError("GPU inference is authorized on Kaggle only")
+    root = Path("/kaggle/input")
+    harness = next(root.rglob("gga/protocol.py")).parents[1]
+    kit = next(root.rglob("kit/wheels")).parent
+    cache = next(root.rglob("actor-cache-manifest.json")).parent
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-index", "--find-links",
+                    str(kit / "wheels"), "playwright"], check=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-index", "--find-links",
+                    str(cache / "actor-wheels"), "transformers==5.19.0", "accelerate==1.16.0",
+                    "safetensors", "Pillow"], check=True)
+    shutil.copytree(kit / "browsers", "/tmp/browsers", dirs_exist_ok=True)
+    subprocess.run(["chmod", "-R", "+x", "/tmp/browsers"], check=True)
+    subprocess.run(["dpkg", "-i", *map(str, sorted((kit / "debs").glob("*.deb")))], check=True,
+                   stdout=subprocess.DEVNULL)
+    subprocess.Popen(["Xvfb", ":99", "-screen", "0", "1920x1080x24"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.environ.update(GGA_ROOT=str(harness), DISPLAY=":99", PLAYWRIGHT_BROWSERS_PATH="/tmp/browsers",
+                      HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
+    os.environ.pop("GGA_BASELINE_SEED", None)
+    sys.path.insert(0, str(harness))
+    return cache
+
+
+def episode(model, repetition, minutes, output):
+    import torch
+    from PIL import Image
+    from gga.game import Game
+    from gga.protocol import EpisodeEnded, validate
+
+    os.environ["GGA_SEED"] = str(repetition)
+    game = Game("off_line")
+    latencies = []
+    refusals = 0
+    failures = 0
+    error = None
+    elapsed = 0.0
+    count = 0
+    began = time.monotonic()
+    previous = None
+    folder = output / f"repeat-{repetition}"
+    folder.mkdir(exist_ok=True)
+    try:
+        game.initialize({"minutes": minutes, "wall_s": minutes * 60 + 240})
+        with (folder / "actions.jsonl").open("w") as log:
+            while not game.is_terminal():
+                try:
+                    obs = game.get_observation()
+                except EpisodeEnded:
+                    break
+                if game.is_terminal():
+                    break
+                elapsed = obs.elapsed_s
+                frame = Image.open(io.BytesIO(obs.image)).convert("RGB")
+                state = {"description": obs.info.get("description"), "controls": obs.info.get("controls"),
+                         "instruction": "Follow the green line, avoid orange obstacles, collect blue healing squares. "
+                                        "The game continues while you decide. Steer using both axes when needed.",
+                         "elapsed_s": elapsed, "held": obs.held,
+                         "previous_action": obs.last_action}
+                media = [previous, frame] if previous is not None else [frame]
+                start = time.monotonic()
+                with torch.inference_mode():
+                    reply = model.system_one(state, questions(), media=media)
+                torch.cuda.synchronize()
+                latency = time.monotonic() - start
+                latencies.append(latency)
+                try:
+                    params = decode_answers(reply["answers"])
+                    validate("sequence", params, obs.info["width"], obs.info["height"])
+                except (KeyError, TypeError, ValueError) as exc:
+                    failures += 1
+                    raise ValueError("Invalid decision output") from exc
+                result = game.handle_tool("sequence", params)
+                refusals += int(not result.get("ok", False))
+                record = {"t": elapsed, "latency_s": latency, "action": params,
+                          "answers": reply["answers"], "result": result, "last_action": obs.last_action}
+                log.write(json.dumps(record) + "\n")
+                log.flush()
+                if count % 100 == 0:
+                    frame.save(folder / f"frame-{count:05d}.jpg")
+                    print("EPISODE_PROGRESS", repetition, elapsed, latency, flush=True)
+                previous = frame
+                count += 1
+    except Exception as exc:
+        error = f"{type(exc).__name__}: {exc}"
+        print("EPISODE_ERROR", error, flush=True)
+    finally:
+        game.stop()
+    ordered = sorted(latencies)
+    result = {"repeat": repetition, "model": "d1-2b", "minutes": minutes,
+              "normalized_score": game.get_score(), "raw_score": game.best_value,
+              "target_raw": 547, "decisions": count, "invalid_outputs": failures,
+              "refusals": refusals, "error": error, "driver_error": game.driver_error,
+              "last_observed_game_s": elapsed, "wall_s": time.monotonic() - began,
+              "latency_p50_s": ordered[len(ordered)//2] if ordered else None,
+              "latency_p95_s": ordered[min(len(ordered)-1, int(len(ordered)*.95))] if ordered else None,
+              "render_stats": game.render_stats(), "course": "official fixed course; repeats are not unseen courses"}
+    (folder / "result.json").write_text(json.dumps(result, indent=2))
+    print("EPISODE_RESULT", json.dumps(result), flush=True)
+    if error or game.driver_error or not count:
+        raise RuntimeError("Episode invalid; inspect saved result")
+    return result
+
+
+def main():
+    cache = setup()
+    import torch
+    from PIL import Image
+    from transformers import AutoModel
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("Kaggle CUDA GPU is required")
+    output = Path("/kaggle/working/offline-study")
+    output.mkdir(exist_ok=True)
+    manifest = json.loads((cache / "actor-cache-manifest.json").read_text())
+    assert manifest["d1-2b"]["revision"] == "8d1a2371d74692795ed438fef5c425f2978c80f0"
+    started = time.monotonic()
+    model = AutoModel.from_pretrained(cache / "d1-2b", trust_remote_code=True,
+                                     dtype=torch.bfloat16).to("cuda").eval()
+    with torch.inference_mode():
+        warm = model.system_one("Warmup: choose neutral steering; no game running.", questions(),
+                                media=[Image.new("RGB", (640, 640))])
+    decode_answers(warm["answers"])
+    print("MODEL_READY", time.monotonic() - started, flush=True)
+    results = []
+    # Short plumbing pilot first; three full repeats follow only if it is valid.
+    results.append(episode(model, 0, 1, output))
+    for repetition in (1, 2, 3):
+        results.append(episode(model, repetition, 10, output))
+        (output / "results.json").write_text(json.dumps(results, indent=2))
+
+
+if __name__ == "__main__":
+    main()
