@@ -391,3 +391,46 @@ the aggregate alone. User reports rank in the 2000s; not independently verified.
 Best next comparison is an unchanged original baseline under the same attached
 inputs/runtime, followed by matched hybrid ablations. No further submission
 authorized by this result update alone.
+
+
+## Public release: clear hypothesis, 0.255 result, full upstream credit
+
+User explicitly requested public sharing with concise readable code and ethical
+reporting despite no improvement. Published reading edition via Quick Save
+(no new GPU run or competition submission), notebook version 3. Renaming the
+title changed Kaggle's slug: canonical URL is now
+https://www.kaggle.com/code/cbarkinozer/gga-qwen-clef-function-player-0-255
+(previous gga-hybrid-early-server-v5 URLs may 404; frozen records retain the name
+used when submitted). Scored version remains 2 / submission 60647540 / 0.255.
+
+Reading edition has a 588-word introduction, small core-loop excerpt, role and
+result tables, credit table, collapsed historical notes and infrastructure.
+No new algorithm implementation or score is claimed. It explicitly says the
+upstream already used actor/coach and generated controllers. Our experimental
+addition is CLEF selection over supervisor-defined skills/functions. It reports
+the 0.174 gap, unmatched baseline, one official run, inherited four practice
+solvers, absence of demonstrated speed/energy/generalization benefits, the
+32.9-minute development model readiness and early fallback limitation, and the
+negative/mixed V4 budgeted result. Credits retain source comments and historical
+markdown, including ozertuu, nihilisticneuralnet, lightningv08, huikang, dfranzen,
+kindasomethin, kozykappa, Tufa Labs/Duck, Pennyroyal and Cloudflare. Third-party
+licenses/notices remain with their respective material; no blanket relicensing.
+
+Own CLEF cache kernel made public via Quick Save version 2, with original source
+unchanged, pinned public CLEF revision and license download retained. Confirmed
+public metadata and existing completed outputs still available. No weight
+redownload, GPU run or external messages/forum post. No credentials published.
+
+Pulled remote scored v2 and matched executable cells to local frozen notebook;
+archived exact notebook in runs/startup_v5/version2/. Public builder preserves
+all 26 executable cells in order byte-for-byte, with only prose and cell
+visibility changes. Pulled published v3 back from new slug and rechecked code,
+empty outputs and public visibility. Extracted public/src files are byte-identical
+views of embedded code, not claimed standalone replacements for the full stack.
+Public manifest records source hashes and result provenance. Updated stale
+experiment overview/HYBRID/provenance claims. Publication credential-pattern
+scan passed. All 35 CLEF tests pass, including notebook-cell compilation and
+source/attribution preservation. Root gate passed 4/4 before release; repeated
+after canonical-slug builder adjustment.
+
+Final root gate after canonical-slug adjustment: 4/4 passed; git diff --check passed.

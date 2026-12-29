@@ -1,0 +1,28 @@
+{
+  "status": "published",
+  "kernel": "cbarkinozer/gga-qwen-clef-function-player-0-255",
+  "scored_version": 2,
+  "submission_ref": 60647540,
+  "public_score": 0.255,
+  "publication_method": "Quick Save; prose/metadata only, no new evaluation",
+  "executable_cells": 26,
+  "executable_cells_unchanged": true,
+  "scored_notebook_sha256": "2f4098ac6d360ab2f207d08a38c7396f6a31ae09ea4ae0151a1f98a2c7d78a0e",
+  "public_notebook_sha256": "b7f9f85f0227196a1dfb47104d941807d2cb2e61f71ddf9f3720e82cb4210a13",
+  "source_sha256": {
+    "clef/competition_agent.py": "67239e8b920e69506961755bcfe543bb5beeb002debf6059a45b65db3180fb3c",
+    "clef/hybrid.py": "7d149f90c2a63df37f7c6cf7952cc5d2a070f086dec8664ca7e583d3a032ee4d",
+    "clef/decision_backend.py": "c4c15e9bd59339969e3ac638b4d71bcf57485f4dba1f3caa7a21ae5ac9e44a5d",
+    "clef/startup.py": "72905e749b4375ef487eaf09d2057783016c95a9505392899b5958c8c78064bd",
+    "skill_library.py": "b41030d3d6f0b9a1b4048b26aa072acb57872c9711b3fc2feb10f717cc3bf690",
+    "controller_runtime.py": "df6fa15ff5c1838c50cc687643da78fe13dcb850aac58681d837c4c000f62940",
+    "benchmark/run.py": "8753362433811290ebb614ee30ef902351a119879c1c0c2121a0dc4d9cd01485"
+  },
+  "version": 3,
+  "url": "https://www.kaggle.com/code/cbarkinozer/gga-qwen-clef-function-player-0-255",
+  "remote_executable_cells_verified": true,
+  "cache_public": true,
+  "clef_tests": 35,
+  "published_at_utc": "2026-12-29T12:35:06.341554+00:00",
+  "root_gate": "4/4 passed after final code change"
+}

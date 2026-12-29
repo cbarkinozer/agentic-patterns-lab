@@ -24,5 +24,22 @@
     "official_submissions": 0,
     "results_sha256": "df04c9d931df2b4734e81e490be75af09ccf301330d9af3aaef5f485d59630a6"
   },
-  "clef_revision": "22b75507981345858dd152fbd9a6f8c0c4068b0a"
+  "clef_revision": "22b75507981345858dd152fbd9a6f8c0c4068b0a",
+  "official_result": {
+    "kernel": "cbarkinozer/gga-hybrid-early-server-v5",
+    "version": 2,
+    "submission_ref": 60647540,
+    "public_score": 0.255,
+    "baseline_reproduced": false,
+    "conclusion": "Working end-to-end hybrid; no demonstrated improvement."
+  },
+  "publication": {
+    "kernel": "cbarkinozer/gga-qwen-clef-function-player-0-255",
+    "version": 3,
+    "is_public": true,
+    "scored_version": 2,
+    "code_unchanged": true,
+    "cache_kernel": "cbarkinozer/gga-clef-flash-cache",
+    "cache_public": true
+  }
 }

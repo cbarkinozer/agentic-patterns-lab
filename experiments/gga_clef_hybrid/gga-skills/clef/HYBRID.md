@@ -2,7 +2,9 @@
 
 Implemented in `hybrid.py`, `decision_backend.py` and the benchmark's `hybrid`
 mode. The competition protocol adapter is implemented and loads in a normal
-commit. Official rerun performance and improvement remain unmeasured.
+commit. **V5 version 2 scored 0.255 public**, submission 60647540. Improvement
+over the source notebook's reported 0.429 has not been demonstrated; the baseline
+was not reproduced under matched conditions. See the [public reading guide](../../public/README.md).
 
 ```mermaid
 flowchart LR
@@ -101,8 +103,8 @@ The actual co-resident v2 experiment completed with both models on one RTX Pro
 6000, occupying 92,907 / 97,887 MiB after loading. Qwen disables its MTP drafter
 and caps KV tokens to fit beside CLEF. Fifteen 30-second episodes compared the
 three modes on five examples at 20 FPS / 5 Hz. Results were mixed; see the
-experiment archive's `runs/co_resident_v2/RESULTS.md`. No official score is
-claimed. The earlier generated CLEF smoke notebook still defaults to the
+experiment archive's `runs/co_resident_v2/RESULTS.md`. That screening has no
+official score of its own; V5's later 0.255 result is separate. The earlier generated CLEF smoke notebook still defaults to the
 separate direct-action experiment. Use Kaggle/Colab for actual models; do not
 use the occupied Mac Mini GPU.
 

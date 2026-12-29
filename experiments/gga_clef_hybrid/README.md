@@ -5,6 +5,12 @@ competition. A large LLM manages strategy and executable tools; CLEF-Flash
 selects actions while the game keeps running. The existing unit-test-generation
 experiments are unchanged.
 
+**Official public score: 0.255**, submission 60647540, V5 notebook version 2.
+This has not demonstrated an improvement over the starting notebook's reported
+0.429, which we have not reproduced under matched conditions.
+Start with the [concise public explanation and readable code](public/README.md)
+or the [Kaggle notebook](https://www.kaggle.com/code/cbarkinozer/gga-qwen-clef-function-player-0-255).
+
 Research context, hypotheses, findings and open questions are in
 [AGENT_README.md](AGENT_README.md). Implementation details are in
 [gga-skills/clef/HYBRID.md](gga-skills/clef/HYBRID.md).
@@ -21,12 +27,12 @@ Research context, hypotheses, findings and open questions are in
 - Earlier raw GPU results remain at the paths referenced by
   [KAGGLE_RESULTS.md](gga-skills/benchmark/KAGGLE_RESULTS.md).
 
-There is no official competition score for this derivative. The starting
-notebook's reported **0.429** has not been independently reproduced. Small-game
-progress counts must not be converted into a Kaggle score. The v2 screening
-is complete; see [actual results and interpretation](runs/co_resident_v2/RESULTS.md).
-The [V3 budget-aware follow-up](gga-skills/clef/BUDGETED.md) is now running;
-its exact source and configuration are frozen under `runs/budgeted_v3/`.
+Small-game progress counts must not be converted into a Kaggle score. Earlier
+screenings and the [V3 budget-aware follow-up](gga-skills/clef/BUDGETED.md) are
+complete. The [repeated V4 study](runs/repairs_v4/repeated_gpu/version1/RESULTS.md)
+found no consistent advantage for the budgeted extension. The scored V5 uses
+the simpler function player; its [official outcome](runs/startup_v5/version2/OUTCOME.md)
+and receipt are archived separately.
 
 ## Local validation
 
@@ -65,8 +71,9 @@ Breakout/Pong/Snake examples plus reversed-control and lethal-edge Snake
 variants. A promising short run needs longer multi-seed checks and a comparison
 with the complete starting agent before spending an official submission.
 
-Kaggle notebook commits do not consume a competition submission. No official
-submission or public Kaggle notebook publication has been made for this work.
+Kaggle notebook commits do not consume a competition submission. V4's official
+submission failed at inference serving. V5 version 2 completed and scored 0.255;
+the public reading edition preserves its executable cells unchanged.
 
 The completed [V3 comparison](runs/budgeted_v3/version2/RESULTS.md) reduced
 model calls but did not show a general progress improvement. It is exploratory:
