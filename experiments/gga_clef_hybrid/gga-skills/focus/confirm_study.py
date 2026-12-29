@@ -1,6 +1,7 @@
 """Confirm the selected code controllers on a Kaggle CPU, three full runs per game.
 
-Off Line uses the image-only horizon controller; the other games use the notebook's solvers.
+Every game uses the notebook's solver; `main("off_line", line=True)` runs the image-only
+horizon controller instead (the first confirmation, kernel version 1).
 No model is loaded. Scores are the participant proxies of `public_games`.
 """
 
@@ -60,7 +61,7 @@ def line_actor():
     return act
 
 
-def main(game):
+def main(game, line=False):
     from study import install_public_score_reader
 
     setup()
@@ -72,7 +73,7 @@ def main(game):
     for seed in SEEDS:
         folder = output / f"seed-{seed}"
         folder.mkdir(exist_ok=True)
-        if game == "off_line":
+        if line:
             result = public_games.episode(game, "idle", seed, MINUTES, folder, line_actor())
             result["policy"] = "line-horizon"
         else:
