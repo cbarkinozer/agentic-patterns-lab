@@ -1,0 +1,20 @@
+{
+  "url": "https://generalistgaming.org/data/results.json",
+  "dataset_updated": "2026-11-21",
+  "dataset_version": "initial release",
+  "games": 32,
+  "human_score": 0.701,
+  "best_reported_llm_run": {
+    "model": "GPT-6.2 Astra",
+    "type": "llm",
+    "reasoning": "medium",
+    "score": 0.3323
+  },
+  "best_reported_decision_run": {
+    "model": "Jev 1.14",
+    "type": "decision",
+    "reasoning": null,
+    "score": 0.0595
+  },
+  "comparison_limit": "Website benchmark averages 32 games under its harness; our Kaggle public score averages 16 under competition routing. No direct ranking comparison."
+}

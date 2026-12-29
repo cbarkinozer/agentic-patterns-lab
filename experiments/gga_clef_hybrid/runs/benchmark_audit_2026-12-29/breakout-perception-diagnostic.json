@@ -1,0 +1,32 @@
+{
+  "scope": "CPU-only diagnostic on existing Breakout implementation; not a model-quality run",
+  "before_launch": {
+    "grey_small_blobs": [],
+    "stationary_visible_grey_launch_guard_ready": false,
+    "guard_evidence": [
+      {
+        "kind": "stationary",
+        "count": 0,
+        "displacement": null,
+        "ready": false,
+        "rgb": [
+          211,
+          211,
+          211
+        ],
+        "objects": []
+      }
+    ]
+  },
+  "after_launch": {
+    "white_rgb255_tol40_small_blobs": [],
+    "grey_rgb211_tol20_small_blobs": [
+      {
+        "x": 347,
+        "y": 546,
+        "w": 15,
+        "h": 12
+      }
+    ]
+  }
+}

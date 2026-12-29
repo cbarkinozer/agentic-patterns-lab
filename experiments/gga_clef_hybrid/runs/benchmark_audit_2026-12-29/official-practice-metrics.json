@@ -1,0 +1,38 @@
+{
+  "source": "Attached competition games.json, public entries only",
+  "scale": "Configured normalized reference score, not percentage of game completion",
+  "games": {
+    "asteroid_capitalist": {
+      "title": "Asteroid Capitalist",
+      "metric": "dollars",
+      "reference": 5760,
+      "floor": 0,
+      "raw_for_at_least_70_percent": 4032,
+      "raw_for_at_least_80_percent": 4608
+    },
+    "blarglike": {
+      "title": "Blarglike: Ascend. Detonate. Bloom.",
+      "metric": "score",
+      "reference": 902,
+      "floor": 1,
+      "raw_for_at_least_70_percent": 632,
+      "raw_for_at_least_80_percent": 722
+    },
+    "cavebots": {
+      "title": "Cavebots",
+      "metric": "survival_seconds",
+      "reference": 600,
+      "floor": 0,
+      "raw_for_at_least_70_percent": 420,
+      "raw_for_at_least_80_percent": 480
+    },
+    "off_line": {
+      "title": "Off Line",
+      "metric": "score",
+      "reference": 781,
+      "floor": 0,
+      "raw_for_at_least_70_percent": 547,
+      "raw_for_at_least_80_percent": 625
+    }
+  }
+}

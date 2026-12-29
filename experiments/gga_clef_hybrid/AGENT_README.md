@@ -434,3 +434,52 @@ source/attribution preservation. Root gate passed 4/4 before release; repeated
 after canonical-slug builder adjustment.
 
 Final root gate after canonical-slug adjustment: 4/4 passed; git diff --check passed.
+
+
+## 2026-12-29 benchmark audit: metric calibration and concrete failures
+
+User requested a grounded review of public benchmark scores and our successes/
+failures before selecting a 70–80% target. Full audit, machine-readable V4
+per-game statistics, scoring references and CPU screenshots are preserved at
+`runs/benchmark_audit_2026-12-29/`. No policy/source changes, GPU model run, new
+official submission or public notebook update in this audit.
+
+Our development Breakout/Pong/Snake examples are NOT the four official practice
+games. V4: 90 episodes, 45sec20FPS5Hz, helpers off, six episodes/game/arm.
+Function Pong totals22 returns3 misses => observed88%, yet proxy mean18.33%
+because scorer arbitrarily divides returns by20. That proxy is not competence,
+completion or win rate. At20FPS a normal sustained Pong rally has ~13sec round
+trips; episode length/physics limit raw counts. Earlier60FPS60sec pilots cannot
+be causally compared with V4. Functions mean progress: Breakout0.167 bricks,
+Pong3.667 returns, Snake1 best apple, reversedSnake0.167, lethalSnake1.5.
+Budgeted has modest variable gains on some Snake variants, not general progress
+improvement. Edge Snake has ~7–8 deaths/45sec. Wrapping survival alone is weak.
+
+Strongest Breakout evidence: actual ballRGB211 vs generated255/tol40 (3/6final
+function plans). Actual screenshot diagnostic using original controller finds
+zero small255/tol40 targets after launch but detects211/tol20 ball. Stationary
+ball is not rendered: visible-stationary launch guards can deadlock even after
+color correction. Budgeted Breakout has1667 candidate guard rejections,814/1350
+no-tool ticks,28 function executions,0bricks; fewer deaths is not improvement.
+Other tolerances50/60 also fail, so calibration alone is not a full causal story.
+Snake25x25 exceedsgrid_path12x12bounds:18activation rejections, plus runtime API
+misuse. Functions:9coachreply errors+20activation rejections; budgeted16+3.
+Budgeting reduces calls but median-of-episode CLEF latency280ms vs129msfunctions.
+Scheduling still~4.98Hz, maxgap.202sec; no newmodeldecisioneverytick implied.
+Legacy feedback only saves final observations/recent8events, preventing full
+trajectory reconstruction. Need timestamped proposed/selected/executed traces.
+
+Kaggle public16games includes4practice games. Conditional accounting: if four
+inherited solvers each scored1, they alone yield.250; observed.255 then implies
+other12public mean~.0067. Their actual scores are unknown; not a reconstruction
+of hidden results. Thus official.255 does not establish substantial CLEF
+contribution. Original0.429baseline still unmatched. Organizers' public results
+JSON is an initial-release Nov21snapshot,32game Prime-harness evaluation; best
+listedLLM.3323, decision.0595, noCLEF/DS1214. Do NOT directly rank our16game.255
+against those. Site says optimal-reference scale; Kaggle prose says human
+baseline; attached scorer uses configured floors/references. Registry enables
+explicit70–80%targets: OffLine547–625rawscore; Cavebots420–480survival sec;
+Asteroid4032–4608dollars; Blarglike632–722rawscore. OffLine is a candidate for
+subsequent isolated hybrid testing with inherited solver DISABLED, not a
+measured success. First repair perceptual/launch diagnostic with frozen controls
+and compare idle/controller-only/hybrid under identical budgets/mechanics.

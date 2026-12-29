@@ -1,0 +1,588 @@
+{
+  "scope": "Retrospective audit of frozen V4 repeated development study; not new gameplay evaluation",
+  "episodes": 90,
+  "repeats_per_game_seed_arm": 3,
+  "seconds_per_episode": 45,
+  "game_fps_target": 20,
+  "control_hz_target": 5,
+  "arms": {
+    "prompt": {
+      "episodes": 30,
+      "coach_calls": 120,
+      "coach_statuses": {
+        "accepted": 101,
+        "error": 19
+      },
+      "coach_errors": {
+        "invalid or duplicate option name": 19
+      },
+      "clef_calls": 5369,
+      "clef_statuses": {
+        "accepted": 5239,
+        "superseded": 100
+      },
+      "largest_tick_gap_s": 0.202,
+      "median_episode_clef_latency_ms": 128.1822275001332,
+      "median_completed_coach_latency_s": 4.8205,
+      "games": {
+        "breakout": {
+          "episodes": 6,
+          "progress_mean": 0,
+          "progress_sample_sd": 0.0,
+          "progress_range": [
+            0,
+            0
+          ],
+          "progress_sum": 0,
+          "failures_mean": 6.333333333333333,
+          "failures_sum": 38,
+          "proxy_mean": 0.0,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "space": 52,
+            "right": 3,
+            "launch_ball": 207,
+            "move_right": 117,
+            "stop": 131,
+            "move_left": 154,
+            "up": 1,
+            "launch": 349,
+            "release": 1
+          },
+          "median_episode_clef_latency_ms": 124.47614150005393
+        },
+        "pong": {
+          "episodes": 6,
+          "progress_mean": 2,
+          "progress_sample_sd": 0.6324555320336759,
+          "progress_range": [
+            1,
+            3
+          ],
+          "progress_sum": 12,
+          "failures_mean": 4.333333333333333,
+          "failures_sum": 26,
+          "proxy_mean": 0.1,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "up": 399,
+            "center_down": 81,
+            "center_up": 69,
+            "idle": 6,
+            "move_up": 170,
+            "move_down": 228,
+            "stop": 29,
+            "wait": 1,
+            "release": 100,
+            "down": 8
+          },
+          "median_episode_clef_latency_ms": 120.22092924996741,
+          "observed_return_fraction": 0.3157894736842105
+        },
+        "snake": {
+          "episodes": 6,
+          "progress_mean": 0.16666666666666666,
+          "progress_sample_sd": 0.408248290463863,
+          "progress_range": [
+            0,
+            1
+          ],
+          "progress_sum": 1,
+          "failures_mean": 0,
+          "failures_sum": 0,
+          "proxy_mean": 0.016666666666666666,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "up": 87,
+            "down": 84,
+            "left": 109,
+            "right": 124,
+            "move_right": 142,
+            "move_down": 114,
+            "move_up": 245,
+            "move_left": 130
+          },
+          "median_episode_clef_latency_ms": 130.23283550012366
+        },
+        "snake_edges": {
+          "episodes": 6,
+          "progress_mean": 1.8333333333333333,
+          "progress_sample_sd": 1.1690451944500122,
+          "progress_range": [
+            1,
+            4
+          ],
+          "progress_sum": 11,
+          "failures_mean": 8,
+          "failures_sum": 48,
+          "proxy_mean": 0.18333333333333335,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "space": 15,
+            "up": 287,
+            "left": 239,
+            "down": 229,
+            "right": 128,
+            "go_down": 51,
+            "go_left": 40,
+            "go_up": 38,
+            "go_right": 47
+          },
+          "median_episode_clef_latency_ms": 129.406283750086
+        },
+        "snake_reverse": {
+          "episodes": 6,
+          "progress_mean": 0.3333333333333333,
+          "progress_sample_sd": 0.816496580927726,
+          "progress_range": [
+            0,
+            2
+          ],
+          "progress_sum": 2,
+          "failures_mean": 0,
+          "failures_sum": 0,
+          "proxy_mean": 0.03333333333333333,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "space": 9,
+            "left": 109,
+            "right": 87,
+            "up": 76,
+            "down": 29,
+            "move_up": 275,
+            "move_left": 166,
+            "move_right": 9,
+            "move_down": 141,
+            "go_down": 19,
+            "go_right": 19,
+            "go_left": 77,
+            "go_up": 8
+          },
+          "median_episode_clef_latency_ms": 132.39866225006836
+        }
+      }
+    },
+    "functions": {
+      "episodes": 30,
+      "coach_calls": 115,
+      "coach_statuses": {
+        "accepted": 103,
+        "error": 9,
+        "pending_at_end": 3
+      },
+      "coach_errors": {
+        "invalid or duplicate option name": 5,
+        "Expecting ',' delimiter: line 1 column 780 (char 779)": 1,
+        "invalid review": 3
+      },
+      "clef_calls": 4777,
+      "clef_statuses": {
+        "accepted": 4666,
+        "superseded": 81
+      },
+      "largest_tick_gap_s": 0.202,
+      "median_episode_clef_latency_ms": 128.92204549996222,
+      "median_completed_coach_latency_s": 6.0265,
+      "games": {
+        "breakout": {
+          "episodes": 6,
+          "progress_mean": 0.16666666666666666,
+          "progress_sample_sd": 0.408248290463863,
+          "progress_range": [
+            0,
+            1
+          ],
+          "progress_sum": 1,
+          "failures_mean": 6.166666666666667,
+          "failures_sum": 37,
+          "proxy_mean": 0.0014883333333333335,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "space": 100,
+            "track_ball": 129,
+            "launch": 314,
+            "right": 3,
+            "left": 17,
+            "launch_ball": 246,
+            "follow_ball": 99,
+            "wait": 27
+          },
+          "median_episode_clef_latency_ms": 125.05643174995384
+        },
+        "pong": {
+          "episodes": 6,
+          "progress_mean": 3.6666666666666665,
+          "progress_sample_sd": 0.5163977794943222,
+          "progress_range": [
+            3,
+            4
+          ],
+          "progress_sum": 22,
+          "failures_mean": 0.5,
+          "failures_sum": 3,
+          "proxy_mean": 0.18333333333333335,
+          "activation_rejections": {
+            "center_paddle: NameError: name 'P' is not defined": 1,
+            "unknown parameters: player_min_x": 1
+          },
+          "accepted_choice_counts": {
+            "up": 127,
+            "track_ball": 734,
+            "center_paddle": 15,
+            "center": 10
+          },
+          "median_episode_clef_latency_ms": 331.79431099995327,
+          "observed_return_fraction": 0.88
+        },
+        "snake": {
+          "episodes": 6,
+          "progress_mean": 1,
+          "progress_sample_sd": 0.8944271909999159,
+          "progress_range": [
+            0,
+            2
+          ],
+          "progress_sum": 6,
+          "failures_mean": 0.3333333333333333,
+          "failures_sum": 2,
+          "proxy_mean": 0.1,
+          "activation_rejections": {
+            "cols must be in [2,12]": 5
+          },
+          "accepted_choice_counts": {
+            "up": 184,
+            "down": 214,
+            "left": 259,
+            "right": 123,
+            "snake_ai": 68,
+            "navigate_to_apple": 5,
+            "wait": 140
+          },
+          "median_episode_clef_latency_ms": 127.27150074988458
+        },
+        "snake_edges": {
+          "episodes": 6,
+          "progress_mean": 1.5,
+          "progress_sample_sd": 0.8366600265340756,
+          "progress_range": [
+            1,
+            3
+          ],
+          "progress_sum": 9,
+          "failures_mean": 7.333333333333333,
+          "failures_sum": 44,
+          "proxy_mean": 0.15,
+          "activation_rejections": {
+            "cols must be in [2,12]": 8
+          },
+          "accepted_choice_counts": {
+            "space": 13,
+            "up": 135,
+            "left": 173,
+            "right": 186,
+            "down": 184,
+            "go_up": 14,
+            "navigate": 17,
+            "go_right": 12,
+            "go_down": 65,
+            "go_left": 16,
+            "turn_down": 23,
+            "continue_left": 7,
+            "turn_up": 4,
+            "move_left": 1,
+            "move_up": 1,
+            "move_right": 6,
+            "move_down": 1,
+            "wait": 129
+          },
+          "median_episode_clef_latency_ms": 127.57143100009216
+        },
+        "snake_reverse": {
+          "episodes": 6,
+          "progress_mean": 0.16666666666666666,
+          "progress_sample_sd": 0.408248290463863,
+          "progress_range": [
+            0,
+            1
+          ],
+          "progress_sum": 1,
+          "failures_mean": 0,
+          "failures_sum": 0,
+          "proxy_mean": 0.016666666666666666,
+          "activation_rejections": {
+            "cols must be in [2,12]": 5
+          },
+          "accepted_choice_counts": {
+            "space": 9,
+            "left": 215,
+            "right": 148,
+            "up": 84,
+            "down": 42,
+            "navigate": 5,
+            "wait": 114,
+            "steer": 9,
+            "move_right": 66,
+            "go_up": 55,
+            "go_left": 54,
+            "snake_ai": 12,
+            "continue_right": 52
+          },
+          "median_episode_clef_latency_ms": 229.62178349985152
+        }
+      }
+    },
+    "budgeted": {
+      "episodes": 30,
+      "coach_calls": 94,
+      "coach_statuses": {
+        "error": 16,
+        "accepted": 76,
+        "pending_at_end": 2
+      },
+      "coach_errors": {
+        "one-shot actions cannot have leases": 3,
+        "invalid review": 3,
+        "contract needs avoid,effect,failure,lease_s,max_eval_ms,purpose,success,when": 6,
+        "invalid code": 4
+      },
+      "clef_calls": 3544,
+      "clef_statuses": {
+        "accepted": 3466,
+        "superseded": 57
+      },
+      "largest_tick_gap_s": 0.202,
+      "median_episode_clef_latency_ms": 280.28879450005206,
+      "median_completed_coach_latency_s": 9.938500000000001,
+      "games": {
+        "breakout": {
+          "episodes": 6,
+          "progress_mean": 0,
+          "progress_sample_sd": 0.0,
+          "progress_range": [
+            0,
+            0
+          ],
+          "progress_sum": 0,
+          "failures_mean": 2.8333333333333335,
+          "failures_sum": 17,
+          "proxy_mean": 0.0,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "space": 200,
+            "right": 3,
+            "left": 48,
+            "paddle_track": 11,
+            "wait": 518,
+            "search_ball": 4
+          },
+          "median_episode_clef_latency_ms": 279.8827280000751,
+          "counters": {
+            "command_executions": 251,
+            "guard_rejections": 1667,
+            "wait_plan_reset": 13,
+            "wait_decision_pending": 286,
+            "function_executions": 28,
+            "leases_granted": 15,
+            "lease_ticks": 13,
+            "lease_prefetches": 13,
+            "lease_expirations": 13,
+            "lease_aborts": 1,
+            "wait_lease_guard_or_function": 1,
+            "no_available_tool_ticks": 814,
+            "wait_choices": 518,
+            "wait_no_available_tools": 518,
+            "detector_zero_match_ticks": 8
+          },
+          "ticks": 1350,
+          "no_available_tool_tick_fraction": 0.6029629629629629
+        },
+        "pong": {
+          "episodes": 6,
+          "progress_mean": 3.1666666666666665,
+          "progress_sample_sd": 0.752772652709081,
+          "progress_range": [
+            2,
+            4
+          ],
+          "progress_sum": 19,
+          "failures_mean": 1.5,
+          "failures_sum": 9,
+          "proxy_mean": 0.15833333333333333,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "up": 98,
+            "paddle_follow": 397,
+            "wait": 135,
+            "paddle_track": 30
+          },
+          "median_episode_clef_latency_ms": 112.0825039997726,
+          "observed_return_fraction": 0.6785714285714286,
+          "counters": {
+            "command_executions": 98,
+            "wait_plan_reset": 9,
+            "function_executions": 795,
+            "leases_granted": 409,
+            "lease_ticks": 386,
+            "lease_prefetches": 386,
+            "lease_expirations": 386,
+            "lease_aborts": 18,
+            "wait_lease_guard_or_function": 18,
+            "guard_rejections": 58,
+            "no_available_tool_ticks": 212,
+            "wait_decision_pending": 175,
+            "wait_choices": 135,
+            "wait_model_selected": 30,
+            "wait_no_available_tools": 105,
+            "unavailable_choices": 18,
+            "wait_unavailable_choice": 18
+          },
+          "ticks": 1350,
+          "no_available_tool_tick_fraction": 0.15703703703703703
+        },
+        "snake": {
+          "episodes": 6,
+          "progress_mean": 1.1666666666666667,
+          "progress_sample_sd": 1.3291601358251257,
+          "progress_range": [
+            0,
+            3
+          ],
+          "progress_sum": 7,
+          "failures_mean": 0,
+          "failures_sum": 0,
+          "proxy_mean": 0.11666666666666667,
+          "activation_rejections": {},
+          "accepted_choice_counts": {
+            "up": 69,
+            "right": 47,
+            "down": 63,
+            "left": 83,
+            "snake_follow": 233,
+            "snake_ai": 89,
+            "snake_chase": 11
+          },
+          "median_episode_clef_latency_ms": 306.4023715000985,
+          "counters": {
+            "command_executions": 262,
+            "wait_plan_reset": 13,
+            "function_executions": 659,
+            "leases_granted": 333,
+            "lease_ticks": 326,
+            "lease_prefetches": 326,
+            "lease_expirations": 322,
+            "wait_decision_pending": 155
+          },
+          "ticks": 1350,
+          "no_available_tool_tick_fraction": 0.0
+        },
+        "snake_edges": {
+          "episodes": 6,
+          "progress_mean": 1.8333333333333333,
+          "progress_sample_sd": 0.408248290463863,
+          "progress_range": [
+            1,
+            2
+          ],
+          "progress_sum": 11,
+          "failures_mean": 8.166666666666666,
+          "failures_sum": 49,
+          "proxy_mean": 0.18333333333333335,
+          "activation_rejections": {
+            "snake_path: TypeError: '<' not supported between instances of 'Blob' and 'int'": 1,
+            "snake_ai: While is not allowed": 1
+          },
+          "accepted_choice_counts": {
+            "space": 15,
+            "up": 45,
+            "left": 104,
+            "right": 69,
+            "down": 93,
+            "snake_path": 13,
+            "safe_direction": 17,
+            "snake_follow": 66,
+            "snake_ai": 112,
+            "wait": 170,
+            "snake_greedy": 24
+          },
+          "median_episode_clef_latency_ms": 164.23769350001294,
+          "counters": {
+            "command_executions": 326,
+            "wait_plan_reset": 14,
+            "wait_decision_pending": 163,
+            "function_executions": 452,
+            "leases_granted": 227,
+            "lease_ticks": 224,
+            "lease_prefetches": 224,
+            "lease_expirations": 217,
+            "no_available_tool_ticks": 251,
+            "unavailable_choices": 5,
+            "wait_unavailable_choice": 5,
+            "wait_choices": 170,
+            "wait_model_selected": 5,
+            "lease_aborts": 2,
+            "wait_lease_guard_or_function": 2,
+            "guard_rejections": 55,
+            "wait_no_available_tools": 165,
+            "detector_zero_match_ticks": 192
+          },
+          "ticks": 1350,
+          "no_available_tool_tick_fraction": 0.18592592592592594
+        },
+        "snake_reverse": {
+          "episodes": 6,
+          "progress_mean": 1,
+          "progress_sample_sd": 1.0954451150103321,
+          "progress_range": [
+            0,
+            2
+          ],
+          "progress_sum": 6,
+          "failures_mean": 0,
+          "failures_sum": 0,
+          "proxy_mean": 0.1,
+          "activation_rejections": {
+            "snake_reversed: TypeError: CtlState.dist() missing 1 required positional argument: 'b'": 1
+          },
+          "accepted_choice_counts": {
+            "up": 55,
+            "left": 71,
+            "down": 50,
+            "right": 32,
+            "wait": 186,
+            "snake_ai": 20,
+            "snake_control": 39,
+            "snake_chase": 41,
+            "snake_up": 8,
+            "snake_down": 9,
+            "snake_left": 13,
+            "snake_right": 4,
+            "turn_left": 107,
+            "snake_follow": 64
+          },
+          "median_episode_clef_latency_ms": 309.61049849997835,
+          "counters": {
+            "command_executions": 349,
+            "guard_rejections": 162,
+            "no_available_tool_ticks": 327,
+            "wait_plan_reset": 14,
+            "wait_choices": 186,
+            "wait_no_available_tools": 182,
+            "wait_decision_pending": 220,
+            "function_executions": 318,
+            "leases_granted": 160,
+            "lease_ticks": 157,
+            "lease_prefetches": 157,
+            "lease_expirations": 154,
+            "unavailable_choices": 4,
+            "wait_unavailable_choice": 4,
+            "wait_model_selected": 4,
+            "lease_aborts": 2,
+            "wait_lease_guard_or_function": 2
+          },
+          "ticks": 1349,
+          "no_available_tool_tick_fraction": 0.24240177909562638
+        }
+      }
+    }
+  }
+}
