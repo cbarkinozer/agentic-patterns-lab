@@ -328,3 +328,21 @@ still useful even when the server itself starts on time.
 Validation before GPU launch: 33 CLEF tests passed (including loading failure,
 nonblocking fallback, once-only handoff, game resets, frozen source preservation
 and notebook-cell compilation). Root gate 4/4 passed. No local GPU inference.
+
+V5 live logs confirm `EARLY_SERVER_READY 103.91566920280457` seconds and the
+official placeholder artifact written. CPU-only follow-up checked 20 inherited
+probe actions against actual competition protocol.validate: all accepted (the
+Python 3.9 test environment cannot import slots dataclasses, so this check used
+the repository uv Python with numpy/Pillow; no model was loaded locally).
+
+A detached local watcher carries the authorized resubmission through Kaggle
+completion: `/tmp/gga-v5-submit-when-validated.py`; PID/status recovery metadata
+`/tmp/gga-v5-resubmission-watch.json`, log `/tmp/gga-v5-resubmission-watch.log`.
+It checks status every 45 seconds, downloads version 1 small artifacts only,
+requires server <810 sec, fallback <1 sec, both models ready and positive CLEF/
+coach calls, then submits version 1 once. An intent/receipt file prevents
+automatic duplicate submissions. It saves receipt/outcome in
+`runs/startup_v5/version1/`, commits that run directory and attempts git push.
+A failed kernel/validation stops without submission. Never start a second
+watcher or submit manually without checking its process, log and receipt first.
+At handoff to the watcher, kernel was RUNNING and no new submission existed.
