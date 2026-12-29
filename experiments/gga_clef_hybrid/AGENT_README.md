@@ -664,3 +664,30 @@ Private Kaggle push retries every45s while GPU session limit2 is occupied, up to
 30 attempts; log/tmp/gga-neural-screen-push.log. Only one successful push allowed.
 Process sessions: confirmation seed0 95857, seed1 82405, seed2 20516; push retry
 61548. New CLI seed offset leaves policies/prompts unchanged; root gate4/4 passed.
+
+Latest checkpoint: seed0 full10minute confirmation COMPLETE: raw758,
+normalized0.9705505762;600game seconds, speed1.0,2999decisions, no driver/error/
+input timeout. Stopped process95857 only after this saved result, because its
+sequential repeat1 would duplicate the independent seed1 already running. Its
+partial repeat1 is discarded and must never be pooled. Seeds1 and2 independent
+jobs82405/20516 continue, ~426s game time when last checked.
+
+Original supplied notebook cell33 solver, same public source seed0/60s/software
+render/proxy: raw285 (normalized0.364917),299decisions, speed0.998, no errors.
+New CVv3 pilot344 is better in this one short comparison; concurrent machine
+load differed, no repeated superiority claim. Both are code controllers. New
+CVv3 uses its own perception and simplified forecast, adapted DP principle.
+Evidence archived under original-pilot and confirmation/repeat-0.
+
+Confirmation COMPLETE, all three full10min seeds: raw758/771/748,
+normalized0.970551/0.987196/0.957746, mean0.971831. All >=0.70; all600game seconds,
+render speed1.0,2999decisions, no refusal/error/input timeout/wall cap. Decision
+receipt p50 10–11ms,p95 13–15ms; actual observation-to-actuation p50/p95 both200ms.
+See runs/offline_focus_2026-12-29/FINDINGS.md and confirmation/summary.json.
+Full traces compressed and selected screenshots archived. Perception lost player
+118/114/137decisions; next opportunity, no change to confirmed source. Public
+proxy, fixed-course, code-only limitations explicit. No generalist/neural or
+Kaggle leaderboard improvement established. All local confirmation jobs ended;
+only neural push retry61548 and filtered watcher66698 remain active. Original
+unscored GPU v3/v4 still finish their finite schedules; next scored d1 study
+waits for the two-session limit. Do not submit or publish anything automatically.
