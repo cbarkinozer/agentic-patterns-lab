@@ -15,6 +15,7 @@ import time
 
 SCORE_PATH = "Racing/off-line/web_build/src/js/script.js"
 SCORE_SHA256 = "9a5bdb2ef5087c8f4d6561299d996147952642ac4634053018e41733282cce30"
+SCREEN_MODES = ("joint", "exclusive")
 SCORE_JS = """
 if (typeof score !== 'number' || !Number.isFinite(score) || typeof gameScene === 'undefined')
   return {state:'unavailable',value:null,reason:'game not ready'};
@@ -52,13 +53,28 @@ def questions(action_mode="joint"):
                                   "down": "Hold ArrowDown"}},
         "restart": {"type": "noul", "instructions": "Is the game waiting for Space to start or restart after death?"},
     }
-    if action_mode == "exclusive":
+    if action_mode in {"exclusive", "semantic"}:
         result.pop("horizontal")
         result.pop("vertical")
         result["movement"] = {"type": "choice", "instructions": "Choose the best immediate movement to survive and score.",
                               "criteria": {"neutral": "Remain at current position",
                                            "left": "Move left", "right": "Move right",
                                            "up": "Move up", "down": "Move down"}}
+    if action_mode == "semantic":
+        result["movement"]["instructions"] = (
+            "Read the NEWEST screenshot. Identify the large player square and vertical line. "
+            "Select the action whose described situation matches what you can see. "
+            "Prioritize remaining on the line, then avoiding imminent orange contact.")
+        result["movement"]["criteria"] = {
+            "neutral": "Release arrows. Player already overlaps the vertical line and no orange square threatens it immediately.",
+            "left": "ArrowLeft decreases screen x. Correct when player is RIGHT of the line; also evades an orange threat to its right.",
+            "right": "ArrowRight increases screen x. Correct when player is LEFT of the line; also evades an orange threat to its left.",
+            "up": "ArrowUp decreases screen y. Move toward the top to intercept a healing blue square or change obstacle timing while on the line.",
+            "down": "ArrowDown increases screen y. Move toward the bottom to delay an approaching orange square while staying on the line.",
+        }
+        result["restart"]["instructions"] = (
+            "Does the NEWEST screenshot visibly show the start menu with 'press space to start'? "
+            "Answer no during active gameplay, even if previous actions contain Space.")
     return result
 
 
@@ -147,7 +163,7 @@ def episode(model, repetition, minutes, output, action_mode="joint"):
                                         "The game continues while you decide. Steer using both axes when needed.",
                          "elapsed_s": elapsed, "held": obs.held,
                          "previous_action": obs.last_action}
-                if action_mode == "exclusive":
+                if action_mode in {"exclusive", "semantic"}:
                     state["instruction"] = (
                         "Off Line accepts one movement axis at a time. The large blue/black square is the player; "
                         "its black portion is missing health. Stay overlapping the stationary vertical line to score. "
@@ -225,7 +241,7 @@ def main():
     print("MODEL_READY", time.monotonic() - started, flush=True)
     results = []
     # Matched short screening first. Neither arm changes weights or reads scores.
-    for mode in ("joint", "exclusive"):
+    for mode in SCREEN_MODES:
         arm = output / mode
         arm.mkdir(exist_ok=True)
         results.append(episode(model, 0, 1, arm, mode))

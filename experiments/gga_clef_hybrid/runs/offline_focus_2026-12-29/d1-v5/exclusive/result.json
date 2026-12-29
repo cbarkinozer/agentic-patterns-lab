@@ -1,0 +1,56 @@
+{
+  "repeat": 0,
+  "model": "d1-2b",
+  "minutes": 1,
+  "action_mode": "exclusive",
+  "normalized_score": 0.05761843790012804,
+  "raw_score": 45,
+  "target_raw": 547,
+  "decisions": 299,
+  "invalid_outputs": 0,
+  "refusals": 0,
+  "error": null,
+  "driver_error": null,
+  "last_observed_game_s": 59.8,
+  "wall_s": 75.82810152300004,
+  "latency_p50_s": 0.043811224000023685,
+  "latency_p95_s": 0.04471937299996398,
+  "render_stats": {
+    "load_s": 15.5,
+    "episode_wall_s": 60.0,
+    "game_s": 60.0,
+    "speed": 1.0,
+    "wall_s": 300.0,
+    "wall_capped_s": null,
+    "input_timeouts": 0,
+    "state_s": {
+      "playing": 57.1,
+      "menu": 1.0
+    },
+    "observer_failures": null,
+    "reader_lost": null,
+    "hangs": 0,
+    "relaunch_reasons": [],
+    "best_by_minute": [
+      45
+    ],
+    "headless": false,
+    "browser": "148.0.7778.96",
+    "gl_renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.2 256 bits), OpenGL 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4)",
+    "webgl": "enabled",
+    "cpus": 46,
+    "load_1m": 0.6,
+    "cpu_max": "4600000 100000"
+  },
+  "score_source": "participant public proxy; official readers withheld",
+  "score_hook_sha256": "9a5bdb2ef5087c8f4d6561299d996147952642ac4634053018e41733282cce30",
+  "course": "official fixed course; repeats are not unseen courses",
+  "analysis": {
+    "action_counts": {
+      "Space": 282,
+      "ArrowUp + Space": 17
+    },
+    "restart_decisions": 299,
+    "wall_latency_p50_s": 0.045
+  }
+}

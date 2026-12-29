@@ -703,3 +703,25 @@ neural performance from code-only confirmation. Old unscored v3 finished; v4
 finishes separately. Core confirmation committed e2e181f; source/status docs
 ready for automatic compaction recovery. Next actions: inspect filtered live
 logs, archive V5 result JSON, interpret two pilot scores, commit final findings.
+
+V5 scored neural screen COMPLETE: joint axes raw47,normalized0.060179;
+exclusive movement + explicit visual/mechanic hints raw45,normalized0.057618.
+Both60s,seed0,299decisions, no invalid outputs/refusals/driver errors, speed1.0.
+Inference p50 42.34/43.81ms; observation-to-reply p50 43/45ms. No demonstrated
+improvement; long repeats correctly stopped below predeclared0.25 gate.
+Traces show restart predicted in ALL299decisions in both arms. Joint moves left
+168times; exclusive uses only neutral282/up17. This motivates testing action
+semantics/input relevance rather than blaming rate limits or transport.
+Archived d1-v5/results.json and compressed action traces.
+
+H4 running as private kernel VERSION6: same model/images/evaluator/seed/duration,
+exclusive action schema with detailed, distinct criteria explaining screen-axis
+changes and applicable visible situations; restart question asks specifically
+for visible menu text, excluding previous Space mentions. This is a bundled
+semantic description/restart clarification change. Canonical SCREEN_MODES stays
+joint/exclusive; generated /tmp/gga-neural-screen-v6/study.py changes only that
+configuration to semantic-only. Prior joint/exclusive question JSON and gameplay
+instruction strings verified byte-identical against frozenV5. Nine focus tests
+and root gate4/4 pass. Filtered live watcher92847 logs/tmp/gga-neural-live-v6.log;
+raw filtered frames under/tmp/gga-neural-live-v6. Model ready105.57s. Await actual
+pilot score; no semantic-arm improvement assumed.
