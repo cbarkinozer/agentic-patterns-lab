@@ -593,3 +593,48 @@ v4 pushed. v3 is retained as an uncorrected input-adapter reference. Its raw
 score is pending; highscore13 from pixels is diagnostic, not official scoring.
 Evidence archived in `runs/offline_focus_2026-12-29/diagnostic-v2/`. Four focus
 CPU tests and root gate4/4 pass. Git push still blocked by missing HTTPS auth.
+
+Public reader caveat confirmed from participant `gga/readers/__init__.py`: all
+readers are withheld, READERS={}; only trusted competition gateway has them.
+v3/v4 GPU studies therefore produce null scores and are not valid score runs.
+Our new evaluator-only reader pins Off Line script SHA256
+9a5bdb2ef5087c8f4d6561299d996147952642ac4634053018e41733282cce30 and
+reads floor(score/10), not localStorage highscore. It changes no game mechanics.
+The omitted pause helper is supplied as identity/no-input-script for this public
+proxy. Labels explicitly distinguish participant proxy from official verifier.
+New study fails closed on null scores. Updated GPU push blocked: maximum two
+batch GPU sessions (v3 and v4). They finish finite scheduled episodes; no further
+GPU jobs launched. Do not count unscored runs as zero or claim official results.
+
+CPU controller-only ablations use the actual public bundle/official Game20fps
+and Playwright1.60 Chromium148. Mac rendering now explicitly SwiftShader software
+(renderer confirmed); no local models loaded. Early CPU plumbing failed on
+missing newest Chromium and NumPy int64 diagnostics; corrected/pinned before
+valid measurements. New color-perception reference, not inherited solver:
+- CVv1,60s,seed0: raw18, normalized0.023047,299decisions, valid reader/no crash.
+- CVv2,60s,seed0: raw81, normalized0.103713,299decisions, valid reader/no crash.
+H2 fix: images precede previous input; compensate scheduled movement before
+choosing the next command. Also track black healthbar top rather than mistaking
+particles for player. These bundled changes improve one matched short pilot;
+not repeated evidence, not neural improvement, and not 70% target achievement.
+Artifacts saved under runs/offline_focus_2026-12-29/cv-v1 and cv-v2.
+
+H3 running: replace greedy one-axis waypoint selection with 2D finite-horizon
+health/line/potion path planning. Algorithm inspired by supplied original
+notebook cell33 (Off Line DP solver); our separate perception/executor/controller
+ablation. Attribution retained in route docstring. Never claim this as proof of
+neural actor superiority. Source also reveals Off Line's fourKeyController
+zeroes the other velocity axis on key press: simultaneous-key support in GGA
+is not the same as actual diagonal movement in every game. The d1 action-space
+prompt needs a game-specific exclusive-axis variant in a later scored test.
+Eight CPU focus tests pass; latest root gate running after planner addition.
+
+H3 pilot completed: CVv3 horizon planner,60s,seed0: raw344, normalized0.440461,
+299decisions, no errors/input timeouts,58.1s playing (initial start excluded),
+software renderer speed0.999. Survived the pilot; configured game theoretical
+60s score ceiling is approximately360, so target0.70 cannot be reached in this
+short pilot. This is not a 44% completion rate. Three full10minute repeats are
+next, with this exact source frozen. Source uses a measured falling velocity,
+visible health, 20frame receding horizon and5 single-axis primitives; adapted
+DP principle explicitly attributed to the supplied original notebook. Eight
+focus tests pass and root gate4/4 passes. No neural improvement established.

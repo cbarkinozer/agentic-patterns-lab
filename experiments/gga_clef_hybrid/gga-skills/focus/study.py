@@ -3,6 +3,7 @@
 Scores are evaluator-only. No inherited solver, DOM observations, or game state
 is supplied to the actor. Run this script on Kaggle, never on the local GPU.
 """
+import base64
 import io
 import json
 import os
@@ -11,6 +12,34 @@ import shutil
 import subprocess
 import sys
 import time
+
+SCORE_PATH = "Racing/off-line/web_build/src/js/script.js"
+SCORE_SHA256 = "9a5bdb2ef5087c8f4d6561299d996147952642ac4634053018e41733282cce30"
+SCORE_JS = """
+if (typeof score !== 'number' || !Number.isFinite(score) || typeof gameScene === 'undefined')
+  return {state:'unavailable',value:null,reason:'game not ready'};
+const state = gameScene.visible ? (player.inner.height <= 0 ? 'terminal' : 'playing') : 'menu';
+return {state, value:Math.floor(score/10)};
+"""
+
+
+def install_public_score_reader(helper_root=None):
+    """Evaluator-only metric hook; this is our public proxy, not the withheld verifier."""
+    import gga.readers
+    from gga.state import Hook, Reader, reader_js
+
+    if "off_line" in gga.readers.READERS:
+        raise RuntimeError("Expected withheld reader; refusing to replace an official verifier")
+    # The dataset withholds this helper alongside all score readers. The public
+    # game has no pause suppression supplied here: preserve its ordinary timing.
+    helper = Path(helper_root or "/kaggle/working/public-score-readers")
+    helper.mkdir(exist_ok=True)
+    (helper / "pause.py").write_text("def without_pause(reader):\n    return reader\n\n"
+                                    "def pause_input_script(game_id):\n    return ''\n")
+    gga.readers.__path__.append(str(helper))
+    gga.readers.READERS["off_line"] = Reader(
+        game="off_line", hooks=(Hook(path=SCORE_PATH, sha256=SCORE_SHA256, append=reader_js(SCORE_JS)),),
+        note="Participant-created public score proxy; screenshot-only actor; unchanged game mechanics")
 
 
 def questions():
@@ -68,6 +97,7 @@ def setup():
                       HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
     os.environ.pop("GGA_BASELINE_SEED", None)
     sys.path.insert(0, str(harness))
+    install_public_score_reader()
     return cache
 
 
@@ -128,6 +158,8 @@ def episode(model, repetition, minutes, output):
                 if count % 100 == 0:
                     frame.save(folder / f"frame-{count:05d}.jpg")
                     print("EPISODE_PROGRESS", repetition, elapsed, latency, flush=True)
+                    print("FRAME_SAMPLE", json.dumps({"repeat": repetition, "t": elapsed,
+                          "jpeg": base64.b64encode(obs.image).decode("ascii")}), flush=True)
                 previous = frame
                 count += 1
     except Exception as exc:
@@ -143,10 +175,12 @@ def episode(model, repetition, minutes, output):
               "last_observed_game_s": elapsed, "wall_s": time.monotonic() - began,
               "latency_p50_s": ordered[len(ordered)//2] if ordered else None,
               "latency_p95_s": ordered[min(len(ordered)-1, int(len(ordered)*.95))] if ordered else None,
-              "render_stats": game.render_stats, "course": "official fixed course; repeats are not unseen courses"}
+              "render_stats": game.render_stats, "score_source": "participant public proxy; official readers withheld",
+              "score_hook_sha256": SCORE_SHA256,
+              "course": "official fixed course; repeats are not unseen courses"}
     (folder / "result.json").write_text(json.dumps(result, indent=2))
     print("EPISODE_RESULT", json.dumps(result), flush=True)
-    if error or game.driver_error or not count:
+    if error or game.driver_error or not count or result["normalized_score"] is None:
         raise RuntimeError("Episode invalid; inspect saved result")
     return result
 
