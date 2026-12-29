@@ -16,6 +16,8 @@ class ActionsTest(unittest.TestCase):
         value = decode_answers({"horizontal": {"choice": "right"}, "vertical": {"choice": "up"},
                                 "restart": {"noul": .9}})
         self.assertEqual(value["steps"][0]["keys"], ["ArrowRight", "ArrowUp", "Space"])
+        self.assertEqual(value["steps"][0]["duration_frames"], 1)
+        self.assertEqual(value["steps"][1], {"keys": ["ArrowRight", "ArrowUp"], "duration_frames": 3})
         self.assertEqual(value["steps"][-1], {"keys": [], "duration_frames": 0})
 
     def test_neutral(self):

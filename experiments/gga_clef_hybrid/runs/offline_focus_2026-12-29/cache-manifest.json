@@ -1,0 +1,48 @@
+{
+  "d1-2b": {
+    "repo": "LiquidAI/d1-2B",
+    "revision": "8d1a2371d74692795ed438fef5c425f2978c80f0",
+    "bytes": 3854691226
+  },
+  "gamescaling-2b-s3": {
+    "repo": "THUSI-Lab/GameScaling-2B-S3",
+    "revision": "fcfc1e90b83eed3e914bb74eb217ff2d7cafd702",
+    "bytes": 5463695162
+  },
+  "wheels": [
+    "accelerate-1.16.0-py3-none-any.whl",
+    "annotated_doc-0.0.7-py3-none-any.whl",
+    "annotated_types-0.9.0-py3-none-any.whl",
+    "anyio-4.16.0-py3-none-any.whl",
+    "click-8.5.1-py3-none-any.whl",
+    "filelock-4.7.0-py3-none-any.whl",
+    "fsspec-2026.9.0-py3-none-any.whl",
+    "h11-0.16.0-py3-none-any.whl",
+    "hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "httpcore2-2.18.4-py3-none-any.whl",
+    "httpx2-2.18.4-py3-none-any.whl",
+    "huggingface_hub-2.8.0-py3-none-any.whl",
+    "idna-3.22-py3-none-any.whl",
+    "markdown_it_py-4.4.0-py3-none-any.whl",
+    "mdurl-0.1.2-py3-none-any.whl",
+    "numpy-2.6.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "packaging-26.4-py3-none-any.whl",
+    "pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+    "pydantic-2.14.4-py3-none-any.whl",
+    "pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "pygments-2.21.1-py3-none-any.whl",
+    "pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "regex-2026.12.31-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+    "rich-15.0.0-py3-none-any.whl",
+    "safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "shellingham-1.5.4-py2.py3-none-any.whl",
+    "tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "tqdm-4.70.2-py3-none-any.whl",
+    "transformers-5.19.0-py3-none-any.whl",
+    "truststore-0.10.5-py3-none-any.whl",
+    "typer-0.30.3-py3-none-any.whl",
+    "typing_extensions-4.16.0-py3-none-any.whl",
+    "typing_inspection-0.4.5-py3-none-any.whl"
+  ]
+}

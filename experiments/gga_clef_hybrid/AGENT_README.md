@@ -582,3 +582,14 @@ state boundary. Four focus tests pass, root gate4/4 passes. v2 is diagnostic-onl
 because its post-pilot result serialization will fail. v3 retains the fix.
 Observed v2 live inference samples:28–41ms, 100decisions/20game seconds. These
 are samples, not final latency percentiles or a measured gameplay improvement.
+
+First actionable finding: v2pilot299decisions, zero refusals, median inference
+41.35ms; every decision includes Space. At20s and40s screenshot shows start menu
+with highscore13. Continuous Space does not create another keydown event after
+death. Program replacement at its final release boundary can keep it held.
+Hypothesis H1: pulse restart for1frame, release Space for remaining3frames while
+preserving movement keys. Implemented, unit assertions cover early release;
+v4 pushed. v3 is retained as an uncorrected input-adapter reference. Its raw
+score is pending; highscore13 from pixels is diagnostic, not official scoring.
+Evidence archived in `runs/offline_focus_2026-12-29/diagnostic-v2/`. Four focus
+CPU tests and root gate4/4 pass. Git push still blocked by missing HTTPS auth.

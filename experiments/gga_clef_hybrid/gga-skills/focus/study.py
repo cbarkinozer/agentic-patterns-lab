@@ -35,11 +35,15 @@ def decode_answers(answers):
             raise ValueError(f"Unexpected {axis} choice: {value}")
         if value in mapping:
             keys.append(mapping[value])
-    if float(answers["restart"]["noul"]) > 0.5:
-        keys.append("Space")
+    restart = float(answers["restart"]["noul"]) > 0.5
+    steps = []
+    if restart:
+        # Space is an event, not continuous movement. Release it before the
+        # next decision can replace this program, or a death may leave it held.
+        steps.append({"keys": [*keys, "Space"], "duration_frames": 1})
+    steps.append({"keys": keys, "duration_frames": 3 if restart else 4})
     # Explicit release bounds stale inputs even if subsequent inference fails.
-    return {"steps": [{"keys": keys, "duration_frames": 4},
-                      {"keys": [], "duration_frames": 0}]}
+    return {"steps": [*steps, {"keys": [], "duration_frames": 0}]}
 
 
 def setup():
