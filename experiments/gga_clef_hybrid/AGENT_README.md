@@ -744,3 +744,10 @@ claim. Final evidence and reproduction scope in FINDINGS.md. GameScaling cached
 but untested. Do not treat earlier null-score GPU jobs as zero or compare short
 neural pilots directly to full10min controller scores. No new submission or
 publication. GitHub HTTPS push remains unavailable; commits are local.
+
+
+## 30 Dec 2026: all four public games
+
+The unchanged notebook solvers clear 0.70 on every public game over full
+10-minute runs (proxy scores; no evidence about unseen games). See
+runs/public_all_2026-12-29/FINDINGS.md.

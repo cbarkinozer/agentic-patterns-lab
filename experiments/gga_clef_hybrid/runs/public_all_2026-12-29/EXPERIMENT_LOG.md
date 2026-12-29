@@ -36,3 +36,12 @@ Cavebots 0, Off Line 46 (equal to idle). Replies parsed, but each decision took
 47–83 s, so each episode had only 3 decisions. This measures latency in this
 integration, not the model's play quality. The cause of the latency is unverified.
 Not pursued: the code controllers need no model.
+
+## E3 version 3 — Off Line notebook solver on Kaggle
+
+3449, 3414, 3230, all 600 s at full speed.
+
+## E5 — five more Asteroid runs (seeds 3–7)
+
+7550, 7400, 7530, 7290, 7300. The boss death stays at one in eight local runs.
+Final results and conclusions: FINDINGS.md.
