@@ -691,3 +691,15 @@ Kaggle leaderboard improvement established. All local confirmation jobs ended;
 only neural push retry61548 and filtered watcher66698 remain active. Original
 unscored GPU v3/v4 still finish their finite schedules; next scored d1 study
 waits for the two-session limit. Do not submit or publish anything automatically.
+
+Neural screen started successfully as Kaggle private kernel
+cbarkinozer/gga-off-line-actor-study-v1 VERSION5 (push attempt21). Push process
+61548 exited0. Filtered live watcher66698 writes /tmp/gga-neural-live.log and
+screenshots under/tmp/gga-neural-live; it strips image base64 from displayed logs.
+Prepared source is frozen5bfb5d2 in/tmp/gga-neural-screen-v5. Kernel has the score
+proxy, one-frame restart pulse, paired short joint/exclusive-guidance screens,
+and0.25 gate before any10minute repeats. Wait for actual result; do not infer
+neural performance from code-only confirmation. Old unscored v3 finished; v4
+finishes separately. Core confirmation committed e2e181f; source/status docs
+ready for automatic compaction recovery. Next actions: inspect filtered live
+logs, archive V5 result JSON, interpret two pilot scores, commit final findings.
