@@ -1,0 +1,11 @@
+{
+  "kernel": "cbarkinozer/gga-hybrid-early-server-v5",
+  "version": 2,
+  "competition": "generalist-gaming-agent",
+  "file": "submission.parquet",
+  "status": "submitted",
+  "authorized_by": "User requested startup repair and resubmission on 2026-12-29",
+  "submission_ref": 60647540,
+  "submitted_at_utc": "2026-12-29T04:52:59.281593+00:00",
+  "detail": "Submission Ref:  60647540\nStatus:          PENDING\nPublic Score:    \nPrivate Score:   \nDescription:     V5: early inference server, background Qwen/CLEF loading, validated startup fallback and hybrid handoff; unchanged function player\nSubmission Date: 2026-12-29 04:52:56.533000"
+}

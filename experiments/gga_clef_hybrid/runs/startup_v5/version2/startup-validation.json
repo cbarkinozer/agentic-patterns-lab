@@ -1,0 +1,41 @@
+{
+  "server_elapsed_s": 97.5372679233551,
+  "fallback_latency_s": 0.006364650999984178,
+  "fallback_reply": {
+    "tool": "click",
+    "params": {
+      "x": 200,
+      "y": 200
+    },
+    "meta": {}
+  },
+  "scope": "Official predict endpoint and action validation; not a full gateway game",
+  "supervisor_protocol_valid": true,
+  "hybrid_ready": true,
+  "clef_calls": 3,
+  "coach_calls": 1,
+  "hybrid_reply": {
+    "tool": "press_key",
+    "params": {
+      "key": "Enter"
+    },
+    "meta": {}
+  },
+  "supervisor_events": [
+    {
+      "latency_s": 0.2,
+      "request": 1,
+      "usage": {
+        "prompt_tokens": 2093,
+        "total_tokens": 2299,
+        "completion_tokens": 206,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "image_tokens": 144
+        },
+        "reasoning_tokens": 0
+      },
+      "status": "accepted"
+    }
+  ]
+}
