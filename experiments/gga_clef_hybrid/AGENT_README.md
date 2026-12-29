@@ -375,3 +375,19 @@ Version 2 root gate passed 4/4; uploaded to the same private kernel. The
 conditional watcher now targets version 2 only, adds supervisor_protocol_valid
 and consumed supervisor_events checks, and preserves version 1 artifacts.
 No new official submission exists yet; the prior watcher correctly stopped.
+
+
+## Official V5 result: 0.255 public
+
+Single-submission query confirms 60647540 COMPLETE with public score 0.255 and
+no error. This establishes a scored end-to-end hybrid submission, not improvement.
+It is 0.174 below the original source notebook's reported 0.429. The baseline
+was not reproduced under matched conditions; cannot attribute the full gap to
+CLEF, estimate its causal effect or claim only a small regression. Startup
+fallback (both models took substantially longer than the early server),
+adapter differences and gameplay policy all remain candidate explanations.
+No per-game evaluation data obtained; do not diagnose a specific cause from
+the aggregate alone. User reports rank in the 2000s; not independently verified.
+Best next comparison is an unchanged original baseline under the same attached
+inputs/runtime, followed by matched hybrid ablations. No further submission
+authorized by this result update alone.

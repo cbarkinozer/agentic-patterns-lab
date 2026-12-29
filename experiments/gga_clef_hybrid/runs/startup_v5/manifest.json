@@ -1,5 +1,5 @@
 {
-  "status": "submitted",
+  "status": "scored",
   "kernel": "cbarkinozer/gga-hybrid-early-server-v5",
   "source": "Frozen repairs_v4/repeated_gpu/notebook.ipynb",
   "player": "legacy functions (unchanged)",
@@ -64,5 +64,6 @@
     "elapsed_s": 1976.6020469665527,
     "error": null
   },
-  "submission_ref": 60647540
+  "submission_ref": 60647540,
+  "public_score": 0.255
 }
