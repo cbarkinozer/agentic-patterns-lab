@@ -1,0 +1,38 @@
+[
+  {
+    "game": "cavebots",
+    "policy": "original",
+    "seed": 1,
+    "minutes": 10.0,
+    "raw_score": 599.0,
+    "normalized_score": 0.9983333333333333,
+    "decisions": 2999,
+    "solver_errors": 0,
+    "first_solver_error": null,
+    "error": null,
+    "driver_error": null,
+    "latency_p50_s": 0.00289704097667709,
+    "render_stats": {
+      "load_s": 16.2,
+      "episode_wall_s": 602.4,
+      "game_s": 600.0,
+      "speed": 0.996,
+      "wall_s": 1500.0,
+      "wall_capped_s": null,
+      "input_timeouts": 0,
+      "state_s": {},
+      "observer_failures": null,
+      "reader_lost": null,
+      "hangs": 0,
+      "relaunch_reasons": [],
+      "best_by_minute": [],
+      "headless": true,
+      "browser": "148.0.7778.96",
+      "gl_renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "webgl": "enabled",
+      "cpus": 10,
+      "load_1m": 7.2
+    },
+    "score_source": "participant screenshot timer"
+  }
+]

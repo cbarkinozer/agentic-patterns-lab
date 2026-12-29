@@ -11,19 +11,28 @@ CPU confirmation kernels are built by `gga-skills/focus/build_confirm.py`.
 Original/idle raw: Asteroid 1030/0, Blarglike 102/0, Cavebots 59/59 s,
 Off Line 285/46. No solver errors. Readers agreed with the on-screen HUD.
 
-## E2 — 10-minute runs, notebook solvers, local software rendering (running)
+## E2 — 10-minute runs, notebook solvers, local software rendering (complete)
 
-Seed 0: Asteroid 7300 (1.0), Blarglike 8932 (1.0; the HUD's High Score shows 8932).
-Cavebots frames show the Core sealed and alive at 420 s.
+Three seeds per game, one at a time, speed 0.92–1.0. Every run cleared 0.70;
+no solver errors, rejected actions or input timeouts. The one weak run is
+Asteroid seed 2 (4430): the ship reached the first boss with one life and died.
 
-Hypothesis update: the weak 60 s pilot values reflect run length, not weak
-controllers. Verify seeds 1–2 before changing any solver.
+Conclusion: the low 60 s values reflected run length. No solver change was
+needed to meet the target, so none was made.
 
-## E3 — Kaggle CPU confirmation (queued)
+## E3 — Kaggle CPU confirmation
 
-Four private CPU kernels, three 10-minute seeds each: notebook solvers, and the
-horizon line controller for Off Line. Tests another machine and its timing.
+Version 1 (complete): Asteroid and Off Line ran the full 600 s. Blarglike and
+Cavebots hit the evaluator's own wall cap (1500 s) at 0.34–0.35x speed, after
+488–506 game seconds, so those six values are lower bounds. The Cavebots
+shortfall was truncation, not the Core dying.
 
-## E4 — GameScaling-2B-S3 neural-only screen (queued on Kaggle GPU)
+Version 2: Blarglike and Cavebots rerun with a 2700 s wall cap.
 
-One 60 s episode per game.
+## E4 — GameScaling-2B-S3 neural-only screen (complete, rejected)
+
+One 60 s seed-0 episode per game on a Kaggle GPU. Raw: Asteroid 0, Blarglike 0,
+Cavebots 0, Off Line 46 (equal to idle). Replies parsed, but each decision took
+47–83 s, so each episode had only 3 decisions. This measures latency in this
+integration, not the model's play quality. The cause of the latency is unverified.
+Not pursued: the code controllers need no model.

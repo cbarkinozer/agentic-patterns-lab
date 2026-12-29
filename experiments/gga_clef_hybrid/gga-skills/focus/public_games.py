@@ -115,7 +115,7 @@ def episode(game_id, policy, seed, minutes, folder, actor=None):
     error = None
     next_frame = 0.0
     try:
-        game.initialize({"minutes": minutes, "wall_s": minutes * 120 + 300})
+        game.initialize({"minutes": minutes, "wall_s": minutes * 240 + 300})
         tools = game.tools()
         with (folder / "actions.jsonl").open("w") as log:
             while not game.is_terminal():
