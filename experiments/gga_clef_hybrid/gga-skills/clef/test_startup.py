@@ -88,6 +88,9 @@ class StartupTest(unittest.TestCase):
         serve = codes[-1]
         self.assertIn('server=official_server.GGAInferenceServer()', serve)
         self.assertNotIn('MANAGER.wait_until', serve)
+        self.assertNotIn('coach.future.result(', serve)
+        self.assertIn("report['supervisor_protocol_valid']=True", serve)
+        self.assertIn("assert probe.hybrid.coach.events", serve)
         setup = next(s for s in codes if s.startswith('# Background hybrid loading:'))
         tree = ast.parse(setup)
         # Model waits/loads belong inside initialize_hybrid, never at cell scope.

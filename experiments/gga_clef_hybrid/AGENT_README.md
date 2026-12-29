@@ -346,3 +346,32 @@ automatic duplicate submissions. It saves receipt/outcome in
 A failed kernel/validation stops without submission. Never start a second
 watcher or submit manually without checking its process, log and receipt first.
 At handoff to the watcher, kernel was RUNNING and no new submission existed.
+
+
+## V5 version 1 smoke failure; version 2 recovery-path validation
+
+Version 1 completed actual model initialization at 1662.264 sec (~27.7 min),
+with early server ready at 103.916 sec, but failed its development smoke. The
+smoke directly called coach.future.result and raised a semantically rejected
+proposal (invalid or duplicate option name). Live Coach.poll already catches
+that ValueError, records an error, retains the current player and continues.
+No automatic submission was made; watcher correctly stopped at kernel ERROR.
+Frozen version1 now includes its original notebook, metadata, manifest and logs.
+
+Version2 changes only the smoke test: require an independent real supervisor
+setup reply of {} (validated by the unchanged semantic validator), then wait
+for coach completion and let the NEXT official predict consume rejected
+proposals through Coach.poll. HTTP/runtime errors and timeouts still fail.
+Require consumed supervisor events, positive CLEF/coach calls, legal endpoint
+replies, real CLEF inference, successful startup and both warmed models. Record
+accepted/error supervisor events rather than treating a recoverable model
+proposal rejection as a server crash. This tests operational recovery; it does
+not claim every generated plan is correct. Player, validator and prompts are
+unchanged. Added regression proves an invalid/duplicate name is rejected and
+logged while CLEF still emits a compiled ArrowLeft action with plan version 0.
+All 34 CLEF tests pass. Root gate pending at preparation.
+
+Version 2 root gate passed 4/4; uploaded to the same private kernel. The
+conditional watcher now targets version 2 only, adds supervisor_protocol_valid
+and consumed supervisor_events checks, and preserves version 1 artifacts.
+No new official submission exists yet; the prior watcher correctly stopped.

@@ -1,0 +1,13 @@
+{
+  "server_elapsed_s": 103.91566920280457,
+  "fallback_latency_s": 0.005637471000000005,
+  "fallback_reply": {
+    "tool": "click",
+    "params": {
+      "x": 200,
+      "y": 200
+    },
+    "meta": {}
+  },
+  "scope": "Official predict endpoint and action validation; not a full gateway game"
+}

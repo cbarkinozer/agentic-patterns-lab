@@ -51,6 +51,8 @@ SERVE = '''# Serve immediately, like the source notebook; model loading stays as
 from kaggle_evaluation.gga import gga_inference_server as official_server
 from gga import protocol as official_protocol
 import dataclasses
+from concurrent.futures import wait as wait_futures
+from types import SimpleNamespace
 
 Path('/kaggle/working/agent.py').write_text('from __main__ import Agent\\n')
 server=official_server.GGAInferenceServer()
@@ -86,6 +88,17 @@ else:
         raise TimeoutError('Hybrid initialization did not finish during commit validation')
     if HYBRID_STARTUP.error:
         raise RuntimeError('Hybrid initialization failed: '+HYBRID_STARTUP.error)
+    # Independently require one semantically valid supervisor protocol response.
+    from benchmark.run import Coach
+    protocol_coach=Coach(SimpleNamespace(mode='hybrid',hybrid_variant='functions',backend='local',
+                         api_base=FLASH_URL+'/v1',model=SERVED_MODEL_NAME,api_timeout=35),
+                         'SETUP CHECK: no game is running. Return {} only; do not create a plan.',None)
+    try:
+        proposal,_=protocol_coach.call([image.getvalue()],{'setup_check':True,'request':'Return {} only.'})
+        assert proposal=={},'Setup check must return the requested empty valid proposal'
+        report['supervisor_protocol_valid']=True
+    finally:
+        protocol_coach.close()
     # Exercise the actual hybrid adapter through the official predict endpoint.
     probe=CompetitionHybridAgent()
     official_server._agent=probe
@@ -101,12 +114,21 @@ else:
                     player.decision.future.result(timeout=35)
                 coach=probe.hybrid.coach
                 if coach.future is not None:
-                    coach.future.result(timeout=40)
+                    done,pending=wait_futures([coach.future],timeout=40)
+                    assert not pending,'Supervisor did not finish within smoke deadline'
+                    error=coach.future.exception()
+                    if error is not None and not isinstance(error,ValueError):
+                        raise error
+                    # ValueError is a rejected proposal. The NEXT official predict
+                    # must consume it via Coach.poll, record it, and keep playing.
         assert probe.hybrid is not None and probe.hybrid.player is not None
         assert probe.hybrid.player.decision.calls>0
         assert probe.hybrid.coach.calls>0
+        assert probe.hybrid.coach.events,'Smoke did not consume a completed supervisor response'
+        assert all(e['status'] in ('accepted','error') for e in probe.hybrid.coach.events)
         report.update(hybrid_ready=True,clef_calls=probe.hybrid.player.decision.calls,
-                      coach_calls=probe.hybrid.coach.calls,hybrid_reply=reply)
+                      coach_calls=probe.hybrid.coach.calls,hybrid_reply=reply,
+                      supervisor_events=list(probe.hybrid.coach.events))
         Path('/kaggle/working/startup-validation.json').write_text(json.dumps(report,indent=2))
         print('STARTUP_VALIDATION',json.dumps(report),flush=True)
     finally:

@@ -10,12 +10,12 @@
     "Commit validates official predict endpoint before and after readiness"
   ],
   "validation_scope": "Official prediction reconstruction/serialization and action validation, not full gateway game or official startup trace",
-  "notebook_sha256": "ede784b5be0cc84f85e0f03f20bdcf175ebef5c8e8f1e589c55a93ecdefa14e5",
-  "version": 1,
-  "uploaded_at_utc": "2026-12-29T03:29:06Z",
+  "notebook_sha256": "2f4098ac6d360ab2f207d08a38c7396f6a31ae09ea4ae0151a1f98a2c7d78a0e",
+  "version": 2,
+  "uploaded_at_utc": "2026-12-29T04:09:39.078803+00:00",
   "validation": {
-    "clef_tests": 33,
-    "root_gate": "4/4 passed",
-    "frozen_package_unchanged_except_added_startup_module": true
-  }
+    "clef_tests": 34,
+    "root_gate": "4/4 passed"
+  },
+  "previous_version_failure": "version1/manifest.json"
 }
