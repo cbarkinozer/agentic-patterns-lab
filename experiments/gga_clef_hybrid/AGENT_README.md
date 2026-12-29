@@ -650,3 +650,17 @@ matched seed0 one-minute pilots for (joint axes, minimal instruction) versus
 action-space+guidance change, not an isolated factor estimate. Stop long repeats
 if neither pilot clears0.25; otherwise winner gets three10minute repeats.
 Model never sees evaluator scores. Nine focus tests and root gate4/4 pass.
+
+Confirmation scheduling: added only --seed-start to CPU runner; controller remains
+byte-identical to0cd894c. Seed0 continues /tmp/gga-cpu-confirm-v3. Seeds1 and2
+now run separately in /tmp/gga-cpu-confirm-v3-seed1 and -seed2 to reduce wall time;
+logs are corresponding .log files. Once seed0 completes, stop its redundant
+sequential continuation, preserving seed0 result. Check game speed/deadlines for
+all three before pooling. At100.2s seed0 screenshot shows571 (>=547), provisional
+pixel evidence only; final frozen proxy score remains pending.
+
+Guided d1 screening source frozen from5bfb5d2 into/tmp/gga-neural-screen-v5.
+Private Kaggle push retries every45s while GPU session limit2 is occupied, up to
+30 attempts; log/tmp/gga-neural-screen-push.log. Only one successful push allowed.
+Process sessions: confirmation seed0 95857, seed1 82405, seed2 20516; push retry
+61548. New CLI seed offset leaves policies/prompts unchanged; root gate4/4 passed.

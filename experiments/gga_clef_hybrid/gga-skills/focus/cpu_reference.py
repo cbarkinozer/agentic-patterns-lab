@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--minutes", type=float, default=1)
     parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument("--seed-start", type=int, default=0)
     parser.add_argument("--planner", choices=("greedy", "horizon"), default="greedy")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -33,7 +34,7 @@ def main():
     browser.CHROMIUM_ARGS.append("--use-angle=swiftshader")
 
     results = []
-    for repetition in range(args.repeats):
+    for repetition in range(args.seed_start, args.seed_start+args.repeats):
         os.environ["GGA_SEED"] = str(repetition)
         game = Game("off_line")
         controller = LineController(planner=args.planner)
