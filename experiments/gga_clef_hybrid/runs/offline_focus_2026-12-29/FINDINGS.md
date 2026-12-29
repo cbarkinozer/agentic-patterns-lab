@@ -69,9 +69,33 @@ optimization, not a novel neural gaming result.
   full runs, often around particles/health animation. This is a measured next
   improvement opportunity; the confirmed source remains frozen.
 
-A pinned d1-2B GPU study is prepared to compare independent axes/minimal guidance
-with exclusive movement/explicit visual skill guidance. These are bundled
-changes. Both one-minute pilots use seed0; long repeats are gated at0.25 to avoid
-spending half an hour on a broken configuration. Its result is recorded
-separately when available; none is assumed here. GameScaling-2B-S3 weights are
-cached but have not been evaluated.
+## Scored neural screens
+
+Pinned d1-2B, Kaggle RTX Pro6000, same public proxy, seed0 and60-second episodes:
+
+| Configuration | Raw | Normalized | Inference p50 | Restart selections /299 |
+|---|---:|---:|---:|---:|
+| Independent axes, minimal guidance | 47 | 0.060179 | 42.34ms | 299 |
+| Exclusive movement + visual/mechanic hints | 45 | 0.057618 | 43.81ms | 299 |
+| Distinct detailed action descriptions + explicit visible-menu restart question | 47 | 0.060179 | 43.49ms | 23 |
+
+All runs have299decisions, zero invalid/refused outputs, no driver error/input
+timeout, and render speed1.0–1.001. Results are single pilots per configuration;
+45 versus47 does not establish a significant difference. Detailed semantics
+reduce restart selections, but do not improve the aggregate score here. The
+semantic arm chooses neutral186/down74/up16 plus23restart-containing decisions;
+it never selects horizontal movement. Valid API output and low latency are
+insufficient for good control in these tested configurations.
+
+These are bundled prompt/action-space changes, not isolated factor estimates.
+Both GPU jobs stop before long repeats because no pilot clears the predeclared
+0.25 gate. The last job changes only SCREEN_MODES to semantic-only; prior joint
+and exclusive question payloads and gameplay instruction strings remain
+byte-identical. Evidence: [d1-v5/results.json](d1-v5/results.json) and
+[d1-v6/results.json](d1-v6/results.json), with compressed traces and source hash.
+
+The three ten-minute code-controller confirmations meet this game's threshold.
+They do not establish that a neural actor, teacher, or their combination improves
+performance. A trained gaming policy remains a separate candidate:
+GameScaling-2B-S3 weights are cached but have not been evaluated. No competition
+submission or publication was performed in this experiment.

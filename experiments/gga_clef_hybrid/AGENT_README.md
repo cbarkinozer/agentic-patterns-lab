@@ -725,3 +725,22 @@ instruction strings verified byte-identical against frozenV5. Nine focus tests
 and root gate4/4 pass. Filtered live watcher92847 logs/tmp/gga-neural-live-v6.log;
 raw filtered frames under/tmp/gga-neural-live-v6. Model ready105.57s. Await actual
 pilot score; no semantic-arm improvement assumed.
+
+FINAL H4 result, V6 COMPLETE: semantic arm raw47,normalized0.060179,299decisions,
+no refusals/invalid outputs/driver errors/input timeouts, render speed1.001.
+Inference p50 43.49ms,p95 44.54ms; decision-receipt p50 44ms. Restart selections
+fell from299/299 in earlier arms to23/299, but total score did not improve.
+Choices: neutral186,down74,up16 plus23restart-containing decisions; no horizontal
+movement. Semantic descriptions fix a specific behavior without establishing a
+gameplay gain. Below0.25 gate, so no long neural repeats. Artifacts d1-v6 with
+source manifest, V6 sourcecommit4b838b3. Nine focus tests/root gate4/4 passed after
+last code change; baseline question JSON/instruction text byte-identical.
+
+All local workers/watchers ended and Kaggle V4/V6 verified COMPLETE. Core target
+is met for ONE public practice game and code-controller path only:97.18% mean,
+95.77–98.72% range over3x10min. Same fixed course, custom evaluator proxy, no
+neural/teacher improvement demonstrated; no official Kaggle score or generalist
+claim. Final evidence and reproduction scope in FINDINGS.md. GameScaling cached
+but untested. Do not treat earlier null-score GPU jobs as zero or compare short
+neural pilots directly to full10min controller scores. No new submission or
+publication. GitHub HTTPS push remains unavailable; commits are local.
