@@ -483,3 +483,43 @@ Asteroid4032–4608dollars; Blarglike632–722rawscore. OffLine is a candidate f
 subsequent isolated hybrid testing with inherited solver DISABLED, not a
 measured success. First repair perceptual/launch diagnostic with frozen controls
 and compare idle/controller-only/hybrid under identical budgets/mechanics.
+
+
+## Small visual decision-controller hypothesis: source verification
+
+User proposed d1-2B/600M reactive player plus occasional VLM guidance and asked
+about simultaneous controls. Correct prior framing: decision models can answer
+multiple questions/multi-select; single-choice menus can also contain composite
+actions. CPU check confirms current check_command/parse_program accepts
+`hold ArrowRight Space` as one hold with two keys. Our original raw six-action
+menu omitted such combinations; no inherent model/executor prohibition.
+
+Reviewed model cards and AutoPILOT site. d1-2B is1.92B, supports visual/video
+state and multiple typed answers; sensible first candidate, not a proven gaming
+winner. 600M is a speed challenger with unpublished latency on its own card.
+NitroGen is493M image-to-gamepad, documented input lacks teacher text; not a
+drop-in instruction-conditioned keyboard/mouse agent. Game2Player4B generates
+action tool calls, not a zero-token decision model. Jev-Vision0.8B community
+checkpoint is not established as leaderboard Jev1.14. Keep distinction between
+checkpoints d1.2/d1.2-ultra and newer d1 releases; scores do not transfer by name.
+
+AutoPILOT's68.6vs38.3 AFK result supports generated closed-loop code, not proof
+of a small neural student+teacher. Site still says code coming soon. Reuse its
+controller approach as a reference arm rather than treating it as student-policy
+evidence. Compare standalone, initial teacher guidance, and failure-triggered
+guidance; evaluate one game first, fixed budgets/repeats, vision only. No new
+model loading/training/submission authorized or performed in this research turn.
+
+Important demo caveat: inspected LiquidAI/system-one-arcade game/web/pong.js.
+Pong policy receives text state derived from internal coordinates; JS computes
+wall-reflected arrival and describes where to move, then stops the paddle at
+that computed target. It is not a pure screenshot-to-action evaluation. This
+does not invalidate decision models or other demonstrations. Source:
+https://huggingface.co/spaces/LiquidAI/system-one-arcade/blob/main/game/web/pong.js
+Primary model sources: https://huggingface.co/LiquidAI/d1-2B ;
+https://huggingface.co/LiquidAI/d1-omni-600M ; https://huggingface.co/nvidia/NitroGen ;
+https://huggingface.co/game2player/Game2Player-4B ;
+https://huggingface.co/IntelligenceLab/Jev-Vision-0.8B ;
+https://autopilot-harness.github.io/ . Future model tests stay on Kaggle/Colab;
+Mac Mini GPU remains occupied. Teacher hints condition inference, not online
+weight updates; behavior cloning is a separate later experiment.
