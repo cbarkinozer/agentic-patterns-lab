@@ -295,3 +295,36 @@ working fallback while models initialize, propagate initialization errors, and
 validate through the official gateway with competition rerun settings before
 another submission. Raising the development timeout does not fix the official
 startup deadline. No code change or resubmission made during this diagnosis.
+
+
+## 2026-12-29: V5 early server startup repair
+
+User authorized repair and another official submission. Private notebook
+`cbarkinozer/gga-hybrid-early-server-v5` version 1 uploaded at 03:29 UTC.
+Source: `runs/startup_v5/notebook.ipynb`; builder `clef/build_startup_submission.py`
+starts from immutable V4. Every embedded existing player module and prompt is
+byte-identical; only `clef/startup.py` is added. No repeated games run at startup.
+
+A daemon loader installs the cached CLEF packages, waits/warms Qwen, loads/warms
+CLEF, then publishes the hybrid class. The inference server starts independently
+and uses original UNSTICK commands through the original Qwen compiler at one
+probe per game second. Probe calls never poll/warm the model manager. On loader
+failure, stack/error is recorded in hybrid-startup.json and fallback continues;
+commit validation fails so this cannot silently pass as a working hybrid.
+Handoff releases inputs once before using the unchanged function-based player.
+Original menu/start wrapper and four sample solvers remain intact.
+
+Official server source was inspected from the competition data: its constructor
+eagerly creates Agent; readiness ping does not call step. Non-rerun run_local_gateway
+only emits placeholder submission.parquet, so a successful Save & Run is not a
+full gateway test. V5 commit explicitly checks actual official predict observation
+reconstruction, serialization, protocol validation, startup fallback (<1 sec),
+then waits for both real models/warmup and exercises supervisor + CLEF through
+the same endpoint. startup-validation.json must pass before another submission.
+This is not a complete gRPC gateway game; official rerun remains the final check.
+Early fallback can cost progress during initial games; startup optimization is
+still useful even when the server itself starts on time.
+
+Validation before GPU launch: 33 CLEF tests passed (including loading failure,
+nonblocking fallback, once-only handoff, game resets, frozen source preservation
+and notebook-cell compilation). Root gate 4/4 passed. No local GPU inference.

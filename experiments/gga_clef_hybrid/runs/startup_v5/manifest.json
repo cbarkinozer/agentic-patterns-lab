@@ -1,0 +1,21 @@
+{
+  "status": "running",
+  "kernel": "cbarkinozer/gga-hybrid-early-server-v5",
+  "source": "Frozen repairs_v4/repeated_gpu/notebook.ipynb",
+  "player": "legacy functions (unchanged)",
+  "changes": [
+    "Background model loading and warmup",
+    "Immediate official inference server with inherited probe commands",
+    "Neutral release at handoff",
+    "Commit validates official predict endpoint before and after readiness"
+  ],
+  "validation_scope": "Official prediction reconstruction/serialization and action validation, not full gateway game or official startup trace",
+  "notebook_sha256": "ede784b5be0cc84f85e0f03f20bdcf175ebef5c8e8f1e589c55a93ecdefa14e5",
+  "version": 1,
+  "uploaded_at_utc": "2026-12-29T03:29:06Z",
+  "validation": {
+    "clef_tests": 33,
+    "root_gate": "4/4 passed",
+    "frozen_package_unchanged_except_added_startup_module": true
+  }
+}
