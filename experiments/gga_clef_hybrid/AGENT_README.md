@@ -523,3 +523,29 @@ https://huggingface.co/IntelligenceLab/Jev-Vision-0.8B ;
 https://autopilot-harness.github.io/ . Future model tests stay on Kaggle/Colab;
 Mac Mini GPU remains occupied. Teacher hints condition inference, not online
 weight updates; behavior cloning is a separate later experiment.
+
+
+## User research context incorporated — 29 December 2026
+
+User supplied an expanded literature/benchmark/model survey and requested
+retaining useful context. Curated source-linked research map saved at
+`research/2026-12-29-literature-notes.md`. Source-reviewed statements, author
+reports, unverified detailed tables and our untested proposals are distinguished;
+no paper/model scores are treated as measurements of our architecture.
+
+New December 27 GG Agents paper establishes a separate 100-game study. Keep it
+separate from Kaggle32 and older website32 snapshot. TORSI has an important
+observation mismatch: structured state, not raw pixels, and teacher revision
+between attempts rather than during play. Full details/links are in the map.
+GameScaling-S3 is now a high-priority complementary candidate to d1-2B; preserve
+its native history/template/action-chunk contract before measuring it.
+P2P's supplied live integration is Windows/Recap, so browser use needs an adapter.
+
+Proposed first screen: GameScaling-2B-S3 vs d1-2B, plus controller-only reference;
+smaller checkpoints later. Separate initial guidance, live teacher interventions,
+between-attempt instruction improvement, generated code and weight training.
+Do not assume all components help when combined. One executor must own inputs;
+neural policies, controllers and macros need explicit versioned mode handoffs.
+Test33ms action substeps against our50ms frame grid, continuous holds, action
+validity, actual latency and teacher GPU contention. No code changed, models
+loaded, GPU jobs started, training run, publication or submission in this turn.
