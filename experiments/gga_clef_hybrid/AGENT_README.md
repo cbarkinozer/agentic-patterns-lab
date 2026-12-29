@@ -270,3 +270,28 @@ Official submission accepted: **60620626**, 2026-12-28 15:44:21 UTC, frozen
 `cbarkinozer/gga-repairs-v4-repeated` version 1, `submission.parquet`. Status
 PENDING at first check; no score yet. Kaggle reports zero submissions remaining
 today. Receipt: `runs/repairs_v4/repeated_gpu/version1/submission-receipt.json`.
+
+
+## 2026-12-29: official submission failed; no score
+
+Single-submission CLI query (`kaggle competitions submission 60620626`)
+confirms `COMPLETE` with an error: inference server disconnected unexpectedly
+or a request timed out. The list/CSV endpoint omitted error_description. COMPLETE
+means terminal status, not successful scoring. Always inspect single-submission
+error details before reporting success. No public/private score was produced.
+
+Startup is a concrete unresolved blocker: frozen V4 commit log records Qwen ready
+at notebook 1177 seconds (~19.6 min) and both models loaded near 1359 seconds
+(~22.6 min). Competition rerun sets SERVE_AT_S=810 seconds, waits for Qwen, then
+raises if not ready, before loading CLEF and before starting GGAInferenceServer.
+Thus a similarly timed rerun cannot reach its inference server. This is a strong
+startup failure hypothesis, not a verified official traceback; request-time or
+other rerun errors remain possible. The 5467-second development serve timestamp
+includes the 90-episode benchmark, which is correctly skipped under RERUN and
+is not evidence the official run executed those episodes.
+
+Next repair must decouple timely server startup from model loading, maintain a
+working fallback while models initialize, propagate initialization errors, and
+validate through the official gateway with competition rerun settings before
+another submission. Raising the development timeout does not fix the official
+startup deadline. No code change or resubmission made during this diagnosis.

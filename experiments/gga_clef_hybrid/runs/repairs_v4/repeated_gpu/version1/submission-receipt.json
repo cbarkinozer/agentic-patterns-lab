@@ -5,10 +5,12 @@
   "version": 1,
   "file": "submission.parquet",
   "submitted_at_utc": "2026-12-28T15:44:21.503000Z",
-  "status": "PENDING",
+  "status": "COMPLETE",
   "public_score": null,
   "private_score": null,
   "submissions_remaining_today": 0,
   "selected_player": "functions",
-  "selection_limitation": "No statistically established overall winner; budgeted did not demonstrate general superiority."
+  "selection_limitation": "No statistically established overall winner; budgeted did not demonstrate general superiority.",
+  "outcome": "inference_server_error",
+  "error": "Your submission notebook's inference server was disconnected unexpectedly, or a request timed out."
 }
