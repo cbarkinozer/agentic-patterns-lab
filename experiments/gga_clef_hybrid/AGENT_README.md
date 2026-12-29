@@ -574,3 +574,11 @@ actual official protocol. Root gate4/4 passed. GPU study v1 failed before setup:
 cache output still uploading, so Kaggle rejected the source attachment. No game
 ran and it is not a gameplay failure. Re-pushed v2 after cache COMPLETE. Pending
 live model/benchmark results; 70% has NOT been achieved or measured yet.
+
+Study follow-up: official `render_stats` is a property; corrected the evaluator
+serialization and pushed v3. Added a CPU integration double that verifies scores
+are accessed only after stop and properties serialize, plus image-only actor
+state boundary. Four focus tests pass, root gate4/4 passes. v2 is diagnostic-only
+because its post-pilot result serialization will fail. v3 retains the fix.
+Observed v2 live inference samples:28–41ms, 100decisions/20game seconds. These
+are samples, not final latency percentiles or a measured gameplay improvement.

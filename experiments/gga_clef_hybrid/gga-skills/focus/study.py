@@ -139,7 +139,7 @@ def episode(model, repetition, minutes, output):
               "last_observed_game_s": elapsed, "wall_s": time.monotonic() - began,
               "latency_p50_s": ordered[len(ordered)//2] if ordered else None,
               "latency_p95_s": ordered[min(len(ordered)-1, int(len(ordered)*.95))] if ordered else None,
-              "render_stats": game.render_stats(), "course": "official fixed course; repeats are not unseen courses"}
+              "render_stats": game.render_stats, "course": "official fixed course; repeats are not unseen courses"}
     (folder / "result.json").write_text(json.dumps(result, indent=2))
     print("EPISODE_RESULT", json.dumps(result), flush=True)
     if error or game.driver_error or not count:
