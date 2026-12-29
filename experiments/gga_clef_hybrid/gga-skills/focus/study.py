@@ -42,8 +42,8 @@ def install_public_score_reader(helper_root=None):
         note="Participant-created public score proxy; screenshot-only actor; unchanged game mechanics")
 
 
-def questions():
-    return {
+def questions(action_mode="joint"):
+    result = {
         "horizontal": {"type": "choice", "instructions": "Choose horizontal steering for the next 200ms.",
                        "criteria": {"left": "Hold ArrowLeft", "neutral": "Release horizontal arrows",
                                     "right": "Hold ArrowRight"}},
@@ -52,12 +52,23 @@ def questions():
                                   "down": "Hold ArrowDown"}},
         "restart": {"type": "noul", "instructions": "Is the game waiting for Space to start or restart after death?"},
     }
+    if action_mode == "exclusive":
+        result.pop("horizontal")
+        result.pop("vertical")
+        result["movement"] = {"type": "choice", "instructions": "Choose the best immediate movement to survive and score.",
+                              "criteria": {"neutral": "Remain at current position",
+                                           "left": "Move left", "right": "Move right",
+                                           "up": "Move up", "down": "Move down"}}
+    return result
 
 
 def decode_answers(answers):
     keys = []
     axes = {"horizontal": {"left": "ArrowLeft", "right": "ArrowRight"},
             "vertical": {"up": "ArrowUp", "down": "ArrowDown"}}
+    if "movement" in answers:
+        axes = {"movement": {"left": "ArrowLeft", "right": "ArrowRight",
+                             "up": "ArrowUp", "down": "ArrowDown"}}
     for axis, mapping in axes.items():
         value = answers[axis]["choice"]
         if value not in {*mapping, "neutral"}:
@@ -101,7 +112,7 @@ def setup():
     return cache
 
 
-def episode(model, repetition, minutes, output):
+def episode(model, repetition, minutes, output, action_mode="joint"):
     import torch
     from PIL import Image
     from gga.game import Game
@@ -136,10 +147,17 @@ def episode(model, repetition, minutes, output):
                                         "The game continues while you decide. Steer using both axes when needed.",
                          "elapsed_s": elapsed, "held": obs.held,
                          "previous_action": obs.last_action}
+                if action_mode == "exclusive":
+                    state["instruction"] = (
+                        "Off Line accepts one movement axis at a time. The large blue/black square is the player; "
+                        "its black portion is missing health. Stay overlapping the stationary vertical line to score. "
+                        "Orange squares fall down: evade briefly, then return to the line. Small blue squares heal. "
+                        "Up/down movement can time obstacle crossings while staying on the line. "
+                        "Images are oldest then newest. Space starts/restarts only from the menu.")
                 media = [previous, frame] if previous is not None else [frame]
                 start = time.monotonic()
                 with torch.inference_mode():
-                    reply = model.system_one(state, questions(), media=media)
+                    reply = model.system_one(state, questions(action_mode), media=media)
                 torch.cuda.synchronize()
                 latency = time.monotonic() - start
                 latencies.append(latency)
@@ -168,7 +186,7 @@ def episode(model, repetition, minutes, output):
     finally:
         game.stop()
     ordered = sorted(latencies)
-    result = {"repeat": repetition, "model": "d1-2b", "minutes": minutes,
+    result = {"repeat": repetition, "model": "d1-2b", "minutes": minutes, "action_mode": action_mode,
               "normalized_score": game.get_score(), "raw_score": game.best_value,
               "target_raw": 547, "decisions": count, "invalid_outputs": failures,
               "refusals": refusals, "error": error, "driver_error": game.driver_error,
@@ -206,10 +224,19 @@ def main():
     decode_answers(warm["answers"])
     print("MODEL_READY", time.monotonic() - started, flush=True)
     results = []
-    # Short plumbing pilot first; three full repeats follow only if it is valid.
-    results.append(episode(model, 0, 1, output))
+    # Matched short screening first. Neither arm changes weights or reads scores.
+    for mode in ("joint", "exclusive"):
+        arm = output / mode
+        arm.mkdir(exist_ok=True)
+        results.append(episode(model, 0, 1, arm, mode))
+        (output / "results.json").write_text(json.dumps(results, indent=2))
+    winner = max(results, key=lambda row: row["normalized_score"])
+    if winner["normalized_score"] < .25:
+        print("SCREEN_STOP", "Neither pilot clears 0.25; diagnose before long repeats", flush=True)
+        return
+    mode = winner["action_mode"]
     for repetition in (1, 2, 3):
-        results.append(episode(model, repetition, 10, output))
+        results.append(episode(model, repetition, 10, output / mode, mode))
         (output / "results.json").write_text(json.dumps(results, indent=2))
 
 

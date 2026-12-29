@@ -638,3 +638,15 @@ next, with this exact source frozen. Source uses a measured falling velocity,
 visible health, 20frame receding horizon and5 single-axis primitives; adapted
 DP principle explicitly attributed to the supplied original notebook. Eight
 focus tests pass and root gate4/4 passes. No neural improvement established.
+
+CVv3 frozen confirmation running from source commit0cd894c, copied unchanged to
+/tmp/gga-focus-cv-v3-frozen; three10minute episodes, output
+/tmp/gga-cpu-confirm-v3, process log/tmp/gga-cpu-confirm-v3.log. Do not alter this
+code during confirmation. It survives past100s in repeat0; final score pending.
+
+Prepared next neural screen: evaluator proxy, restart pulse, same pinned d1-2B,
+matched seed0 one-minute pilots for (joint axes, minimal instruction) versus
+(exclusive movement, explicit visual/mechanic skill hints). This is a bundled
+action-space+guidance change, not an isolated factor estimate. Stop long repeats
+if neither pilot clears0.25; otherwise winner gets three10minute repeats.
+Model never sees evaluator scores. Nine focus tests and root gate4/4 pass.

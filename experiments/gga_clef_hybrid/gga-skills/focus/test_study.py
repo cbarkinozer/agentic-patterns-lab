@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from study import decode_answers, episode
+from study import decode_answers, episode, questions
 
 
 class ActionsTest(unittest.TestCase):
@@ -28,6 +28,13 @@ class ActionsTest(unittest.TestCase):
     def test_invalid_choice(self):
         with self.assertRaises(ValueError):
             decode_answers({"horizontal": {"choice": "teleport"}})
+
+    def test_exclusive_schema_preserves_restarts(self):
+        schema = questions("exclusive")
+        self.assertEqual(set(schema), {"movement", "restart"})
+        action = decode_answers({"movement": {"choice": "up"}, "restart": {"noul": .9}})
+        self.assertEqual(action["steps"][0]["keys"], ["ArrowUp", "Space"])
+        self.assertEqual(action["steps"][1]["keys"], ["ArrowUp"])
 
     def test_episode_reads_score_only_after_stop(self):
         from PIL import Image
