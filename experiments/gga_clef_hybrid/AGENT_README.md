@@ -939,39 +939,40 @@ the first runs too slow to finish; locate accuracy 81 % against 78 %). Paused ga
 - rock_rain: no arm is distinguishable from random.
 - step_maze: small gain over the others, still near zero.
 
-## Observations and direction, 31 Dec 2026
+## My observations so far, 31 Dec 2026
 
-What we saw (evidence in the sections above):
+Written by the agent from the runs above.
 
-- Asked which way to move, d1 mostly answers "stay"; Reflex gives one answer on
-  every frame.
-- d1 finds named objects well but its position is coarse (two looks at a 3x3 grid,
-  about ±8 % of the screen): too coarse for small targets. This is our locating
-  method, not latency (the game was paused) and not image size (512 and 768 px
-  located equally well).
-- The 4B teacher often names the same thing as "you" and "goal" on busy screens.
-- Every decision sees one still frame: no motion, no history.
-- Open 4B teacher plus d1 finder beat all other arms on gem_run (held out, 3 seeds).
+**Best scores on the public games** (our proxy, 10 minutes, not official). Hand-written
+per-game solvers: about 0.97. Best player with no per-game code (explorer, no model):
+about 0.26 (Asteroid 0.19, Blarglike 0.003, Cavebots 0.79, Off Line 0.04). Model
+players have only had 2-3 minute runs and did not clearly beat the explorer there.
 
-User decisions (31 Dec):
+**What works**
 
-- Drop Reflex-1: it is the user's own finetune for another task.
-- The real game never stops. Judge in real time; paused runs are diagnostics only.
-- Input should carry motion (several frames or video).
-- Direction to try: a smart, fast model writes short computer-vision plus action
-  programs during play and improves them as it goes, starting from and combining
-  fundamental skill templates.
+- The explorer passes title screens it has never seen.
+- d1 finds a named object well; float16 made it 5x faster on a T4 with no loss.
+- Teacher names, d1 finds, code moves: on gem_run (held out) it scored 6, 4, 7 where
+  every other arm stayed at 2 or below.
 
-Assessment (hypotheses, not tested):
+**What fails**
 
-- Code runs in milliseconds, keeps state across frames, aims at pixel precision and
-  can plan a route: that addresses latency, motion, aim and mazes together. The only
-  near-full scores on the public games so far came from (hand-written) code.
-- Risks: whether an open model that fits the offline machine can write such code;
-  there is no score signal in play, so it must judge progress from the screen; the
-  game runs on while it writes, so the explorer has to keep playing meanwhile.
-- Cheapest useful skill, no model needed: press a key and see which object moves,
-  which finds "you" without naming it.
-- Order: (1) skill templates (find-you, track, chase, flee, aim, grid route);
-  (2) an open model picks and fills a template; (3) it writes and repairs code.
-  Each stage is scored on games written after the code is frozen.
+1. Choosing a move. Asked which way to go, d1 mostly answers "stay" and Reflex-1
+   repeats one answer, although d1 can say where both objects are.
+2. Planning. Nothing routes around walls: Blarglike and step_maze stay near zero.
+3. Aim. The locator answers in cells of a grid, about ±8 % of the screen. That is my
+   design, not latency (the game was paused) or image size (512 and 768 px were alike).
+4. Naming. The 4B teacher often gives "you" and "goal" the same object on busy screens.
+   This does not yet show whether its spatial reasoning is the limit.
+5. Motion. Each decision sees one still frame, so nothing knows where things are heading.
+6. Real time. The model runs were paused. The real game keeps running, so expect lower.
+
+**Limits of this evidence:** 2-minute runs, few seeds, the held-out games are our own,
+and rock_rain separated no arm from random.
+
+**Next hypothesis (not tested):** a player made of short vision-plus-action code, built
+from skill templates (find-you by pressing a key and watching what moves, track, chase,
+flee, aim, grid route), with a model choosing, filling in and later writing the code.
+Unknown: whether an open model that fits the offline machine can do it.
+
+Reflex-1 is out of this work at the user's request.
