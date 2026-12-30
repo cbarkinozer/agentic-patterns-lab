@@ -833,3 +833,13 @@ is no better than random.** 3-minute single-seed runs cannot separate small gaps
   labels (Play, Begin, Resume, OK, Got it ...: must click the label). The second
   needs text reading (OCR) or a better button detector. "Load Game" and similar
   can lead into sub-menus, so words need a priority order.
+
+### Outline button finder (`explorer.outlines`), 30 Dec 2026
+
+On three saved screens (Asteroid PLAY, Cavebots PLAY, Cavebots Defeat OK) each
+button is now clicked by the 3rd click; before, PLAY on Cavebots and OK were not
+among the candidates. Explorer, 10 min, seeds 0/1/2, before then after:
+Asteroid 0.199±0.004 then 0.191±0.011; Cavebots 0.670±0.070 then 0.794±0.187
+(0.755, 0.630, 0.998). **No significant score change either way** with 3 seeds.
+Not checked: whether these runs ever met a Defeat screen. The Kaggle player runs
+of 30 Dec were pushed before this change.
