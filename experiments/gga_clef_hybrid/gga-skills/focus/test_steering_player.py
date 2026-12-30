@@ -53,3 +53,15 @@ def test_moves_from_you_to_the_goal() -> None:
     tool, params = player.step(frame(200), INFO)
     assert tool == "sequence"
     assert params["steps"][0]["keys"] == ["ArrowRight", "ArrowUp"]
+
+
+def test_tries_the_other_axis_after_a_wall() -> None:
+    player = SteeringPlayer(
+        ask=lambda state, asked, image: {}, name=lambda state, image: "", find=lambda i, t: (0, 0)
+    )
+    turns = profile("A turn-based game.", "Arrow keys move one step per press.")
+    found = {"you": (0.2, 0.2), "goal": (0.8, 0.5)}
+    player._count = 1
+    assert player._move(turns, found, (800, 600)) == ("press_key", {"key": "ArrowRight"})
+    player._notice_walls(changed=0.0)
+    assert player._move(turns, found, (800, 600)) == ("press_key", {"key": "ArrowDown"})

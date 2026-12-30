@@ -18,11 +18,14 @@ from PIL import Image
 
 from decision_player import Record, questions, state_text
 from explorer import Action, Explorer, Frame, Profile
+from snap import snap
 
 ROLES = ("you", "goal", "avoid")
 NEAR = 0.2  # a threat this close (fraction of the screen) is fled first
 DEAD = 0.05  # no movement along an axis this well lined up
 SIDE = 512  # longest screenshot side: faster than 768 and located as well
+SAME = 0.08  # a goal this close to "you" is the same object named twice
+SNAP = 0.12  # how far a guess may move onto a distinct object (chosen on dev frames)
 
 Point = tuple[float, float]
 Ask = Callable[[str, dict[str, dict[str, Any]], Image.Image], dict[str, dict[str, Any]]]
@@ -73,6 +76,8 @@ class SteeringPlayer(Explorer):
     log: list[dict[str, str]] = field(default_factory=list[dict[str, str]])
     record: Record | None = None
     _since: int = 0
+    _stepped: str = ""  # the last turn-based key, to notice walls
+    _blocked: set[str] = field(default_factory=set[str])
 
     def _play(
         self,
@@ -97,7 +102,13 @@ class SteeringPlayer(Explorer):
             self.roles = parse_roles(self.replies[-1]) or self.roles
             self._since = 0
         self._since += 1
-        found = {role: self.find(picture, thing) for role, thing in self.roles.items()}
+        found = {
+            role: snap(picture, self.find(picture, thing), SNAP)
+            for role, thing in self.roles.items()
+        }
+        if _together(found.get("you"), found.get("goal")):
+            del found["goal"]
+        self._notice_walls(changed)
         action = self._move(brief, found, size)
         if action is None:  # nothing to go on: behave like the plain explorer
             action = super()._play(image, info, brief, before, frame, changed)
@@ -112,12 +123,16 @@ class SteeringPlayer(Explorer):
     ) -> Action | None:
         you, goal, avoid = (found.get(role) for role in ROLES)
         way = None if you is None else heading(you, goal, avoid)
-        keys = [] if way is None else direction_keys(way, brief, brief.turn_based)
         if brief.turn_based and brief.moves:
-            # a wrong heading would repeat forever: every third step explores
-            if not keys or self._count % 3 == 0:
+            # try the longer axis, then the other; every third step explores
+            wanted = [] if way is None else direction_keys(way, brief, one_axis=False)
+            keys = [] if way is None else direction_keys(way, brief, one_axis=True)
+            open_keys = [k for k in [*keys, *wanted] if k not in self._blocked]
+            if not open_keys or self._count % 3 == 0:
                 return None
-            return "press_key", {"key": keys[0]}
+            self._stepped = open_keys[0]
+            return "press_key", {"key": open_keys[0]}
+        keys = [] if way is None else direction_keys(way, brief, one_axis=False)
         aim = (avoid or goal) if brief.aim else goal
         if brief.mouse and aim is not None:
             point = self._jittered(aim, size)
@@ -130,13 +145,27 @@ class SteeringPlayer(Explorer):
             return None
         return "sequence", {"steps": [{"keys": keys, "duration_ms": 200}]}
 
+    def _notice_walls(self, changed: float) -> None:
+        """A step that left the screen as it was hit something; a move clears it."""
+        if changed >= 0.15:
+            self._blocked.clear()
+        elif self._stepped:
+            self._blocked.add(self._stepped)
+        self._stepped = ""
+
     def _jittered(self, point: Point, size: tuple[int, int]) -> dict[str, int]:
-        """Positions are coarse, so scatter clicks around them."""
-        x, y = (value + self._rng.uniform(-0.04, 0.04) for value in point)
+        """A little scatter, so that a miss is not repeated exactly."""
+        x, y = (value + self._rng.uniform(-0.01, 0.01) for value in point)
         return {
             "x": min(size[0] - 1, max(0, int(x * size[0]))),
             "y": min(size[1] - 1, max(0, int(y * size[1]))),
         }
+
+
+def _together(you: Point | None, goal: Point | None) -> bool:
+    if you is None or goal is None:
+        return False
+    return (you[0] - goal[0]) ** 2 + (you[1] - goal[1]) ** 2 < SAME**2
 
 
 def _cell(point: Point) -> str:

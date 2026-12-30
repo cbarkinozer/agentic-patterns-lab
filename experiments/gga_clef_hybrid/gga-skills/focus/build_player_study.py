@@ -13,6 +13,7 @@ MODULES = (
     "public_games",
     "explorer",
     "decision_player",
+    "snap",
     "steering_player",
     "heldout",
     "spatial_probe",
