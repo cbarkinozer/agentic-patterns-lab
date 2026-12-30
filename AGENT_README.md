@@ -56,6 +56,20 @@ closed. Full write-up: `experiments/spec_il_pilot/REPORT.md`; raw data:
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **LOCAL MONITOR (user, 2026-12-30).** Read-only dashboard at http://127.0.0.1:8790,
+  auto-refresh 10 s, served by `src/agentic_patterns_lab/monitor.py`; static UI in
+  `scripts/monitor/`. Start: `PYTHONPATH=src uv run python -m agentic_patterns_lab.monitor --port 8790`.
+  Background log/PID: `experiments/logs/monitor.log` / `monitor.pid`. Port 8765 was occupied,
+  so this instance uses 8790. Shows six runs, pipeline diagrams, saved counts, batch/workers,
+  rough ETA, initial prompt reconstructed from frozen template/context, final generated tests,
+  saved execution feedback and strict verdicts when available. Loop passes stay separate from
+  strict scores. Does not claim per-call live telemetry; records appear after saving. ETA uses
+  observed throughput for the running arm, historical durations/proxies for queued arms and
+  excludes unmeasured scoring overhead. No thermal monitoring. Four monitor tests cover partial
+  appends, strict-vs-loop counts, per-run ETA origin and explicit output-field selection.
+  Root gate 4/4 passed; browser tested run/result selection, tabs, empty runs, 390px layout,
+  no horizontal overflow or JavaScript errors. No experiment source or prompts changed.
+
 - **PATTERN SWEEP RESUMED (user, 2026-12-30: "continue running").** IL pilot remains closed;
   no GGA work is part of this resume. `scripts/resume_2026-12-30.sh` uses the merged main
   checkout, preserving the existing pattern prompts and model settings. P06 contract ON,
