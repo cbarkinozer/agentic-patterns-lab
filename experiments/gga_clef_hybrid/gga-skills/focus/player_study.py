@@ -7,6 +7,9 @@ compare decision quality, not reaction speed.
 """
 
 import argparse
+import asyncio
+import base64
+import io
 import json
 import os
 from pathlib import Path
@@ -15,7 +18,7 @@ import time
 
 from PIL import Image
 
-from decision_player import Advise, Ask, DecisionPlayer, questions
+from decision_player import Advise, Ask, DecisionPlayer, Record, questions
 from explorer import Explorer, profile
 import public_games
 import study
@@ -29,6 +32,7 @@ COACH = (
     "Use screen directions."
 )
 WALL_S = 3600
+PAUSED_WALL_S = 4 * 3600  # waiting for a model is not game time
 
 
 def load_reflex() -> Ask:
@@ -105,7 +109,54 @@ def preflight(ask: Ask) -> None:
             raise ValueError(f"unexpected answer for {name}: {answers[name]}")
 
 
-def run(arm: str, harness: Path, output: Path, minutes: float, seed: int) -> None:
+def pause_while_deciding() -> None:
+    """Hold the game at each grid point until the reply to the last frame arrives.
+
+    Not the official timing: it separates decision quality from model speed.
+    """
+    import gga.game
+    from gga.game import Game
+
+    reach = Game._at_point
+
+    async def patient(game, point):
+        # nothing to wait for until the first observation exists
+        while (game._handed >= 0 or game._published) and not (game._queued or game._stopped):
+            await asyncio.sleep(0.005)
+        return await reach(game, point)
+
+    Game._at_point = patient
+    # A reply counts as received when its observation was handed out: it takes
+    # effect at the very next grid point.
+    gga.game.counted_frame = lambda run, handed, latency, fps: run if handed is None else handed
+
+
+def tracer(folder: Path, arm: str, game_id: str) -> Record:
+    """Keep every decision in trace.jsonl; keep and stream a sample of screenshots."""
+    (folder / "trace").mkdir(exist_ok=True)
+    calls = 0
+
+    def record(entry, picture):
+        nonlocal calls
+        calls += 1
+        entry = entry | {"arm": arm, "game": game_id, "call": calls}
+        if calls <= 5 or calls % 10 == 0:
+            entry["image"] = f"trace/{calls:05d}.jpg"
+            picture.save(folder / entry["image"], quality=70)
+        with (folder / "trace.jsonl").open("a") as log:
+            log.write(json.dumps(entry) + "\n")
+        if calls <= 3 or calls % 30 == 0:  # visible in the live kernel log
+            small = picture.copy()
+            small.thumbnail((400, 400))
+            buffer = io.BytesIO()
+            small.save(buffer, format="JPEG", quality=55)
+            jpeg = base64.b64encode(buffer.getvalue()).decode("ascii")
+            print("TRACE", json.dumps(entry | {"jpeg": jpeg}), flush=True)
+
+    return record
+
+
+def run(arm: str, harness: Path, output: Path, minutes: float, seed: int, paused: bool) -> None:
     package = output / "solver-source"
     sys.path[:0] = [str(harness), str(package)]
     os.environ["GGA_HEADLESS"] = "1"
@@ -115,6 +166,8 @@ def run(arm: str, harness: Path, output: Path, minutes: float, seed: int) -> Non
     browser.CHROMIUM_ARGS.append("--use-angle=swiftshader")  # the GPU is the model's
     study.install_public_score_reader(output / "reader-helper")
     public_games.install_readers()
+    if paused:
+        pause_while_deciding()
     ask, advise = None, None
     if arm != "explorer":
         ask = load_reflex() if arm.startswith("reflex") else load_d1()
@@ -126,8 +179,10 @@ def run(arm: str, harness: Path, output: Path, minutes: float, seed: int) -> Non
         folder = output / f"{game_id}-{arm}-s{seed}"
         folder.mkdir(exist_ok=True)
         player = Explorer(seed) if ask is None else DecisionPlayer(seed, ask=ask, advise=advise)
+        if isinstance(player, DecisionPlayer):
+            player.record = tracer(folder, arm, game_id)
         result = public_games.episode(
-            game_id, arm, seed, minutes, folder, generic=player, wall_s=WALL_S
+            game_id, arm, seed, minutes, folder, generic=player, wall_s=PAUSED_WALL_S if paused else WALL_S
         )
         if isinstance(player, DecisionPlayer):
             result["answers"] = player.summary()
@@ -136,6 +191,7 @@ def run(arm: str, harness: Path, output: Path, minutes: float, seed: int) -> Non
             result["hint_count"] = len(player.hints)
             result["hint_samples"] = player.hints[1::8][:4]
         (folder / "result.json").write_text(json.dumps(result, indent=2))
+        result["paused"] = paused
         print("RESULT", json.dumps(result), flush=True)
 
 
@@ -146,6 +202,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--minutes", type=float, default=3)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--paused", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     package = args.output / "solver-source" / "solvers"
@@ -156,7 +213,7 @@ def main() -> None:
     (package / "cavebots.py").write_text(
         source.read_text() if source.exists() else public_games.solver_sources()["cavebots"]
     )
-    run(args.arm, args.harness, args.output, args.minutes, args.seed)
+    run(args.arm, args.harness, args.output, args.minutes, args.seed, args.paused)
 
 
 if __name__ == "__main__":

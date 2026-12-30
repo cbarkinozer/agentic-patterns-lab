@@ -62,6 +62,17 @@ def test_teacher_hint_reaches_the_model() -> None:
     assert states[-1].endswith("go left")
 
 
+def test_every_model_decision_is_recorded() -> None:
+    entries: list[dict[str, Any]] = []
+    player = DecisionPlayer(
+        ask=scripted(screen="gameplay"), record=lambda entry, image: entries.append(entry)
+    )
+    player.step(frame(10), INFO)
+    player.step(frame(60), INFO)
+    assert [e["step"] for e in entries] == [2]
+    assert entries[0]["action"][0] == "sequence"
+
+
 def test_menu_verdict_uses_the_shared_menu_skill() -> None:
     player = DecisionPlayer(ask=scripted(screen="menu"))
     player.step(frame(10), INFO)

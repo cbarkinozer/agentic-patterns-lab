@@ -21,7 +21,9 @@ from explorer import Action, Explorer, Frame, Profile, regions
 Questions = dict[str, dict[str, Any]]
 Ask = Callable[[str, Questions, Image.Image], dict[str, dict[str, Any]]]
 Advise = Callable[[str, Image.Image], str]
+Record = Callable[[dict[str, Any], Image.Image], None]
 
+MODEL_SIDE = 768  # longest screenshot side given to a model
 ROWS = ("top", "middle", "bottom")
 COLUMNS = ("left", "centre", "right")
 CELLS = {f"{r} {c}": (row, col) for row, r in enumerate(ROWS) for col, c in enumerate(COLUMNS)}
@@ -87,6 +89,7 @@ class DecisionPlayer(Explorer):
     every: int = 25  # decisions between hints while the screen keeps changing
     hints: list[str] = field(default_factory=list[str])
     _since: int = 0
+    record: Record | None = None  # receives every model decision, for traces
 
     def _play(
         self,
@@ -100,14 +103,21 @@ class DecisionPlayer(Explorer):
         del before
         size = (int(info["width"]), int(info["height"]))
         picture = Image.open(io.BytesIO(image)).convert("RGB")
+        picture.thumbnail((MODEL_SIDE, MODEL_SIDE))  # full frames made d1 several times slower
         self._coach(info, picture, changed)
         hint = self.hints[-1] if self.hints else ""
-        answers = self.ask(state_text(info, hint), questions(brief), picture)
+        state = state_text(info, hint)
+        answers = self.ask(state, questions(brief), picture)
         chosen = {name: str(answer["choice"]) for name, answer in answers.items()}
         self.log.append(chosen)
         if chosen["screen"] == "menu":
-            return self._probe_menu(brief, frame, size)
-        return self._act(brief, frame, size, chosen)
+            action = self._probe_menu(brief, frame, size)
+        else:
+            action = self._act(brief, frame, size, chosen)
+        if self.record is not None:
+            entry = {"step": self._count, "size": size, "state": state, "hint": hint}
+            self.record(entry | {"answers": answers, "action": action}, picture)
+        return action
 
     def _coach(self, info: dict[str, Any], picture: Image.Image, changed: float) -> None:
         """Ask for a hint at a fixed pace, and sooner when the screen barely moves."""
