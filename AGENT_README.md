@@ -56,6 +56,23 @@ closed. Full write-up: `experiments/spec_il_pilot/REPORT.md`; raw data:
 
 ## CURRENT STATE (2026-12-21) — read this first; it overrides older entries below
 
+- **PATTERN SWEEP RESUMED (user, 2026-12-30: "continue running").** IL pilot remains closed;
+  no GGA work is part of this resume. `scripts/resume_2026-12-30.sh` uses the merged main
+  checkout, preserving the existing pattern prompts and model settings. P06 contract ON,
+  B=4, cap=2 resumes `p06ccb4` from 25/90 unique rows (65 remaining); P00/P09 contract B=4
+  are already complete and are not regenerated. Then the old sequential contract-OFF queue:
+  P05 from 59/90, P04, P06 cap-0, P00 seeds 1/2. Each run must reach exactly 90 unique rows
+  with no duplicates before scoring and paired comparisons; otherwise the queue stops.
+  Hypothesis: execution feedback improves setup accuracy beyond the explicit call contract;
+  the same-engine P00/P09 comparisons test whether repair adds value over baseline/resampling.
+  No new efficacy conclusion yet. Existing wrapped pattern inputs stay fixed for comparability.
+  Log: `experiments/logs/resume_2026-12-30.log`; queue PID file alongside it; dedicated thermal
+  guard log/PID `thermal_guard_2026-12-30.*`. User then requested removing thermal
+  monitoring; this dedicated guard was stopped, leaving thermal handling to macOS.
+  Other active browser-game processes were left running; no media/model inference process was found at preflight.
+  Startup confirmed 25 existing rows and 5 workers over 65 remaining generations.
+  Validation: shell syntax passes; root safety gate 4/4 passes (including pytest).
+
 - **New domain: live game supervisor + fast player (user, 2026-12-28).** Separate experiment
   at `experiments/gga_clef_hybrid/`; its `AGENT_README.md` records hypotheses, architecture,
   evidence and handoff. Main model: Qwen3.8-Flash-Next, generates/maintains a function menu;
