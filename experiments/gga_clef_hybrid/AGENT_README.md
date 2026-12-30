@@ -812,3 +812,24 @@ Cavebots 0.291 / 0.000 / 0.000; Off Line 0.018 / 0.041 / 0.070.
   official timing), and screenshots are shrunk to 768 px. Runs
   `gga-player-paused` and `gga-player-hint-paused` (teacher Qwen3.5-4B) pushed.
 - `gga-skills/focus/monitor.py WORK_DIR` writes a live status page with traces.
+
+## Failure analysis, 30 Dec 2026 (`gga-skills/focus/analyze_failures.py`)
+
+Noise first (10 min, 3 seeds, explorer vs random): Asteroid 0.199±0.004 vs
+0.078±0.004, Cavebots 0.670±0.070 vs 0.213±0.091, Blarglike 0.003 vs 0.003,
+Off Line 0.036±0.011 vs 0.032±0.003. **On Blarglike and Off Line the explorer
+is no better than random.** 3-minute single-seed runs cannot separate small gaps.
+
+- **Constant answers (3 min, real timing).** Reflex: Asteroid horizontal "right"
+  100%, Blarglike "down" 100%, Cavebots identical on every question. d1:
+  "stay"/"down" about 100%. Constant answers on a frozen screen are expected, so
+  stuck screens inflate this; check per frame on the full paused traces.
+- **Menu skill (verified on one frame).** Cavebots "Defeat! / OK": Reflex said
+  menu (correct), but `explorer.regions` returned one spot, (0.50, 0.52), inside
+  the stats panel. The OK button (y 0.61-0.72) is never clicked. The dim border
+  is the likely cause (edge threshold 14), not yet tested.
+- **Menu wording (user's list, for consideration only).** Two kinds: whole-screen
+  prompts ("press any key", "tap to continue": any key or click) and button
+  labels (Play, Begin, Resume, OK, Got it ...: must click the label). The second
+  needs text reading (OCR) or a better button detector. "Load Game" and similar
+  can lead into sub-menus, so words need a priority order.
