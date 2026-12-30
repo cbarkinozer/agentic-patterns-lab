@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from explorer import Explorer, camera_shift, moving_target, profile
+from explorer import Explorer, camera_shift, moving_target, outlines, profile, regions
 
 
 
@@ -25,6 +25,14 @@ class ProfileTest(unittest.TestCase):
 
 
 class VisionTest(unittest.TestCase):
+    def test_finds_a_faint_outlined_button_below_a_panel(self):
+        frame = np.zeros((100, 160), dtype=np.float32)
+        frame[20:45, 40:120] = 25  # a dim panel
+        for top in (60, 71):
+            frame[top, 46:114] = 12  # button border, too faint for `regions`
+        self.assertEqual(regions(frame * (frame == 12)), [])
+        self.assertTrue(any(abs(x - 0.5) < 0.02 and 0.6 < y < 0.72 for x, y in outlines(frame)))
+
     def test_camera_shift_and_independent_motion(self):
         rng = np.random.default_rng(0)
         before = rng.uniform(0, 60, (100, 160)).astype(np.float32)

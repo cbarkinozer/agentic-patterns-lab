@@ -127,6 +127,37 @@ def regions(frame: Frame) -> list[tuple[float, float]]:
     return [(x, y) for _, _, x, y in sorted(found)]
 
 
+def outlines(frame: Frame) -> list[tuple[float, float]]:
+    """Centres (0..1) of outlined boxes, nearest the centre first.
+
+    A faint button border is too weak and thin for `regions`: here a box is two
+    horizontal edges of matching extent, one a little above the other.
+    """
+    edge = np.abs(np.diff(frame, axis=0)) > 6.0
+    height, width = frame.shape
+    runs: list[tuple[int, int, int]] = []
+    for row, line in enumerate(edge):
+        bounds = np.flatnonzero(np.diff(np.concatenate(([0], line.astype(np.int8), [0]))))
+        pairs = zip(bounds[::2].tolist(), bounds[1::2].tolist(), strict=True)
+        runs.extend((row, left, right) for left, right in pairs if right - left >= 16)
+    found: list[tuple[float, float]] = []
+    for top, left, right in runs:
+        below = [
+            low
+            for low, other_left, other_right in runs
+            if 5 <= low - top <= 22
+            and abs(left - other_left) <= 3
+            and abs(right - other_right) <= 3
+            and 2 <= (right - left) / (low - top) <= 12
+        ]
+        if not below:
+            continue
+        x, y = (left + right) / 2 / width, (top + min(below) + 1) / 2 / height
+        if all(abs(x - u) > 0.05 or abs(y - v) > 0.05 for u, v in found):
+            found.append((x, y))
+    return sorted(found, key=lambda p: (p[0] - 0.5) ** 2 + (p[1] - 0.5) ** 2)
+
+
 def signature(frame: Frame) -> bytes:
     """A coarse screen identity that ignores small animation."""
     cells = frame.reshape(10, 10, 10, 16).mean(axis=(1, 3))
@@ -193,7 +224,7 @@ class Explorer:
         self._probe += 1
         if choice != "click":
             return "press_key", {"key": choice}
-        spots = [*regions(frame)[:10], (0.5, 0.5)]
+        spots = [*outlines(frame)[:4], *regions(frame)[:8], (0.5, 0.5)]
         x, y = spots[self._click % len(spots)]
         self._click += 1
         return "click", _pixel(x, y, size)
