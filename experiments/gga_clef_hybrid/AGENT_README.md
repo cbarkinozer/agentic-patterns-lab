@@ -799,3 +799,16 @@ optimised with open models. Jev (closed, hosted) is a possible decision arm.
 Test: same player and seeds with no hint / open teacher / frontier teacher /
 human hints, plus a labelled spatial question set on screenshots (where am I,
 where is the hazard, which way to the goal).
+
+Player study 1 (Kaggle, 3 min, seed 0, REAL timing), explorer / Reflex-1 / d1-2B:
+Asteroid Capitalist 0.170 / 0.047 / 0.000; Blarglike 0.003 / 0.000 / 0.000;
+Cavebots 0.291 / 0.000 / 0.000; Off Line 0.018 / 0.041 / 0.070.
+- Correction: the harness is NOT "wait for the agent". The game runs on a virtual
+  clock that does not stop for replies. d1 made 34 decisions where the explorer
+  made 899, so this run mostly measured latency (full 1600-wide frames).
+- Both models gave near-constant answers (Reflex: right/up; Cavebots always
+  "menu"), so the in-game questions do not yet track the screen.
+- Change: `--paused` patches the driver so the game waits (diagnostic, not the
+  official timing), and screenshots are shrunk to 768 px. Runs
+  `gga-player-paused` and `gga-player-hint-paused` (teacher Qwen3.5-4B) pushed.
+- `gga-skills/focus/monitor.py WORK_DIR` writes a live status page with traces.

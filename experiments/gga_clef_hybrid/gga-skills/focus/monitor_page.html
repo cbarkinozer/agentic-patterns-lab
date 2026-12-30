@@ -1,0 +1,146 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GGA player runs</title>
+<style>
+:root{--bg:#f6f6f8;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e2e2e7;--blue:#2f6fed;--yellow:#fff1b8;--amber:#c98a00}
+*{box-sizing:border-box}
+body{font:14px/1.45 -apple-system,sans-serif;margin:0 auto;max-width:1100px;padding:16px;background:var(--bg);color:var(--ink)}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:22px 0 8px}h3{font-size:14px;margin:0 0 6px}
+.mute{color:var(--mute)}
+nav{display:flex;gap:6px;margin:14px 0}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 16px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.flow{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.box{flex:1;min-width:140px;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card)}
+.box.on{border-color:var(--amber);background:var(--yellow)}.box.off{opacity:.35}
+.arrow{align-self:center;color:var(--mute);font-size:20px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.chart{display:grid;grid-template-columns:150px 1fr 60px;gap:3px 8px;align-items:center;margin-bottom:10px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;background:var(--line)}
+.tag.RUNNING{background:var(--yellow)}.tag.COMPLETE{background:#d5f2dc}.tag.ERROR{background:#ffd8d5}
+.verdict{border-left:4px solid var(--blue);padding:4px 10px;background:#eef3ff}
+.step{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.shot{position:relative}.shot img{width:100%;border-radius:8px;display:block}
+.dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #ff2d55;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.prob{display:grid;grid-template-columns:110px 1fr 40px;gap:6px;align-items:center;font-size:12px}
+select{font:inherit;padding:5px;margin-right:8px}
+pre{white-space:pre-wrap;font-size:12px;margin:6px 0 0}
+@media(max-width:760px){.step{grid-template-columns:1fr}}
+</style>
+<h1>Can a small model play games it has never seen?</h1>
+<div class="mute" id="stamp"></div>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<script>
+const D = __DATA__;
+const $ = (t, a = {}, ...kids) => {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(a)) k === "style" ? e.style.cssText = v : e[k] = v;
+  e.append(...kids.filter(k => k !== null && k !== undefined));
+  return e;
+};
+const state = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const remember = () => history.replaceState(null, "", "#" + new URLSearchParams(state));
+const TABS = {now: "What is running", results: "Experiments and results", trace: "Look inside a run"};
+
+function pipeline(job) {
+  const arm = job && job.arm || "";
+  const model = arm && arm !== "explorer", teacher = arm.endsWith("-hint");
+  const boxes = [
+    ["1. Game", "shows a screenshot and its public controls", !!job, false],
+    ["2. Menu skill", "every 20th step or frozen screen: tries buttons, Space, Enter", arm === "explorer", false],
+    ["3. Teacher", "bigger vision model writes a short hint", teacher, !!job && !teacher],
+    ["4. Player model", model ? arm.replace("-hint", "") + " answers: menu? which way? where?" : "small model answers typed questions", model, arm === "explorer"],
+    ["5. Action skills", "turn answers into keys and clicks, then back to 1", !!job, false]];
+  const flow = $("div", {className: "flow"});
+  boxes.forEach(([title, text, on, off], i) => {
+    if (i) flow.append($("div", {className: "arrow"}, "→"));
+    flow.append($("div", {className: "box" + (on ? " on" : "") + (off ? " off" : "")}, $("b", {}, title), $("div", {className: "mute"}, text)));
+  });
+  return flow;
+}
+
+function stepCard(s) {
+  const shot = $("div", {className: "shot"});
+  if (s.image) shot.append($("img", {src: s.image, loading: "lazy"}));
+  else shot.append($("div", {className: "mute"}, "No screenshot kept for this step."));
+  if (s.point) shot.append($("div", {className: "dot", style: `left:${s.point[0] * 100}%;top:${s.point[1] * 100}%`}));
+  const side = $("div", {}, $("h3", {}, s.title), $("div", {}, $("b", {}, "Sent to the game: "), s.action));
+  if (s.hint) side.append($("p", {className: "verdict"}, "Teacher hint: " + s.hint));
+  for (const a of s.answers || []) {
+    side.append($("div", {style: "margin-top:8px"}, $("b", {}, a.question + " → " + a.chosen)));
+    for (const [name, p] of a.options)
+      side.append($("div", {className: "prob"}, $("span", {}, name), $("div", {className: "bar"}, $("i", {style: `width:${p * 100}%`})), $("span", {}, Math.round(p * 100) + "%")));
+  }
+  if (s.input) side.append($("details", {style: "margin-top:8px"}, $("summary", {}, "Exact text the model received"), $("pre", {}, s.input)));
+  return $("div", {className: "card step"}, shot, side);
+}
+
+function now(view) {
+  const live = D.jobs.filter(j => j.status === "RUNNING" || j.status === "QUEUED");
+  if (!live.length) view.append($("div", {className: "card"}, "Nothing is running. See the results tab."));
+  for (const j of live) {
+    const card = $("div", {className: "card"},
+      $("h3", {}, j.label + " ", $("span", {className: "tag " + j.status}, j.status.toLowerCase())),
+      $("div", {}, j.arm ? `Now: ${j.arm} playing ${j.game}` + (j.step ? ` (decision ${j.step} of about 900)` : "") : "Waiting to start, or installing and loading models."),
+      $("div", {className: "mute"}, `${j.done} of ${j.total} games finished`),
+      $("div", {className: "bar", style: "margin:6px 0 12px"}, $("i", {style: `width:${100 * j.done / j.total}%`})),
+      pipeline(j.arm ? j : null));
+    view.append(card);
+    if (j.latest) view.append($("h2", {}, "Latest decision seen from this run"), stepCard(j.latest));
+  }
+}
+
+function results(view) {
+  for (const x of D.experiments) {
+    const card = $("div", {className: "card"},
+      $("h3", {}, x.title + " ", $("span", {className: "tag " + x.status}, x.status.toLowerCase())),
+      $("div", {}, $("b", {}, "Question: "), x.question),
+      $("div", {className: "mute"}, x.setup));
+    for (const c of x.charts) {
+      card.append($("h2", {}, c.title));
+      const top = Math.max(c.floor, ...c.bars.map(b => b[1] || 0));
+      const grid = $("div", {className: "chart"});
+      for (const [name, value] of c.bars)
+        grid.append($("span", {}, name), $("div", {className: "bar"}, $("i", {style: `width:${value === null ? 0 : 100 * value / top}%`})), $("span", {}, value === null ? "–" : value.toFixed(c.digits)));
+      card.append(grid);
+    }
+    card.append($("div", {className: "verdict"}, $("b", {}, "Conclusion: "), x.conclusion));
+    view.append(card);
+  }
+}
+
+function trace(view) {
+  const keys = Object.keys(D.traces);
+  if (!keys.length) return view.append($("div", {className: "card"}, "No traces yet."));
+  if (!keys.includes(state.run)) state.run = keys[0];
+  const pick = $("select", {onchange: e => { state.run = e.target.value; state.i = 0; render(); }});
+  for (const k of keys) pick.append($("option", {value: k, selected: k === state.run}, k));
+  const steps = D.traces[state.run];
+  let i = Math.min(+state.i || 0, steps.length - 1);
+  const holder = $("div"), label = $("span", {className: "mute"});
+  const show = () => { state.i = i; remember(); holder.replaceChildren(stepCard(steps[i])); label.textContent = ` sample ${i + 1} of ${steps.length}`; slider.value = i; };
+  const slider = $("input", {type: "range", min: 0, max: steps.length - 1, value: i, style: "width:45%;vertical-align:middle", oninput: e => { i = +e.target.value; show(); }});
+  view.append($("div", {className: "card"}, pick,
+    $("button", {onclick: () => { i = Math.max(0, i - 1); show(); }}, "◀"), " ",
+    $("button", {onclick: () => { i = Math.min(steps.length - 1, i + 1); show(); }}, "▶"), " ", slider, label,
+    $("div", {className: "mute"}, "Screenshot = what was seen before the action. Red circle = where it clicked or aimed.")), holder);
+  show();
+}
+
+function render() {
+  if (!TABS[state.tab]) state.tab = "now";
+  remember();
+  document.getElementById("tabs").replaceChildren(...Object.entries(TABS).map(([k, v]) =>
+    $("button", {className: k === state.tab ? "on" : "", onclick: () => { state.tab = k; render(); }}, v)));
+  const view = document.getElementById("view");
+  view.replaceChildren();
+  ({now, results, trace})[state.tab](view);
+}
+document.getElementById("stamp").textContent = `Data from ${D.updated}. Scores are our own stand-ins; 1.0 is the reference level.`;
+render();
+// Reload only on the live tab, so reading a trace is never interrupted.
+setInterval(() => { if (state.tab === "now") location.reload(); }, 60000);
+</script>
