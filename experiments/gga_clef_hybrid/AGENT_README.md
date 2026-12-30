@@ -918,3 +918,23 @@ step_maze). That is the gap the locate-and-steer player is meant to fill.
 
 The first steering runs were stopped unfinished: about 9 s a decision on a T4, from
 12-13 questions per step at about 0.4 s each. No scores from them.
+
+## Steering player v1 on held-out set 1, 30-31 Dec 2026
+
+d1 in float16 on a 512 px screen (0.1 s a call; bfloat16 on a T4 took 0.5 s and made
+the first runs too slow to finish; locate accuracy 81 % against 78 %). Paused game,
+2 minutes, seeds 0-2. Explorer and random are real-timing runs read at minute 2.
+
+| Game | Explorer | Random | d1 picks moves | Steer, Qwen 4B teacher |
+|---|---|---|---|---|
+| gem_run | 1, 0, 1 | 1, 0, 0 | 2, 1, 1 | **6, 4, 7** |
+| balloon_pop | 96, 47, 35 | 1, 3, 4 | **100, 131, 125** | 10, 35, 22 |
+| rock_rain | 14, 8, 9 | 6, 8, 11 | 6, 4, 6 | 9, 10, 6 |
+| step_maze | 0, 1, 0 | 0, 1, 1 | 0, 0, 0 | 1, 2, 2 |
+
+- gem_run: locate-and-steer beats every other arm on all three seeds. The first
+  evidence here that the split design plays a never-seen game.
+- balloon_pop: it loses badly to d1 picking a ninth of the screen. Its aim is about
+  ±8 % of the screen, wider than a balloon.
+- rock_rain: no arm is distinguishable from random.
+- step_maze: small gain over the others, still near zero.
