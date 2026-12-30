@@ -3,7 +3,8 @@
 Callers may pass an `actor(game, obs)` to `episode`; it plays after the same
 start input as `idle`. CPU policies: `original` runs the scripted solver from the supplied 0.429 notebook,
 loaded from the notebook at runtime; `idle` only starts the game. Actors see
-screenshots. Scores are evaluator-only participant proxies, never the withheld
+screenshots. `explorer` and `random` (explorer.py) are game-agnostic and also
+choose the start input. Scores are evaluator-only participant proxies, never the withheld
 official verifiers:
 
 - Off Line, Asteroid Capitalist, Blarglike: a hash-pinned JavaScript reader.
@@ -21,6 +22,7 @@ import sys
 import time
 
 GAMES = ("asteroid_capitalist", "blarglike", "cavebots", "off_line")
+GENERIC = ("explorer", "random")
 NOTEBOOK = Path(__file__).resolve().parents[2] / "gga-agent-0-429.ipynb"
 CELL_PREFIX = "%%writefile /kaggle/working/solvers/"
 
@@ -111,6 +113,11 @@ def episode(game_id, policy, seed, minutes, folder, actor=None):
         if hasattr(solver, "reset_game"):
             solver.reset_game()
     cavebots = importlib.import_module("solvers.cavebots").Solver
+    generic = None
+    if policy in GENERIC:
+        explorer = importlib.import_module("explorer")
+        player = explorer.Explorer if policy == "explorer" else explorer.RandomPlayer
+        generic = player(seed)
     count, errors, scenes, latencies = 0, [], [], []
     error = None
     next_frame = 0.0
@@ -132,7 +139,9 @@ def episode(game_id, policy, seed, minutes, folder, actor=None):
                     (folder / f"frame-{int(obs.elapsed_s):04d}.jpg").write_bytes(obs.image)
                     next_frame += max(5.0, minutes * 3)
                 start = time.monotonic()
-                if actor is not None and count > 0:
+                if generic is not None:  # no game-specific start click
+                    tool, params = generic.step(obs.image, obs.info)
+                elif actor is not None and count > 0:
                     tool, params = actor(game, obs)
                 elif solver is None:
                     tool, params = idle_start(game_id) if count == 0 else ("skip", {})
@@ -189,7 +198,7 @@ def main():
     parser.add_argument("--harness", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--game", choices=GAMES, required=True)
-    parser.add_argument("--policy", choices=("original", "idle"), default="original")
+    parser.add_argument("--policy", choices=("original", "idle", *GENERIC), default="original")
     parser.add_argument("--minutes", type=float, default=1)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     args = parser.parse_args()
