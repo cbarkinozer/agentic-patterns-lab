@@ -63,7 +63,9 @@ for arm in {arms}:
 """
 
 
-def build(output: Path, minutes: float, name: str, arms: list[str], paused: bool) -> None:
+def build(
+    output: Path, minutes: float, name: str, arms: list[str], paused: bool, seed: int = 0
+) -> None:
     files = {f"{name}.py": (HERE / f"{name}.py").read_bytes() for name in MODULES}
     files["human_names.json"] = (HERE / "human_names.json").read_bytes()
     files["cavebots_scene.py"] = solver_sources()["cavebots"].encode()
@@ -71,7 +73,8 @@ def build(output: Path, minutes: float, name: str, arms: list[str], paused: bool
     output.mkdir(parents=True, exist_ok=True)
     kernel = TEMPLATE.replace("{files}", json.dumps(encoded, indent=1))
     kernel = kernel.replace("{arms}", repr(tuple(arms)))
-    kernel = kernel.replace("{extra}", repr(["--paused"] if paused else []))
+    extra = ["--seed", str(seed), *(["--paused"] if paused else [])]
+    kernel = kernel.replace("{extra}", repr(extra))
     (output / "kernel.py").write_text(kernel.replace("{minutes}", str(minutes)))
     metadata = KERNEL | {"id": f"cbarkinozer/gga-{name}", "title": f"GGA {name.replace('-', ' ').title()}"}
     (output / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2))
@@ -84,8 +87,9 @@ def main() -> None:
     parser.add_argument("--name", default="player-study")
     parser.add_argument("--arms", nargs="+", default=["explorer", "reflex", "d1"])
     parser.add_argument("--paused", action="store_true")
+    parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    build(args.output, args.minutes, args.name, args.arms, args.paused)
+    build(args.output, args.minutes, args.name, args.arms, args.paused, args.seed)
 
 
 if __name__ == "__main__":

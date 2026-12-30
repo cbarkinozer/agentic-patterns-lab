@@ -868,3 +868,30 @@ run (it is fast enough for pausing not to matter).
 - Not established: whether the models cannot see positions, or the questions are
   badly put (one frame, no history, never told which object is "you"). Next test:
   synthetic frames where only an object's position changes.
+
+## Can the models see positions? 30 Dec 2026
+
+**Made-up frames** (`focus/spatial_probe.py`, 72 frames, one red goal and one white
+player, only positions change):
+
+| Question | d1-2B | Reflex-1 |
+|---|---|---|
+| Where is the goal (left/centre/right, top/middle/bottom, ninth) | 100 % | 53-97 % |
+| Which way to move, told "you are the white square" | horizontal 72-81 %, vertical 3-28 % | same answer on every frame |
+| Which way to move, worded like the in-game player | 0-28 % | same answer on every frame |
+
+So the failure in games is mostly not eyesight. d1 finds things and cannot turn
+two positions into a move. Reflex, trained on text routing, ignores the picture
+when asked for an action.
+
+**Real screens** (`focus/locate_probe.py`, 32 shifted frames, share of answers within
+a tenth of the screen on both axes, guessing is about 4 %). Asking again on an
+enlarged crop ("zoom") beat 3 or 5 bins for d1: blarglike 100 %, Off Line 88 %
+(role phrasing; 38 % by looks), Cavebots 75 %, Asteroid 50 %. Reflex: 12-62 %.
+Five named bins were worse than three.
+
+**Design that follows** (`focus/steering_player.py`): the teacher names what the
+player controls, the goal and the threat; d1 only locates them; code moves toward or
+away. This is the reflex-player plus strategist split, with the arithmetic moved out
+of the model. The open 4B teacher was too slow to finish the made-up-frame run on a
+T4 and has no spatial score.
