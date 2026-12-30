@@ -226,16 +226,17 @@ def run(name: str, output: Path) -> None:
 
 def build(frames: Path, output: Path) -> None:
     here = Path(__file__).resolve().parent
-    modules = ("locate_probe", "spatial_probe", "player_study", "decision_player", "explorer")
+    modules = ("locate_probe", "spatial_probe", "player_study", "decision_player", "steering_player", "explorer")
     files = {f"{n}.py": here / f"{n}.py" for n in (*modules, "public_games", "study")}
     files |= {f"frames/{p.name}": p for p in sorted(frames.iterdir())}
     encoded = {k: base64.b64encode(p.read_bytes()).decode("ascii") for k, p in files.items()}
-    script = TEMPLATE.replace("{files}", json.dumps(encoded, indent=1))
-    script = script.replace("{models}", repr(MODELS)).replace("spatial_probe.py", "locate_probe.py")
-    script = script.replace(
+    # edit the launcher before the files go in: their names must not change
+    script = TEMPLATE.replace("spatial_probe.py", "locate_probe.py").replace(
         "    (root / name).write_bytes",
         "    (root / name).parent.mkdir(exist_ok=True)\n    (root / name).write_bytes",
     )
+    script = script.replace("{files}", json.dumps(encoded, indent=1))
+    script = script.replace("{models}", repr(MODELS))
     output.mkdir(parents=True, exist_ok=True)
     (output / "kernel.py").write_text(script)
     metadata = KERNEL | {"id": "cbarkinozer/gga-locate-probe", "title": "GGA Locate Probe"}
