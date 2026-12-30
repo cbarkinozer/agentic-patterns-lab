@@ -226,7 +226,7 @@ def run(name: str, output: Path) -> None:
 
 def build(frames: Path, output: Path) -> None:
     here = Path(__file__).resolve().parent
-    modules = ("locate_probe", "spatial_probe", "player_study", "decision_player", "steering_player", "explorer")
+    modules = ("locate_probe", "spatial_probe", "player_study", "decision_player", "steering_player", "heldout", "explorer")
     files = {f"{n}.py": here / f"{n}.py" for n in (*modules, "public_games", "study")}
     files |= {f"frames/{p.name}": p for p in sorted(frames.iterdir())}
     encoded = {k: base64.b64encode(p.read_bytes()).decode("ascii") for k, p in files.items()}

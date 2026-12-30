@@ -14,6 +14,7 @@ MODULES = (
     "explorer",
     "decision_player",
     "steering_player",
+    "heldout",
     "spatial_probe",
     "locate_probe",
     "player_study",
@@ -42,6 +43,7 @@ FILES = {files}
 root = Path("/kaggle/working/src")
 root.mkdir(parents=True, exist_ok=True)
 for name, data in FILES.items():
+    (root / name).parent.mkdir(exist_ok=True)
     (root / name).write_bytes(base64.b64decode(data))
 
 
@@ -64,9 +66,17 @@ for arm in {arms}:
 
 
 def build(
-    output: Path, minutes: float, name: str, arms: list[str], paused: bool, seed: int = 0
+    output: Path,
+    minutes: float,
+    name: str,
+    arms: list[str],
+    paused: bool,
+    seed: int = 0,
+    held: bool = False,
 ) -> None:
     files = {f"{name}.py": (HERE / f"{name}.py").read_bytes() for name in MODULES}
+    for path in sorted((HERE / "heldout_games").iterdir()):
+        files[f"heldout_games/{path.name}"] = path.read_bytes()
     files["human_names.json"] = (HERE / "human_names.json").read_bytes()
     files["cavebots_scene.py"] = solver_sources()["cavebots"].encode()
     encoded = {name: base64.b64encode(data).decode("ascii") for name, data in files.items()}
@@ -74,6 +84,7 @@ def build(
     kernel = TEMPLATE.replace("{files}", json.dumps(encoded, indent=1))
     kernel = kernel.replace("{arms}", repr(tuple(arms)))
     extra = ["--seed", str(seed), *(["--paused"] if paused else [])]
+    extra += ["--heldout"] if held else []
     kernel = kernel.replace("{extra}", repr(extra))
     (output / "kernel.py").write_text(kernel.replace("{minutes}", str(minutes)))
     metadata = KERNEL | {"id": f"cbarkinozer/gga-{name}", "title": f"GGA {name.replace('-', ' ').title()}"}
@@ -88,8 +99,9 @@ def main() -> None:
     parser.add_argument("--arms", nargs="+", default=["explorer", "reflex", "d1"])
     parser.add_argument("--paused", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--heldout", action="store_true")
     args = parser.parse_args()
-    build(args.output, args.minutes, args.name, args.arms, args.paused, args.seed)
+    build(args.output, args.minutes, args.name, args.arms, args.paused, args.seed, args.heldout)
 
 
 if __name__ == "__main__":

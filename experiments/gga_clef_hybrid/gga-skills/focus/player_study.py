@@ -20,6 +20,7 @@ from PIL import Image
 
 from decision_player import Advise, Ask, DecisionPlayer, Record, questions
 from explorer import Explorer, profile
+import heldout
 import locate_probe
 import public_games
 from steering_player import Find, SteeringPlayer
@@ -119,7 +120,8 @@ def locator(ask: Ask) -> Find:
 
 
 def human_teacher(game_id: str) -> Advise:
-    reply = json.loads(Path(__file__).with_name("human_names.json").read_text())[game_id]
+    public = json.loads(Path(__file__).with_name("human_names.json").read_text())
+    reply = (public | heldout.HUMAN_NAMES)[game_id]
     return lambda state, image: reply
 
 
@@ -182,8 +184,12 @@ def tracer(folder: Path, arm: str, game_id: str) -> Record:
     return record
 
 
-def run(arm: str, harness: Path, output: Path, minutes: float, seed: int, paused: bool) -> None:
+def run(
+    arm: str, harness: Path, output: Path, minutes: float, seed: int, paused: bool, held: bool
+) -> None:
     package = output / "solver-source"
+    if held:
+        harness = heldout.install(harness, output)
     sys.path[:0] = [str(harness), str(package)]
     os.environ["GGA_HEADLESS"] = "1"
     os.environ.pop("GGA_BASELINE_SEED", None)
@@ -191,7 +197,10 @@ def run(arm: str, harness: Path, output: Path, minutes: float, seed: int, paused
 
     browser.CHROMIUM_ARGS.append("--use-angle=swiftshader")  # the GPU is the model's
     study.install_public_score_reader(output / "reader-helper")
-    public_games.install_readers()
+    if held:
+        heldout.register_readers(harness)
+    else:
+        public_games.install_readers()
     if paused:
         pause_while_deciding()
     ask, advise, name, find = None, None, None, None
@@ -206,7 +215,7 @@ def run(arm: str, harness: Path, output: Path, minutes: float, seed: int, paused
         if not arm.endswith("-human"):
             name = load_teacher(NAMER)
             print("TEACHER", name("A game.", Image.new("RGB", (1280, 800))), flush=True)
-    for game_id in public_games.GAMES:
+    for game_id in heldout.GAMES if held else public_games.GAMES:
         folder = output / f"{game_id}-{arm}-s{seed}"
         folder.mkdir(exist_ok=True)
         if ask is None:
@@ -243,6 +252,7 @@ def main() -> None:
     parser.add_argument("--minutes", type=float, default=3)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--paused", action="store_true")
+    parser.add_argument("--heldout", action="store_true", help="the held-out games")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     package = args.output / "solver-source" / "solvers"
@@ -253,7 +263,7 @@ def main() -> None:
     (package / "cavebots.py").write_text(
         source.read_text() if source.exists() else public_games.solver_sources()["cavebots"]
     )
-    run(args.arm, args.harness, args.output, args.minutes, args.seed, args.paused)
+    run(args.arm, args.harness, args.output, args.minutes, args.seed, args.paused, args.heldout)
 
 
 if __name__ == "__main__":
