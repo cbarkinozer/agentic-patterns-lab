@@ -98,7 +98,7 @@ def install_readers():
         gga.readers.READERS[game] = Reader(game=game, hooks=(hook,), note="participant proxy")
 
 
-def episode(game_id, policy, seed, minutes, folder, actor=None):
+def episode(game_id, policy, seed, minutes, folder, actor=None, generic=None, wall_s=None):
     from gga import browser
     from gga.game import Game
     from gga.protocol import EpisodeEnded
@@ -113,8 +113,7 @@ def episode(game_id, policy, seed, minutes, folder, actor=None):
         if hasattr(solver, "reset_game"):
             solver.reset_game()
     cavebots = importlib.import_module("solvers.cavebots").Solver
-    generic = None
-    if policy in GENERIC:
+    if generic is None and policy in GENERIC:
         explorer = importlib.import_module("explorer")
         player = explorer.Explorer if policy == "explorer" else explorer.RandomPlayer
         generic = player(seed)
@@ -122,7 +121,7 @@ def episode(game_id, policy, seed, minutes, folder, actor=None):
     error = None
     next_frame = 0.0
     try:
-        game.initialize({"minutes": minutes, "wall_s": minutes * 240 + 300})
+        game.initialize({"minutes": minutes, "wall_s": wall_s or minutes * 240 + 300})
         tools = game.tools()
         with (folder / "actions.jsonl").open("w") as log:
             while not game.is_terminal():

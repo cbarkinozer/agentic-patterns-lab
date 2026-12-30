@@ -164,6 +164,20 @@ class Explorer:
         if stalled or self._count % self.period == 1:
             self._still = 0
             return self._probe_menu(brief, frame, size)
+        return self._play(image, info, brief, before, frame, changed)
+
+    def _play(
+        self,
+        image: bytes,
+        info: dict[str, Any],
+        brief: Profile,
+        before: Frame,
+        frame: Frame,
+        changed: float,
+    ) -> Action:
+        """Choose one in-play action. Overridden by model-driven players."""
+        del image  # the heuristics read only the small frame
+        size = (int(info["width"]), int(info["height"]))
         if brief.turn_based and brief.moves:
             return self._turn(brief, frame, changed)
         if brief.aim:
