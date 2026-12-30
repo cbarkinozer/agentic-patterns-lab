@@ -751,3 +751,37 @@ publication. GitHub HTTPS push remains unavailable; commits are local.
 The unchanged notebook solvers clear 0.70 on every public game over full
 10-minute runs (proxy scores; no evidence about unseen games). See
 runs/public_all_2026-12-29/FINDINGS.md.
+
+## 30 Dec 2026: generalisation track (observations so far)
+
+Goal (user): a player for games it has never seen. Fundamental skills are fine;
+per-game code is not. Intended shape: small fast vision decision model as player,
+slower image/video teacher giving hints (more when stuck), shared ability library.
+The four public games are practice games now: `gga-skills/focus/explorer.py` was
+developed while looking at them, so they are not held-out evidence.
+
+Generic explorer, 10 min, seed 0 (participant score proxies, explorer / random):
+Asteroid Capitalist 0.198 / 0.075; Blarglike 0.003 / 0.003; Cavebots 0.605 /
+0.111 (idle alone 0.157); Off Line 0.029 / 0.035. Seeds 1-2 still running.
+- Observation: menu passing and input coverage help on two games; screen-change
+  heuristics do nothing for goal-directed play (Blarglike, Off Line).
+- Observation (2-min pilot): animated menus defeat "screen stopped changing";
+  a held mouse button never registers as a click.
+
+Vision probe, Kaggle T4, 12 frames, image / blind (commit of this note's parent,
+`gga-skills/focus/runs/vision_probe_2026-12-30`):
+- Reflex-1 (text-trained LoRA on Qwen3.5-0.8B): game kind 12/12 / 3/12, menu vs
+  gameplay 10/12 / 8/12, PLAY button 11/12 / 10/12, 0.25 s per call. It does use
+  images; menus and buttons are barely above the majority answer (8/12, 10/12).
+- d1-2B: 11/12 / 3/12, 12/12 / 4/12, 12/12 / 2/12, 0.95 s per call. The earlier
+  live study measured ~43 ms; the difference is unexplained.
+- GameScaling-0.8B-S3: ~6 s per action, no-op on all 8 frames. `causal_conv1d`
+  was missing and the prompt may be wrong, so it is not ruled out.
+
+Conclusion: reading a screenshot is not the blocker for either decision model.
+Whether they can play is untested.
+Next hypothesis (H-player): with the same generic skills, a decision model that
+chooses skill/direction/target from the screenshot beats the model-free explorer;
+teacher hints add more, mostly when stuck. Record failure types: never passes the
+menu, does not find what it controls, ignores goal/hazards, reacts too late,
+repeats when stuck, ignores the hint.
