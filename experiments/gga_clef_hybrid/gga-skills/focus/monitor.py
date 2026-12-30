@@ -251,6 +251,18 @@ def experiments(work: Path, jobs: list[Json], by_job: dict[str, list[Json]]) -> 
     return listed
 
 
+def minutes_left(results: dict[Any, Json], pending: list[tuple[str, str]]) -> int | None:
+    """Rough time to finish, from the wall time of finished games of the same player."""
+    walls = {k: r["render_stats"]["episode_wall_s"] for k, r in results.items()}
+    if not walls or not pending:
+        return None
+    total = 0.0
+    for arm, _ in pending:
+        same = [w for (other, _), w in walls.items() if other == arm] or list(walls.values())
+        total += sum(same) / len(same)
+    return round(total / 60)
+
+
 def poll(job: str, work: Path, seen: dict[str, Json]) -> Json:
     """Status, finished games and traced decisions of one Kaggle run."""
     label, arms = JOBS[job]
@@ -287,6 +299,7 @@ def poll(job: str, work: Path, seen: dict[str, Json]) -> Json:
         "step": max((t["step"] for t in here), default=None),
         "latest": live[-1] if live else None,
         "done": len(order) - len(pending),
+        "eta_min": minutes_left(kept["results"], pending),
         "total": len(order),
         "results": list(kept["results"].values()),
         "traces": traces,
@@ -309,6 +322,7 @@ def main() -> None:
             traces |= job.pop("traces")
         data = {
             "updated": time.strftime("%H:%M:%S"),
+            "epoch": int(time.time()),
             "jobs": jobs,
             "experiments": experiments(work, jobs, by_job),
             "traces": {k: v for k, v in (traces | older).items() if v},

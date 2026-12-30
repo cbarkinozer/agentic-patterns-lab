@@ -20,6 +20,7 @@ nav button.on{background:var(--ink);color:#fff}
 .chart{display:grid;grid-template-columns:150px 1fr 60px;gap:3px 8px;align-items:center;margin-bottom:10px}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;background:var(--line)}
 .tag.RUNNING{background:var(--yellow)}.tag.COMPLETE{background:#d5f2dc}.tag.ERROR{background:#ffd8d5}
+.warn{background:#ffd8d5;border-radius:8px;padding:8px 12px;margin-top:8px}
 .verdict{border-left:4px solid var(--blue);padding:4px 10px;background:#eef3ff}
 .step{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
 .shot{position:relative}.shot img{width:100%;border-radius:8px;display:block}
@@ -31,6 +32,7 @@ pre{white-space:pre-wrap;font-size:12px;margin:6px 0 0}
 </style>
 <h1>Can a small model play games it has never seen?</h1>
 <div class="mute" id="stamp"></div>
+<div id="stale"></div>
 <nav id="tabs"></nav>
 <main id="view"></main>
 <script>
@@ -85,7 +87,7 @@ function now(view) {
     const card = $("div", {className: "card"},
       $("h3", {}, j.label + " ", $("span", {className: "tag " + j.status}, j.status.toLowerCase())),
       $("div", {}, j.arm ? `Now: ${j.arm} playing ${j.game}` + (j.step ? ` (decision ${j.step} of about 900)` : "") : "Waiting to start, or installing and loading models."),
-      $("div", {className: "mute"}, `${j.done} of ${j.total} games finished`),
+      $("div", {className: "mute"}, `${j.done} of ${j.total} games finished` + (j.eta_min ? `, about ${j.eta_min} min left (rough)` : j.status === "RUNNING" ? ", time estimate after the first game" : "")),
       $("div", {className: "bar", style: "margin:6px 0 12px"}, $("i", {style: `width:${100 * j.done / j.total}%`})),
       pipeline(j.arm ? j : null));
     view.append(card);
@@ -120,13 +122,25 @@ function trace(view) {
   for (const k of keys) pick.append($("option", {value: k, selected: k === state.run}, k));
   const steps = D.traces[state.run];
   let i = Math.min(+state.i || 0, steps.length - 1);
+  const mix = {};
+  for (const s of steps) for (const a of s.answers || []) {
+    mix[a.question] = mix[a.question] || {};
+    mix[a.question][a.chosen] = (mix[a.question][a.chosen] || 0) + 1;
+  }
+  const summary = $("div", {className: "card"}, $("h3", {}, "Do the answers change with the screen?"));
+  for (const [question, counts] of Object.entries(mix)) {
+    const [top, n] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    summary.append($("div", {}, `${question}: "${top}" in ${Math.round(100 * n / total)}% of ${total} sampled decisions`));
+  }
+  if (!Object.keys(mix).length) summary.append($("div", {className: "mute"}, "This run did not record the model's answers, only screenshots and actions."));
   const holder = $("div"), label = $("span", {className: "mute"});
   const show = () => { state.i = i; remember(); holder.replaceChildren(stepCard(steps[i])); label.textContent = ` sample ${i + 1} of ${steps.length}`; slider.value = i; };
   const slider = $("input", {type: "range", min: 0, max: steps.length - 1, value: i, style: "width:45%;vertical-align:middle", oninput: e => { i = +e.target.value; show(); }});
   view.append($("div", {className: "card"}, pick,
     $("button", {onclick: () => { i = Math.max(0, i - 1); show(); }}, "◀"), " ",
     $("button", {onclick: () => { i = Math.min(steps.length - 1, i + 1); show(); }}, "▶"), " ", slider, label,
-    $("div", {className: "mute"}, "Screenshot = what was seen before the action. Red circle = where it clicked or aimed.")), holder);
+    $("div", {className: "mute"}, "Screenshot = what was seen before the action. Red circle = where it clicked or aimed. These are samples, not every step; menu-skill presses by the model players are not traced.")), summary, holder);
   show();
 }
 
@@ -141,6 +155,8 @@ function render() {
 }
 document.getElementById("stamp").textContent = `Data from ${D.updated}. Scores are our own stand-ins; 1.0 is the reference level.`;
 render();
+if (Date.now() / 1000 - D.epoch > 300 && D.jobs.some(j => j.status === "RUNNING" || j.status === "QUEUED"))
+  document.getElementById("stale").replaceChildren($("div", {className: "warn"}, "This data is more than 5 minutes old: the updater has probably stopped."));
 // Reload only on the live tab, so reading a trace is never interrupted.
 setInterval(() => { if (state.tab === "now") location.reload(); }, 60000);
 </script>
