@@ -791,3 +791,11 @@ score, explorer / random): Asteroid Capitalist 0.199 / 0.078; Cavebots 0.670 /
 0.213 (idle 0.157, one run); Blarglike 0.003 / 0.003; Off Line 0.036 / 0.032.
 Conclusion: menu passing plus input coverage is worth something on two of four
 practice games; on the other two the heuristics are no better than random.
+
+User hypothesis (30 Dec): once the system works, its ceiling is the strategist's
+strategy ability, bounded by spatial reasoning. Frontier models show the limit
+(user names GPT-6.3 Astra; spatial lead not verified) but the system should be
+optimised with open models. Jev (closed, hosted) is a possible decision arm.
+Test: same player and seeds with no hint / open teacher / frontier teacher /
+human hints, plus a labelled spatial question set on screenshots (where am I,
+where is the hazard, which way to the goal).
