@@ -108,8 +108,8 @@ function now(view) {
     const best = Math.max(...scores.map(v => v || 0));
     table.append($("tr", {}, $("td", {}, game), ...scores.map(v => $("td", {style: v && v === best ? "font-weight:700" : ""}, v === null ? "–" : v.toFixed(3)))));
   }
-  view.append($("div", {className: "card"}, $("h3", {}, "Last finished result: models as players, real timing"), table,
-    $("p", {className: "verdict"}, "Models did not beat the explorer, but the game kept running while they thought. The runs above repeat this with the game waiting.")));
+  view.append($("div", {className: "card"}, $("h3", {}, "Latest result: models with the game waiting (explorer: real timing)"), table,
+    $("p", {className: "verdict"}, "Even with the game waiting, the models mostly do not beat the explorer, and their direction answers hardly follow the screen. One 3-minute seed each.")));
 }
 
 function results(view) {

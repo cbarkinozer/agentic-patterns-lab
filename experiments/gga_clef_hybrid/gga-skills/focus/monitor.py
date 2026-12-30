@@ -58,7 +58,7 @@ def gpu_hours_left() -> str:
 
 def last_scores(results: list[Json]) -> Json:
     """The newest finished model comparison, for the first tab."""
-    arms = ("explorer", "reflex", "d1")
+    arms = ("explorer", "reflex", "reflex-hint", "d1", "d1-hint")
     rows = [[g, *(mean_score(results, a, g) for a in arms)] for g in GAMES]
     return {"players": arms, "rows": rows}
 
@@ -241,11 +241,23 @@ def experiments(work: Path, jobs: list[Json], by_job: dict[str, list[Json]]) -> 
             "explorer's 899), and the models repeated the same answers. Rerun as 4.",
         },
     ]
-    for job, (name, question) in zip(
+    for job, (name, question, conclusion) in zip(
         jobs,
         (
-            ("4. Models as players, game waits", "Ignoring speed, are the models' choices good?"),
-            ("5. Teacher hints", "Do hints from Qwen3.5-4B make the player better?"),
+            (
+                "4. Models as players, game waits",
+                "Ignoring speed, are the models' choices good?",
+                "Mostly no. Speed matters (Reflex on Asteroid went from 0.047 to 0.132), but the "
+                "answers hardly follow the screen: Reflex always says right and up, d1 mostly "
+                "says stay. On Cavebots Reflex was trapped on the Defeat screen by the old "
+                "button finder.",
+            ),
+            (
+                "5. Teacher hints",
+                "Do hints from Qwen3.5-4B make the player better?",
+                "No evidence. Over 8 pairs the change ran from -0.150 to +0.036, one seed each. "
+                "Hints do change some answers, but several hints describe the screen wrongly.",
+            ),
         ),
         strict=True,
     ):
@@ -259,9 +271,9 @@ def experiments(work: Path, jobs: list[Json], by_job: dict[str, list[Json]]) -> 
                 "question": question,
                 "setup": "3-minute games, seed 0, the game pauses for each decision.",
                 "charts": score_charts([*base, *results], arms),
-                "conclusion": "No conclusion yet: the run has not finished."
-                if job["status"] not in FINAL
-                else "Finished; written conclusion pending.",
+                "conclusion": conclusion
+                if job["status"] == "COMPLETE"
+                else "No conclusion yet: the run has not finished.",
             }
         )
     return listed
@@ -336,12 +348,15 @@ def main() -> None:
         traces: dict[str, list[Json]] = {}
         for job in jobs:
             traces |= job.pop("traces")
+        first = saved_results(work / "player-out")
+        paused = [r for results in by_job.values() for r in results]
+        explorer = [r for r in first if r["policy"] == "explorer"]
         data = {
             "updated": time.strftime("%H:%M:%S"),
             "epoch": int(time.time()),
             "jobs": jobs,
             "gpu_left": gpu_hours_left(),
-            "last": last_scores(saved_results(work / "player-out")),
+            "last": last_scores([*explorer, *paused]),
             "experiments": experiments(work, jobs, by_job),
             "traces": {k: v for k, v in (traces | older).items() if v},
         }

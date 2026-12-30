@@ -843,3 +843,28 @@ Asteroid 0.199±0.004 then 0.191±0.011; Cavebots 0.670±0.070 then 0.794±0.187
 (0.755, 0.630, 0.998). **No significant score change either way** with 3 seeds.
 Not checked: whether these runs ever met a Defeat screen. The Kaggle player runs
 of 30 Dec were pushed before this change.
+
+## Models as players with the game waiting, and teacher hints (30 Dec 2026)
+
+3 min, seed 0, 899 decisions each, no errors. Explorer column is its real-timing
+run (it is fast enough for pausing not to matter).
+
+| game | explorer | reflex | reflex-hint | d1 | d1-hint |
+|---|---|---|---|---|---|
+| Asteroid | 0.170 | 0.132 | 0.144 | 0.170 | 0.123 |
+| Blarglike | 0.003 | 0.000 | 0.002 | 0.000 | 0.001 |
+| Cavebots | 0.291 | 0.137 | 0.137 | 0.182 | 0.032 |
+| Off Line | 0.018 | 0.032 | 0.068 | 0.050 | 0.058 |
+
+- Waiting helps a lot against real timing (Reflex Asteroid 0.047 to 0.132), so
+  latency is one limit. It is not the only one.
+- **Directions do not follow the screen.** Reflex: horizontal "right" and
+  vertical "up" in 97-100% of decisions on Asteroid and Cavebots. d1: vertical
+  "stay" 97-100%, horizontal mostly "stay". `target` does change between frames.
+- **Hints show no gain** (8 pairs, -0.150 to +0.036, one seed). Hints change
+  answers (Reflex Blarglike "down" 100% to "up" 51%), and several misread the screen.
+- Both Reflex Cavebots runs ended trapped on "Defeat! / OK" (old button finder,
+  0 tiles excavated), identical score 0.137.
+- Not established: whether the models cannot see positions, or the questions are
+  badly put (one frame, no history, never told which object is "you"). Next test:
+  synthetic frames where only an object's position changes.
