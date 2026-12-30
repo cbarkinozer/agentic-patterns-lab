@@ -2,12 +2,11 @@
 
 Every arm shares the explorer's skills; only the in-play choices differ. Runs on
 a Kaggle GPU (model arms) from the single file build_player_study.py packs.
-The harness runs in lockstep, so a slow model loses no game time: scores
-compare decision quality, not reaction speed.
+The game never waits for the player: a slow model loses game time, as it
+would in the real setting. (Runs before 31 Dec 2026 also had a paused mode.)
 """
 
 import argparse
-import asyncio
 import base64
 import io
 import json
@@ -45,7 +44,6 @@ COACH = (
 )
 WALL_S = 3600
 FIND = "zoom"  # how the steering arms locate a named thing: see locate_probe
-PAUSED_WALL_S = 4 * 3600  # waiting for a model is not game time
 
 
 def load_reflex() -> Ask:
@@ -139,28 +137,6 @@ def preflight(ask: Ask) -> None:
             raise ValueError(f"unexpected answer for {name}: {answers[name]}")
 
 
-def pause_while_deciding() -> None:
-    """Hold the game at each grid point until the reply to the last frame arrives.
-
-    Not the official timing: it separates decision quality from model speed.
-    """
-    import gga.game
-    from gga.game import Game
-
-    reach = Game._at_point
-
-    async def patient(game, point):
-        # nothing to wait for until the first observation exists
-        while (game._handed >= 0 or game._published) and not (game._queued or game._stopped):
-            await asyncio.sleep(0.005)
-        return await reach(game, point)
-
-    Game._at_point = patient
-    # A reply counts as received when its observation was handed out: it takes
-    # effect at the very next grid point.
-    gga.game.counted_frame = lambda run, handed, latency, fps: run if handed is None else handed
-
-
 def tracer(folder: Path, arm: str, game_id: str) -> Record:
     """Keep every decision in trace.jsonl; keep and stream a sample of screenshots."""
     (folder / "trace").mkdir(exist_ok=True)
@@ -186,9 +162,7 @@ def tracer(folder: Path, arm: str, game_id: str) -> Record:
     return record
 
 
-def run(
-    arm: str, harness: Path, output: Path, minutes: float, seed: int, paused: bool, held: int
-) -> None:
+def run(arm: str, harness: Path, output: Path, minutes: float, seed: int, held: int) -> None:
     package = output / "solver-source"
     if held:
         harness = heldout.install(harness, output)
@@ -203,8 +177,6 @@ def run(
         heldout.register_readers(harness)
     else:
         public_games.install_readers()
-    if paused:
-        pause_while_deciding()
     ask, advise, name, find = None, None, None, None
     if arm != "explorer":
         ask = load_reflex() if arm.startswith("reflex") else load_d1()
@@ -230,7 +202,7 @@ def run(
         if isinstance(player, (DecisionPlayer, SteeringPlayer)):
             player.record = tracer(folder, arm, game_id)
         result = public_games.episode(
-            game_id, arm, seed, minutes, folder, generic=player, wall_s=PAUSED_WALL_S if paused else WALL_S
+            game_id, arm, seed, minutes, folder, generic=player, wall_s=WALL_S
         )
         if isinstance(player, SteeringPlayer):
             result["teacher_replies"] = player.replies[:6]
@@ -242,7 +214,6 @@ def run(
             result["hint_count"] = len(player.hints)
             result["hint_samples"] = player.hints[1::8][:4]
         (folder / "result.json").write_text(json.dumps(result, indent=2))
-        result["paused"] = paused
         print("RESULT", json.dumps(result), flush=True)
 
 
@@ -253,7 +224,6 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--minutes", type=float, default=3)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--paused", action="store_true")
     parser.add_argument("--heldout", type=int, choices=(0, 1, 2), default=0, help="held-out set")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -265,7 +235,7 @@ def main() -> None:
     (package / "cavebots.py").write_text(
         source.read_text() if source.exists() else public_games.solver_sources()["cavebots"]
     )
-    run(args.arm, args.harness, args.output, args.minutes, args.seed, args.paused, args.heldout)
+    run(args.arm, args.harness, args.output, args.minutes, args.seed, args.heldout)
 
 
 if __name__ == "__main__":

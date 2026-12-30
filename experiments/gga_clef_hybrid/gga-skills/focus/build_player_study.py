@@ -71,7 +71,6 @@ def build(
     minutes: float,
     name: str,
     arms: list[str],
-    paused: bool,
     seed: int = 0,
     held: int = 0,
 ) -> None:
@@ -84,7 +83,7 @@ def build(
     output.mkdir(parents=True, exist_ok=True)
     kernel = TEMPLATE.replace("{files}", json.dumps(encoded, indent=1))
     kernel = kernel.replace("{arms}", repr(tuple(arms)))
-    extra = ["--seed", str(seed), *(["--paused"] if paused else [])]
+    extra = ["--seed", str(seed)]
     extra += ["--heldout", str(held)] if held else []
     kernel = kernel.replace("{extra}", repr(extra))
     (output / "kernel.py").write_text(kernel.replace("{minutes}", str(minutes)))
@@ -98,11 +97,10 @@ def main() -> None:
     parser.add_argument("--minutes", type=float, default=3)
     parser.add_argument("--name", default="player-study")
     parser.add_argument("--arms", nargs="+", default=["explorer", "reflex", "d1"])
-    parser.add_argument("--paused", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--heldout", type=int, choices=(0, 1, 2), default=0)
     args = parser.parse_args()
-    build(args.output, args.minutes, args.name, args.arms, args.paused, args.seed, args.heldout)
+    build(args.output, args.minutes, args.name, args.arms, args.seed, args.heldout)
 
 
 if __name__ == "__main__":
