@@ -785,3 +785,9 @@ chooses skill/direction/target from the screenshot beats the model-free explorer
 teacher hints add more, mostly when stuck. Record failure types: never passes the
 menu, does not find what it controls, ignores goal/hazards, reacts too late,
 repeats when stuck, ignores the hint.
+
+Generic explorer, final 10-min batch, seeds 0-2, 24 runs, no errors (mean proxy
+score, explorer / random): Asteroid Capitalist 0.199 / 0.078; Cavebots 0.670 /
+0.213 (idle 0.157, one run); Blarglike 0.003 / 0.003; Off Line 0.036 / 0.032.
+Conclusion: menu passing plus input coverage is worth something on two of four
+practice games; on the other two the heuristics are no better than random.
