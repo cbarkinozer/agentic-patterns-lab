@@ -47,12 +47,41 @@ GAMES: dict[str, tuple[str, str, str]] = {
         "Press any key to begin; use the arrow keys for one grid step per press.",
     ),
 }
+# Set 2, added after steering v2 was frozen (commit 702c0a0): the results on set 1
+# prompted v2's changes, so set 1 is a development set for it.
+SET2: dict[str, tuple[str, str, str]] = {
+    "fish_feast": (
+        "Fish Feast",
+        "Eat the small fish and keep away from the big one. Score is the fish eaten.",
+        "Press Space to start, and again after being eaten. Swim with WASD.",
+    ),
+    "mole_patch": (
+        "Mole Patch",
+        "Hit the mole before it hides; six misses end the run. Score is moles hit.",
+        "Click PLAY, then click the mole with the mouse.",
+    ),
+    "apple_catch": (
+        "Apple Catch",
+        "Catch the falling apples and let the bombs drop. Score is apples caught.",
+        "Press Enter to play. Use the left and right arrow keys.",
+    ),
+    "star_floor": (
+        "Star Floor",
+        "A turn-based floor: step onto the stars and stay off the lava. Score is stars taken.",
+        "Press any key to begin; use WASD for one tile per press.",
+    ),
+}
+ALL = GAMES | SET2
 # what a person watching would name, for the human-teacher diagnostic only
 HUMAN_NAMES = {
     "gem_run": "you: the white square\ngoal: the yellow diamond\navoid: a red circle",
     "balloon_pop": "goal: a balloon",
     "rock_rain": "you: the blue square\navoid: the lowest grey rock",
     "step_maze": "you: the orange circle\ngoal: the light blue square",
+    "fish_feast": "you: the yellow fish\ngoal: a small green fish\navoid: the big purple fish",
+    "mole_patch": "goal: the brown mole",
+    "apple_catch": "you: the brown basket\ngoal: a red apple\navoid: a black bomb",
+    "star_floor": "you: the white circle\ngoal: the yellow star\navoid: a red square",
 }
 READER = (
     "const h=globalThis.__h; if(!h) return {state:'loading',value:0};"
@@ -66,7 +95,7 @@ def install(harness: Path, output: Path) -> Path:
     shutil.rmtree(root, ignore_errors=True)
     shutil.copytree(harness / "gga", root / "gga")
     rows = {}
-    for game_id, (title, description, controls) in GAMES.items():
+    for game_id, (title, description, controls) in ALL.items():
         folder = root / "assets" / game_id
         folder.mkdir(parents=True)
         (folder / "index.html").write_text(PAGE)
@@ -89,7 +118,7 @@ def register_readers(root: Path) -> None:
     import gga.readers
     from gga.state import Hook, Reader, reader_js
 
-    for game_id in GAMES:
+    for game_id in ALL:
         path = f"{game_id}/game.js"
         digest = hashlib.sha256((root / "assets" / path).read_bytes()).hexdigest()
         hook = Hook(path=path, sha256=digest, append=reader_js(READER))
@@ -101,7 +130,7 @@ def main() -> None:
     parser.add_argument("--harness", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--policy", choices=("explorer", "random"), required=True)
-    parser.add_argument("--games", nargs="+", choices=GAMES, default=list(GAMES))
+    parser.add_argument("--games", nargs="+", choices=ALL, default=list(SET2))
     parser.add_argument("--minutes", type=float, default=3)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
     args = parser.parse_args()

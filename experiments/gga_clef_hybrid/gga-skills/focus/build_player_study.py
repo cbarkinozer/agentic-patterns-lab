@@ -73,7 +73,7 @@ def build(
     arms: list[str],
     paused: bool,
     seed: int = 0,
-    held: bool = False,
+    held: int = 0,
 ) -> None:
     files = {f"{name}.py": (HERE / f"{name}.py").read_bytes() for name in MODULES}
     for path in sorted((HERE / "heldout_games").iterdir()):
@@ -85,7 +85,7 @@ def build(
     kernel = TEMPLATE.replace("{files}", json.dumps(encoded, indent=1))
     kernel = kernel.replace("{arms}", repr(tuple(arms)))
     extra = ["--seed", str(seed), *(["--paused"] if paused else [])]
-    extra += ["--heldout"] if held else []
+    extra += ["--heldout", str(held)] if held else []
     kernel = kernel.replace("{extra}", repr(extra))
     (output / "kernel.py").write_text(kernel.replace("{minutes}", str(minutes)))
     metadata = KERNEL | {"id": f"cbarkinozer/gga-{name}", "title": f"GGA {name.replace('-', ' ').title()}"}
@@ -100,7 +100,7 @@ def main() -> None:
     parser.add_argument("--arms", nargs="+", default=["explorer", "reflex", "d1"])
     parser.add_argument("--paused", action="store_true")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--heldout", action="store_true")
+    parser.add_argument("--heldout", type=int, choices=(0, 1, 2), default=0)
     args = parser.parse_args()
     build(args.output, args.minutes, args.name, args.arms, args.paused, args.seed, args.heldout)
 

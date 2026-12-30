@@ -187,7 +187,7 @@ def tracer(folder: Path, arm: str, game_id: str) -> Record:
 
 
 def run(
-    arm: str, harness: Path, output: Path, minutes: float, seed: int, paused: bool, held: bool
+    arm: str, harness: Path, output: Path, minutes: float, seed: int, paused: bool, held: int
 ) -> None:
     package = output / "solver-source"
     if held:
@@ -217,7 +217,7 @@ def run(
         if not arm.endswith("-human"):
             name = load_teacher(NAMER)
             print("TEACHER", name("A game.", Image.new("RGB", (1280, 800))), flush=True)
-    for game_id in heldout.GAMES if held else public_games.GAMES:
+    for game_id in (public_games.GAMES, heldout.GAMES, heldout.SET2)[held]:
         folder = output / f"{game_id}-{arm}-s{seed}"
         folder.mkdir(exist_ok=True)
         if ask is None:
@@ -254,7 +254,7 @@ def main() -> None:
     parser.add_argument("--minutes", type=float, default=3)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--paused", action="store_true")
-    parser.add_argument("--heldout", action="store_true", help="the held-out games")
+    parser.add_argument("--heldout", type=int, choices=(0, 1, 2), default=0, help="held-out set")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     package = args.output / "solver-source" / "solvers"
