@@ -16,12 +16,13 @@ from typing import Any
 
 from PIL import Image
 
-from decision_player import MODEL_SIDE, Record, questions, state_text
+from decision_player import Record, questions, state_text
 from explorer import Action, Explorer, Frame, Profile
 
 ROLES = ("you", "goal", "avoid")
 NEAR = 0.2  # a threat this close (fraction of the screen) is fled first
 DEAD = 0.05  # no movement along an axis this well lined up
+SIDE = 512  # longest screenshot side: faster than 768 and located as well
 
 Point = tuple[float, float]
 Ask = Callable[[str, dict[str, dict[str, Any]], Image.Image], dict[str, dict[str, Any]]]
@@ -84,7 +85,7 @@ class SteeringPlayer(Explorer):
     ) -> Action:
         size = (int(info["width"]), int(info["height"]))
         picture = Image.open(io.BytesIO(image)).convert("RGB")
-        picture.thumbnail((MODEL_SIDE, MODEL_SIDE))
+        picture.thumbnail((SIDE, SIDE))
         state = state_text(info)
         screen = {"screen": questions(brief)["screen"]}
         kind = str(self.ask(state, screen, picture)["screen"]["choice"])

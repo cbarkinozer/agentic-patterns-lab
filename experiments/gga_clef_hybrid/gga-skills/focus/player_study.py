@@ -34,7 +34,8 @@ NAMER = (
     "Look at this game screen. Name three things by how they look (colour and shape), "
     "as they appear now. Reply with exactly three lines:\n"
     "you: what the player controls\ngoal: what to move to or click\n"
-    "avoid: what to keep away from or shoot\nWrite none when there is no such thing."
+    "avoid: what to keep away from or shoot\n"
+    "The three must be different things. Write none when there is no such thing."
 )
 TEACHER = "Qwen/Qwen3.5-4B"
 COACH = (
@@ -68,7 +69,8 @@ def load_d1() -> Ask:
     from transformers import AutoModel
 
     model = AutoModel.from_pretrained(
-        "LiquidAI/d1-2B", revision=D1_REVISION, trust_remote_code=True, dtype=torch.bfloat16
+        # T4 has no native bfloat16: float16 ran 5x faster and located as well
+        "LiquidAI/d1-2B", revision=D1_REVISION, trust_remote_code=True, dtype=torch.float16
     )
     model = model.to("cuda").eval()
 
@@ -85,7 +87,7 @@ def load_teacher(prompt: str = COACH) -> Advise:
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
     processor = AutoProcessor.from_pretrained(TEACHER)
-    model = AutoModelForImageTextToText.from_pretrained(TEACHER, dtype=torch.bfloat16)
+    model = AutoModelForImageTextToText.from_pretrained(TEACHER, dtype=torch.float16)
     model = model.to("cuda:1").eval()
 
     def advise(state, image):
