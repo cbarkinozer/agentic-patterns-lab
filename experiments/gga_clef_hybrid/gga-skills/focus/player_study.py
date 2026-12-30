@@ -15,13 +15,19 @@ import time
 
 from PIL import Image
 
-from decision_player import Ask, DecisionPlayer, questions
+from decision_player import Advise, Ask, DecisionPlayer, questions
 from explorer import Explorer, profile
 import public_games
 import study
 
 D1_REVISION = "8d1a2371d74692795ed438fef5c425f2978c80f0"
-ARMS = ("explorer", "reflex", "d1")
+ARMS = ("explorer", "reflex", "d1", "reflex-hint", "d1-hint")
+TEACHER = "Qwen/Qwen3.5-4B"
+COACH = (
+    "You coach a fast player who sees the same screen but cannot plan. In at most two "
+    "short sentences say which object it controls, what to do next and what to avoid. "
+    "Use screen directions."
+)
 WALL_S = 3600
 
 
@@ -57,6 +63,36 @@ def load_d1() -> Ask:
     return ask
 
 
+def load_teacher() -> Advise:
+    """An open vision-language model on the second GPU."""
+    import torch
+    from transformers import AutoModelForImageTextToText, AutoProcessor
+
+    processor = AutoProcessor.from_pretrained(TEACHER)
+    model = AutoModelForImageTextToText.from_pretrained(TEACHER, dtype=torch.bfloat16)
+    model = model.to("cuda:1").eval()
+
+    def advise(state, image):
+        content = [
+            {"type": "image", "image": image},
+            {"type": "text", "text": f"{COACH} {state}"},
+        ]
+        inputs = processor.apply_chat_template(
+            [{"role": "user", "content": content}],
+            add_generation_prompt=True,
+            enable_thinking=False,
+            tokenize=True,
+            return_dict=True,
+            return_tensors="pt",
+        ).to(model.device)
+        with torch.inference_mode():
+            output = model.generate(**inputs, max_new_tokens=80, do_sample=False)
+        new = output[0][inputs["input_ids"].shape[1] :]
+        return processor.tokenizer.decode(new, skip_special_tokens=True).strip()
+
+    return advise
+
+
 def preflight(ask: Ask) -> None:
     """Fail before any game time if the model cannot answer the widest question set."""
     brief = profile("Build.", "Arrow keys move. Click to place. Press B to build.")
@@ -79,20 +115,26 @@ def run(arm: str, harness: Path, output: Path, minutes: float, seed: int) -> Non
     browser.CHROMIUM_ARGS.append("--use-angle=swiftshader")  # the GPU is the model's
     study.install_public_score_reader(output / "reader-helper")
     public_games.install_readers()
-    ask = None
+    ask, advise = None, None
     if arm != "explorer":
-        ask = load_reflex() if arm == "reflex" else load_d1()
+        ask = load_reflex() if arm.startswith("reflex") else load_d1()
         preflight(ask)
+    if arm.endswith("-hint"):
+        advise = load_teacher()
+        print("TEACHER", advise("A game.", Image.new("RGB", (1280, 800))), flush=True)
     for game_id in public_games.GAMES:
         folder = output / f"{game_id}-{arm}-s{seed}"
         folder.mkdir(exist_ok=True)
-        player = Explorer(seed) if ask is None else DecisionPlayer(seed, ask=ask)
+        player = Explorer(seed) if ask is None else DecisionPlayer(seed, ask=ask, advise=advise)
         result = public_games.episode(
             game_id, arm, seed, minutes, folder, generic=player, wall_s=WALL_S
         )
         if isinstance(player, DecisionPlayer):
             result["answers"] = player.summary()
             (folder / "answers.json").write_text(json.dumps(player.log))
+            (folder / "hints.json").write_text(json.dumps(player.hints))
+            result["hint_count"] = len(player.hints)
+            result["hint_samples"] = player.hints[1::8][:4]
         (folder / "result.json").write_text(json.dumps(result, indent=2))
         print("RESULT", json.dumps(result), flush=True)
 

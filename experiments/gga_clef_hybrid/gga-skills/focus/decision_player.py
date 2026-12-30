@@ -20,6 +20,7 @@ from explorer import Action, Explorer, Frame, Profile, regions
 
 Questions = dict[str, dict[str, Any]]
 Ask = Callable[[str, Questions, Image.Image], dict[str, dict[str, Any]]]
+Advise = Callable[[str, Image.Image], str]
 
 ROWS = ("top", "middle", "bottom")
 COLUMNS = ("left", "centre", "right")
@@ -69,10 +70,12 @@ def questions(brief: Profile) -> Questions:
     return asked
 
 
-def state_text(info: dict[str, Any]) -> str:
+def state_text(info: dict[str, Any], hint: str = "") -> str:
+    advice = f" Advice from a coach watching the game: {hint}" if hint else ""
     return (
         "You are playing a game you have not seen before. "
         f"Game: {info.get('description', '')} Controls: {info.get('controls', '')}"
+        f"{advice}"
     )
 
 
@@ -80,6 +83,10 @@ def state_text(info: dict[str, Any]) -> str:
 class DecisionPlayer(Explorer):
     ask: Ask = field(kw_only=True)
     log: list[dict[str, str]] = field(default_factory=list[dict[str, str]])
+    advise: Advise | None = None  # a slower teacher; its hint joins the state
+    every: int = 25  # decisions between hints while the screen keeps changing
+    hints: list[str] = field(default_factory=list[str])
+    _since: int = 0
 
     def _play(
         self,
@@ -90,15 +97,27 @@ class DecisionPlayer(Explorer):
         frame: Frame,
         changed: float,
     ) -> Action:
-        del before, changed
+        del before
         size = (int(info["width"]), int(info["height"]))
         picture = Image.open(io.BytesIO(image)).convert("RGB")
-        answers = self.ask(state_text(info), questions(brief), picture)
+        self._coach(info, picture, changed)
+        hint = self.hints[-1] if self.hints else ""
+        answers = self.ask(state_text(info, hint), questions(brief), picture)
         chosen = {name: str(answer["choice"]) for name, answer in answers.items()}
         self.log.append(chosen)
         if chosen["screen"] == "menu":
             return self._probe_menu(brief, frame, size)
         return self._act(brief, frame, size, chosen)
+
+    def _coach(self, info: dict[str, Any], picture: Image.Image, changed: float) -> None:
+        """Ask for a hint at a fixed pace, and sooner when the screen barely moves."""
+        if self.advise is None:
+            return
+        wait = self.every // 5 if changed < 0.15 else self.every
+        if not self.hints or self._since >= wait:
+            self.hints.append(self.advise(state_text(info), picture))
+            self._since = 0
+        self._since += 1
 
     def _act(
         self, brief: Profile, frame: Frame, size: tuple[int, int], chosen: dict[str, str]

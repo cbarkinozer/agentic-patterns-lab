@@ -49,6 +49,19 @@ def test_model_choices_become_inputs() -> None:
     assert player.summary()["horizontal"] == {"left": 1}
 
 
+def test_teacher_hint_reaches_the_model() -> None:
+    states: list[str] = []
+
+    def ask(state: str, asked: Questions, image: Image.Image) -> dict[str, dict[str, Any]]:
+        states.append(state)
+        return scripted(screen="gameplay")(state, asked, image)
+
+    player = DecisionPlayer(ask=ask, advise=lambda state, image: "go left")
+    player.step(frame(10), INFO)
+    player.step(frame(60), INFO)
+    assert states[-1].endswith("go left")
+
+
 def test_menu_verdict_uses_the_shared_menu_skill() -> None:
     player = DecisionPlayer(ask=scripted(screen="menu"))
     player.step(frame(10), INFO)

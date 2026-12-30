@@ -46,7 +46,7 @@ pip("playwright==1.60.0")
 subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"],
                check=True, stdout=subprocess.DEVNULL)
 harness = next(Path("/kaggle/input").rglob("gga/protocol.py")).parents[1]
-for arm in ("explorer", "reflex", "d1"):
+for arm in {arms}:
     code = subprocess.run([sys.executable, str(root / "player_study.py"), arm, "--harness",
                            str(harness), "--output", "/kaggle/working/games", "--minutes",
                            "{minutes}"]).returncode
@@ -54,22 +54,26 @@ for arm in ("explorer", "reflex", "d1"):
 """
 
 
-def build(output: Path, minutes: float) -> None:
+def build(output: Path, minutes: float, name: str, arms: list[str]) -> None:
     files = {f"{name}.py": (HERE / f"{name}.py").read_bytes() for name in MODULES}
     files["cavebots_scene.py"] = solver_sources()["cavebots"].encode()
     encoded = {name: base64.b64encode(data).decode("ascii") for name, data in files.items()}
     output.mkdir(parents=True, exist_ok=True)
     kernel = TEMPLATE.replace("{files}", json.dumps(encoded, indent=1))
+    kernel = kernel.replace("{arms}", repr(tuple(arms)))
     (output / "kernel.py").write_text(kernel.replace("{minutes}", str(minutes)))
-    (output / "kernel-metadata.json").write_text(json.dumps(KERNEL, indent=2))
+    metadata = KERNEL | {"id": f"cbarkinozer/gga-{name}", "title": f"GGA {name.replace('-', ' ').title()}"}
+    (output / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--minutes", type=float, default=3)
+    parser.add_argument("--name", default="player-study")
+    parser.add_argument("--arms", nargs="+", default=["explorer", "reflex", "d1"])
     args = parser.parse_args()
-    build(args.output, args.minutes)
+    build(args.output, args.minutes, args.name, args.arms)
 
 
 if __name__ == "__main__":
