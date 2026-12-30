@@ -47,6 +47,22 @@ def kaggle(*args: str, seconds: int) -> str:
         return (running.stdout or b"").decode(errors="replace")
 
 
+def gpu_hours_left() -> str:
+    done = subprocess.run([KAGGLE, "quota"], capture_output=True, timeout=60, check=False)
+    for line in done.stdout.decode(errors="replace").splitlines():
+        fields = line.split()
+        if fields and fields[0] == "GPU":
+            return fields[2]
+    return "unknown"
+
+
+def last_scores(results: list[Json]) -> Json:
+    """The newest finished model comparison, for the first tab."""
+    arms = ("explorer", "reflex", "d1")
+    rows = [[g, *(mean_score(results, a, g) for a in arms)] for g in GAMES]
+    return {"players": arms, "rows": rows}
+
+
 def tagged(log: str, tag: str) -> list[Json]:
     """The JSON payloads of `TAG {...}` lines in a streamed log."""
     found: list[Json] = []
@@ -324,6 +340,8 @@ def main() -> None:
             "updated": time.strftime("%H:%M:%S"),
             "epoch": int(time.time()),
             "jobs": jobs,
+            "gpu_left": gpu_hours_left(),
+            "last": last_scores(saved_results(work / "player-out")),
             "experiments": experiments(work, jobs, by_job),
             "traces": {k: v for k, v in (traces | older).items() if v},
         }

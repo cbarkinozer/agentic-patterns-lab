@@ -21,6 +21,9 @@ nav button.on{background:var(--ink);color:#fff}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;background:var(--line)}
 .tag.RUNNING{background:var(--yellow)}.tag.COMPLETE{background:#d5f2dc}.tag.ERROR{background:#ffd8d5}
 .warn{background:#ffd8d5;border-radius:8px;padding:8px 12px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stats .card{margin:0}.stats b{display:block;font-size:24px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 .verdict{border-left:4px solid var(--blue);padding:4px 10px;background:#eef3ff}
 .step{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
 .shot{position:relative}.shot img{width:100%;border-radius:8px;display:block}
@@ -82,6 +85,13 @@ function stepCard(s) {
 
 function now(view) {
   const live = D.jobs.filter(j => j.status === "RUNNING" || j.status === "QUEUED");
+  const done = D.jobs.reduce((n, j) => n + j.done, 0), total = D.jobs.reduce((n, j) => n + j.total, 0);
+  const running = D.jobs.filter(j => j.status === "RUNNING").length;
+  view.append($("div", {className: "stats"}, ...[
+    [`${done} / ${total}`, "games finished in the current runs"],
+    [running ? `${running} running` : live.length ? "In Kaggle queue" : "All finished", "state right now"],
+    [D.gpu_left, "Kaggle GPU time left this week"],
+    [D.updated, "last data update"]].map(([big, small]) => $("div", {className: "card"}, $("b", {}, big), $("span", {className: "mute"}, small)))));
   if (!live.length) view.append($("div", {className: "card"}, "Nothing is running. See the results tab."));
   for (const j of live) {
     const card = $("div", {className: "card"},
@@ -93,6 +103,13 @@ function now(view) {
     view.append(card);
     if (j.latest) view.append($("h2", {}, "Latest decision seen from this run"), stepCard(j.latest));
   }
+  const table = $("table", {}, $("tr", {}, $("th", {}, "game"), ...D.last.players.map(p => $("th", {}, p))));
+  for (const [game, ...scores] of D.last.rows) {
+    const best = Math.max(...scores.map(v => v || 0));
+    table.append($("tr", {}, $("td", {}, game), ...scores.map(v => $("td", {style: v && v === best ? "font-weight:700" : ""}, v === null ? "–" : v.toFixed(3)))));
+  }
+  view.append($("div", {className: "card"}, $("h3", {}, "Last finished result: models as players, real timing"), table,
+    $("p", {className: "verdict"}, "Models did not beat the explorer, but the game kept running while they thought. The runs above repeat this with the game waiting.")));
 }
 
 function results(view) {
