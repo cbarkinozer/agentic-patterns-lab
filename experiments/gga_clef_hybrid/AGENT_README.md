@@ -895,3 +895,26 @@ player controls, the goal and the threat; d1 only locates them; code moves towar
 away. This is the reflex-player plus strategist split, with the arithmetic moved out
 of the model. The open 4B teacher was too slow to finish the made-up-frame run on a
 T4 and has no spatial score.
+
+## Held-out games, 30 Dec 2026
+
+`focus/heldout.py` adds four small original games, written after the steering player
+was frozen (commit 1002df4). Same harness and same screenshot-only rules. Do not fit
+a player to them. Both authors are us, so they are less independent than a third
+party's games.
+
+Raw scores, 3 minutes, seeds 0-2, real timing:
+
+| Game | Skill needed | Explorer | Random |
+|---|---|---|---|
+| balloon_pop | click moving things | 134, 47, 50 | 2, 3, 4 |
+| rock_rain | dodge left/right | 14, 12, 11 | 8, 8, 11 |
+| gem_run | chase and flee | 2, 0, 1 | 2, 0, 0 |
+| step_maze | plan around walls | 0, 2, 0 | 1, 1, 2 |
+
+The explorer passed all four title screens unchanged. It generalises on clicking,
+slightly on dodging, and not at all where one must go to a particular place (gem_run,
+step_maze). That is the gap the locate-and-steer player is meant to fill.
+
+The first steering runs were stopped unfinished: about 9 s a decision on a T4, from
+12-13 questions per step at about 0.4 s each. No scores from them.
