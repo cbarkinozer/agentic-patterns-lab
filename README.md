@@ -16,6 +16,21 @@ game-control experiment runs on Kaggle GPUs and has no measured competition impr
 > Working notes, decisions and the full experiment log live in
 > [`AGENT_README.md`](AGENT_README.md). This file is the short human-facing overview.
 
+## Long-term direction
+
+Our ultimate goal is to study **complex agent swarms and emerging collective behavior**:
+collective intelligence, cooperation, coordination, groupthink, emergent hierarchy, resilience
+to agent failure, communication overhead, knowledge propagation, and performance scaling.
+We will vary topology, communication style, agent heterogeneity, social dynamics, organization,
+adaptation, and resource allocation. The current pattern experiments provide building blocks
+and measurement practice for this work.
+
+Initially, a single resident SLM will serve multiple logical agents sequentially, with each
+agent's own memory and context loaded for its turn. Model weights are reused; agent memories
+remain separate and knowledge travels through the chosen communication channels. Concurrent
+execution comes later. Sequential experiments can study collective interactions; parallel
+speedup needs separate measurement once parallel execution is available.
+
 ## Setup
 
 | | |

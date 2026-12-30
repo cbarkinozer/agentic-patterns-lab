@@ -7,6 +7,41 @@ experiment is now archived under `experiments/gga_clef_hybrid/` (user request, 2
 This is the AGENT working-notes file (the human-facing overview is README.md). It is a "note to self" kept so we can pick up where we left off even if the chat
 history resets. Decisions live here; rationale and details live in the chat.
 
+## Ultimate research goal (user, 2026-12-30)
+
+Move toward **complex swarm systems**: study how collective behavior emerges from interacting
+agents and how agent systems scale. Python test generation and the current pattern sweep are
+initial experimental domains and building blocks toward this goal.
+
+**Experimental dimensions:** agent count and network topology; communication style and protocols;
+agent heterogeneity (roles, memories, capabilities, and eventually different models); social
+dynamics; organizational structure; adaptation; and allocation of limited resources such as
+inference, tokens, context, memory, time, and communication budgets.
+
+**Behaviors and outcomes to measure:** collective intelligence; cooperation; coordination;
+groupthink; emergent hierarchy; resilience to agent failure; communication overhead; knowledge
+propagation; and performance scaling as agent count and resources change. Emergence is a research
+question to test, not an assumed benefit. Distinguish structures that emerge from interaction
+from roles or hierarchies imposed by the experiment.
+
+**Initial execution model:** one resident SLM can serve many logical agents sequentially.
+Each invocation receives the selected agent's own memory, identity/role, and permitted incoming
+messages. Persist that agent's updated memory separately after its turn. Reuse model weights
+without treating all agents as one shared conversation or giving them access to one another's
+private memories. Shared knowledge must flow through the configured communication channels.
+Agent heterogeneity can initially come from roles, memory, context, and tools even when every
+agent uses the same underlying model.
+
+True parallel agent inference is not currently available in this approach. Start by practicing
+and measuring collective behavior with sequential scheduling; preserve a path to concurrent
+execution later. Record scheduling and separate logical interaction rounds, model calls, tokens,
+and message costs from actual wall-clock time. Sequential simulation can study interactions,
+but does not demonstrate parallel speedup or reproduce all asynchronous timing effects.
+Compare collective outcomes with single-agent controls under explicit resource budgets.
+
+This goal guides future experiments. It does not replace or restart the currently authorized
+pattern sweep. Do not reduce the long-term agenda to improving unit-test-generation scores.
+
 ## LESSONS FROM THE SPEC-FIRST PILOT (2026-12-28) — apply these in every later experiment
 
 User: "write these down so they are not forgotten; we will use them in later experiments". The pilot is
