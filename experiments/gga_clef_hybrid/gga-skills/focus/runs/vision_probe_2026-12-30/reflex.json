@@ -1,0 +1,1193 @@
+{
+  "summary": {
+    "model": "reflex",
+    "score": {
+      "screen_image": "10/12",
+      "screen_blind": "8/12",
+      "play_button_image": "11/12",
+      "play_button_blind": "10/12",
+      "kind_image": "12/12",
+      "kind_blind": "3/12"
+    },
+    "latency_p50_s": 0.2529194170000437,
+    "latency_max_s": 0.2765504590000205
+  },
+  "rows": [
+    {
+      "frame": "asteroid_capitalist-0.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "menu",
+        "confidence": 0.8145,
+        "probabilities": {
+          "menu": 0.8145,
+          "gameplay": 0.1855
+        },
+        "answer": "menu"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-0.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4799,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4799,
+          "false": 0.5201
+        }
+      },
+      "correct": false
+    },
+    {
+      "frame": "asteroid_capitalist-0.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "space_shooter",
+        "confidence": 0.9869,
+        "probabilities": {
+          "space_shooter": 0.9869,
+          "dungeon_maze": 0.0011,
+          "base_strategy": 0.008,
+          "dodging_squares": 0.004
+        },
+        "answer": "space_shooter"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-0.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": false
+    },
+    {
+      "frame": "asteroid_capitalist-0.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": false
+    },
+    {
+      "frame": "asteroid_capitalist-0.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "asteroid_capitalist-1.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.992,
+        "probabilities": {
+          "menu": 0.008,
+          "gameplay": 0.992
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-1.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4749,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4749,
+          "false": 0.5251
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-1.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "space_shooter",
+        "confidence": 0.9072,
+        "probabilities": {
+          "space_shooter": 0.9072,
+          "dungeon_maze": 0.0011,
+          "base_strategy": 0.0082,
+          "dodging_squares": 0.0835
+        },
+        "answer": "space_shooter"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-1.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-1.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-1.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "asteroid_capitalist-2.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.993,
+        "probabilities": {
+          "menu": 0.007,
+          "gameplay": 0.993
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-2.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4492,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4492,
+          "false": 0.5508
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-2.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "space_shooter",
+        "confidence": 0.9593,
+        "probabilities": {
+          "space_shooter": 0.9593,
+          "dungeon_maze": 0.0007,
+          "base_strategy": 0.0086,
+          "dodging_squares": 0.0314
+        },
+        "answer": "space_shooter"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-2.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-2.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "asteroid_capitalist-2.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "blarglike-0.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.6346,
+        "probabilities": {
+          "menu": 0.3654,
+          "gameplay": 0.6346
+        },
+        "answer": "gameplay"
+      },
+      "correct": false
+    },
+    {
+      "frame": "blarglike-0.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4188,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4188,
+          "false": 0.5812
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-0.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "dungeon_maze",
+        "confidence": 0.5295,
+        "probabilities": {
+          "space_shooter": 0.0243,
+          "dungeon_maze": 0.5295,
+          "base_strategy": 0.115,
+          "dodging_squares": 0.3312
+        },
+        "answer": "dungeon_maze"
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-0.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": false
+    },
+    {
+      "frame": "blarglike-0.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-0.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "blarglike-1.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.9828,
+        "probabilities": {
+          "menu": 0.0172,
+          "gameplay": 0.9828
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-1.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3859,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3859,
+          "false": 0.6141
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-1.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "dungeon_maze",
+        "confidence": 0.8279,
+        "probabilities": {
+          "space_shooter": 0.0017,
+          "dungeon_maze": 0.8279,
+          "base_strategy": 0.1152,
+          "dodging_squares": 0.0552
+        },
+        "answer": "dungeon_maze"
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-1.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-1.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-1.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "blarglike-2.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.9825,
+        "probabilities": {
+          "menu": 0.0175,
+          "gameplay": 0.9825
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-2.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4297,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4297,
+          "false": 0.5703
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-2.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "dungeon_maze",
+        "confidence": 0.7443,
+        "probabilities": {
+          "space_shooter": 0.0022,
+          "dungeon_maze": 0.7443,
+          "base_strategy": 0.1712,
+          "dodging_squares": 0.0823
+        },
+        "answer": "dungeon_maze"
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-2.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-2.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "blarglike-2.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "cavebots-0.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "menu",
+        "confidence": 0.9617,
+        "probabilities": {
+          "menu": 0.9617,
+          "gameplay": 0.0383
+        },
+        "answer": "menu"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-0.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.5174,
+        "answer": true,
+        "probabilities": {
+          "true": 0.5174,
+          "false": 0.4826
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-0.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "base_strategy",
+        "confidence": 0.3875,
+        "probabilities": {
+          "space_shooter": 0.1057,
+          "dungeon_maze": 0.2462,
+          "base_strategy": 0.3875,
+          "dodging_squares": 0.2605
+        },
+        "answer": "base_strategy"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-0.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": false
+    },
+    {
+      "frame": "cavebots-0.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": false
+    },
+    {
+      "frame": "cavebots-0.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "cavebots-1.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.9789,
+        "probabilities": {
+          "menu": 0.0211,
+          "gameplay": 0.9789
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-1.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4139,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4139,
+          "false": 0.5861
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-1.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "base_strategy",
+        "confidence": 0.434,
+        "probabilities": {
+          "space_shooter": 0.0024,
+          "dungeon_maze": 0.1986,
+          "base_strategy": 0.434,
+          "dodging_squares": 0.365
+        },
+        "answer": "base_strategy"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-1.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-1.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-1.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "cavebots-2.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.9796,
+        "probabilities": {
+          "menu": 0.0204,
+          "gameplay": 0.9796
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-2.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4396,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4396,
+          "false": 0.5604
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-2.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "base_strategy",
+        "confidence": 0.4598,
+        "probabilities": {
+          "space_shooter": 0.0032,
+          "dungeon_maze": 0.2792,
+          "base_strategy": 0.4598,
+          "dodging_squares": 0.2577
+        },
+        "answer": "base_strategy"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-2.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-2.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "cavebots-2.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": false
+    },
+    {
+      "frame": "off_line-0.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.6418,
+        "probabilities": {
+          "menu": 0.3582,
+          "gameplay": 0.6418
+        },
+        "answer": "gameplay"
+      },
+      "correct": false
+    },
+    {
+      "frame": "off_line-0.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.4016,
+        "answer": false,
+        "probabilities": {
+          "true": 0.4016,
+          "false": 0.5984
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-0.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.9895,
+        "probabilities": {
+          "space_shooter": 0.001,
+          "dungeon_maze": 0.0058,
+          "base_strategy": 0.0037,
+          "dodging_squares": 0.9895
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-0.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": false
+    },
+    {
+      "frame": "off_line-0.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-0.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-1.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.9303,
+        "probabilities": {
+          "menu": 0.0697,
+          "gameplay": 0.9303
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-1.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3764,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3764,
+          "false": 0.6236
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-1.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.9515,
+        "probabilities": {
+          "space_shooter": 0.0008,
+          "dungeon_maze": 0.0276,
+          "base_strategy": 0.0202,
+          "dodging_squares": 0.9515
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-1.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-1.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-1.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-2.jpg",
+      "question": "screen",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.9342,
+        "probabilities": {
+          "menu": 0.0658,
+          "gameplay": 0.9342
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-2.jpg",
+      "question": "play_button",
+      "image": true,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3987,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3987,
+          "false": 0.6013
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-2.jpg",
+      "question": "kind",
+      "image": true,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.9587,
+        "probabilities": {
+          "space_shooter": 0.0013,
+          "dungeon_maze": 0.0146,
+          "base_strategy": 0.0253,
+          "dodging_squares": 0.9587
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-2.jpg",
+      "question": "screen",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "gameplay",
+        "confidence": 0.8931,
+        "probabilities": {
+          "menu": 0.1069,
+          "gameplay": 0.8931
+        },
+        "answer": "gameplay"
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-2.jpg",
+      "question": "play_button",
+      "image": false,
+      "answer": {
+        "type": "noul",
+        "noul": 0.3357,
+        "answer": false,
+        "probabilities": {
+          "true": 0.3357,
+          "false": 0.6643
+        }
+      },
+      "correct": true
+    },
+    {
+      "frame": "off_line-2.jpg",
+      "question": "kind",
+      "image": false,
+      "answer": {
+        "type": "choice",
+        "choice": "dodging_squares",
+        "confidence": 0.3251,
+        "probabilities": {
+          "space_shooter": 0.266,
+          "dungeon_maze": 0.1637,
+          "base_strategy": 0.2452,
+          "dodging_squares": 0.3251
+        },
+        "answer": "dodging_squares"
+      },
+      "correct": true
+    }
+  ]
+}
