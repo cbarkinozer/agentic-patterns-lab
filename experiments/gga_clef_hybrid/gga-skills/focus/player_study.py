@@ -20,11 +20,21 @@ from PIL import Image
 
 from decision_player import Advise, Ask, DecisionPlayer, Record, questions
 from explorer import Explorer, profile
+import locate_probe
 import public_games
+from steering_player import Find, SteeringPlayer
 import study
 
 D1_REVISION = "8d1a2371d74692795ed438fef5c425f2978c80f0"
-ARMS = ("explorer", "reflex", "d1", "reflex-hint", "d1-hint")
+# "-steer" arms: the model only locates what a teacher names. "human" names are
+# written per game by a person: a diagnostic ceiling, not a general player.
+ARMS = ("explorer", "reflex", "d1", "reflex-hint", "d1-hint", "d1-steer", "d1-steer-human")
+NAMER = (
+    "Look at this game screen. Name three things by how they look (colour and shape), "
+    "as they appear now. Reply with exactly three lines:\n"
+    "you: what the player controls\ngoal: what to move to or click\n"
+    "avoid: what to keep away from or shoot\nWrite none when there is no such thing."
+)
 TEACHER = "Qwen/Qwen3.5-4B"
 COACH = (
     "You coach a fast player who sees the same screen but cannot plan. In at most two "
@@ -32,6 +42,7 @@ COACH = (
     "Use screen directions."
 )
 WALL_S = 3600
+FIND = "zoom"  # how the steering arms locate a named thing: see locate_probe
 PAUSED_WALL_S = 4 * 3600  # waiting for a model is not game time
 
 
@@ -67,7 +78,7 @@ def load_d1() -> Ask:
     return ask
 
 
-def load_teacher() -> Advise:
+def load_teacher(prompt: str = COACH) -> Advise:
     """An open vision-language model on the second GPU."""
     import torch
     from transformers import AutoModelForImageTextToText, AutoProcessor
@@ -79,7 +90,7 @@ def load_teacher() -> Advise:
     def advise(state, image):
         content = [
             {"type": "image", "image": image},
-            {"type": "text", "text": f"{COACH} {state}"},
+            {"type": "text", "text": f"{prompt} {state}"},
         ]
         inputs = processor.apply_chat_template(
             [{"role": "user", "content": content}],
@@ -95,6 +106,21 @@ def load_teacher() -> Advise:
         return processor.tokenizer.decode(new, skip_special_tokens=True).strip()
 
     return advise
+
+
+def locator(ask: Ask) -> Find:
+    def find(image, thing):
+        def choose(state, asked, picture):
+            return {q: str(a["choice"]) for q, a in ask(state, asked, picture).items()}
+
+        return locate_probe.METHODS[FIND](choose, image, thing)
+
+    return find
+
+
+def human_teacher(game_id: str) -> Advise:
+    reply = json.loads(Path(__file__).with_name("human_names.json").read_text())[game_id]
+    return lambda state, image: reply
 
 
 def preflight(ask: Ask) -> None:
@@ -168,22 +194,36 @@ def run(arm: str, harness: Path, output: Path, minutes: float, seed: int, paused
     public_games.install_readers()
     if paused:
         pause_while_deciding()
-    ask, advise = None, None
+    ask, advise, name, find = None, None, None, None
     if arm != "explorer":
         ask = load_reflex() if arm.startswith("reflex") else load_d1()
         preflight(ask)
     if arm.endswith("-hint"):
         advise = load_teacher()
         print("TEACHER", advise("A game.", Image.new("RGB", (1280, 800))), flush=True)
+    if "-steer" in arm:
+        find = locator(ask)
+        if not arm.endswith("-human"):
+            name = load_teacher(NAMER)
+            print("TEACHER", name("A game.", Image.new("RGB", (1280, 800))), flush=True)
     for game_id in public_games.GAMES:
         folder = output / f"{game_id}-{arm}-s{seed}"
         folder.mkdir(exist_ok=True)
-        player = Explorer(seed) if ask is None else DecisionPlayer(seed, ask=ask, advise=advise)
-        if isinstance(player, DecisionPlayer):
+        if ask is None:
+            player = Explorer(seed)
+        elif find is not None:
+            namer = name or human_teacher(game_id)
+            player = SteeringPlayer(seed, ask=ask, name=namer, find=find)
+        else:
+            player = DecisionPlayer(seed, ask=ask, advise=advise)
+        if isinstance(player, (DecisionPlayer, SteeringPlayer)):
             player.record = tracer(folder, arm, game_id)
         result = public_games.episode(
             game_id, arm, seed, minutes, folder, generic=player, wall_s=PAUSED_WALL_S if paused else WALL_S
         )
+        if isinstance(player, SteeringPlayer):
+            result["teacher_replies"] = player.replies[:6]
+            (folder / "answers.json").write_text(json.dumps(player.log))
         if isinstance(player, DecisionPlayer):
             result["answers"] = player.summary()
             (folder / "answers.json").write_text(json.dumps(player.log))

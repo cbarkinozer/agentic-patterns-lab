@@ -8,7 +8,16 @@ from pathlib import Path
 from public_games import solver_sources
 
 HERE = Path(__file__).resolve().parent
-MODULES = ("study", "public_games", "explorer", "decision_player", "player_study")
+MODULES = (
+    "study",
+    "public_games",
+    "explorer",
+    "decision_player",
+    "steering_player",
+    "spatial_probe",
+    "locate_probe",
+    "player_study",
+)
 KERNEL = {
     "id": "cbarkinozer/gga-player-study",
     "title": "GGA Player Study",
@@ -56,6 +65,7 @@ for arm in {arms}:
 
 def build(output: Path, minutes: float, name: str, arms: list[str], paused: bool) -> None:
     files = {f"{name}.py": (HERE / f"{name}.py").read_bytes() for name in MODULES}
+    files["human_names.json"] = (HERE / "human_names.json").read_bytes()
     files["cavebots_scene.py"] = solver_sources()["cavebots"].encode()
     encoded = {name: base64.b64encode(data).decode("ascii") for name, data in files.items()}
     output.mkdir(parents=True, exist_ok=True)

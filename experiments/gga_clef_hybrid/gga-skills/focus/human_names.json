@@ -1,0 +1,6 @@
+{
+ "asteroid_capitalist": "you: the pale green spaceship\ngoal: a grey asteroid\navoid: a red enemy ship",
+ "blarglike": "you: the yellow box\ngoal: the white stairs icon\navoid: a pink butterfly",
+ "cavebots": "goal: a cave wall block next to the coloured rocks",
+ "off_line": "you: the largest square\ngoal: the thin vertical line\navoid: an orange rectangle"
+}
