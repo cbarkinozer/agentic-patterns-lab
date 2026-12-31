@@ -15,6 +15,7 @@ import sys
 from code_player import CodePlayer
 import heldout
 import public_games
+import sandbox
 import templates
 
 PICKS: dict[str, templates.Program] = {
@@ -32,7 +33,7 @@ PICKS: dict[str, templates.Program] = {
 SUITES = {
     "set1": tuple(heldout.GAMES),
     "set2": tuple(heldout.SET2),
-    "public": ("asteroid_capitalist", "off_line"),
+    "public": ("asteroid_capitalist", "off_line", "blarglike", "cavebots"),
 }
 
 
@@ -43,7 +44,10 @@ def main() -> None:
     parser.add_argument("--suite", choices=SUITES, required=True)
     parser.add_argument("--minutes", type=float, default=2)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
+    parser.add_argument("--programs", type=Path, help="replies.json written by a model")
+    parser.add_argument("--mode", choices=("quick", "think"), default="quick")
     args = parser.parse_args()
+    replies = json.loads(args.programs.read_text()) if args.programs else None
     args.output.mkdir(parents=True, exist_ok=True)
     held = args.suite != "public"
     root = heldout.install(args.harness, args.output) if held else args.harness
@@ -69,11 +73,20 @@ def main() -> None:
         for seed in args.seeds:
             folder = args.output / f"{game_id}-template-s{seed}"
             folder.mkdir(exist_ok=True)
-            player = CodePlayer(seed, program=PICKS[game_id])
+            program, failure, wrote = PICKS.get(game_id), "", 0.0
+            if replies is not None:
+                reply = replies[f"{game_id}|{args.mode}"]
+                wrote = reply["seconds"]
+                try:
+                    program = sandbox.after(sandbox.load(reply["reply"]), int(wrote * 5))
+                except (SyntaxError, ValueError, NameError, TypeError) as error:
+                    program, failure = None, f"{type(error).__name__}: {error}"
+            player = CodePlayer(seed, program=program)
             result = public_games.episode(
                 game_id, "template", seed, args.minutes, folder, generic=player
             )
-            result |= {"used": player.used, "program_errors": player.errors[:3]}
+            errors = [failure] if failure else player.errors[:3]
+            result |= {"used": player.used, "program_errors": errors, "wrote_s": wrote}
             results.append(result)
             (args.output / "results.json").write_text(json.dumps(results, indent=2))
             print("RESULT", json.dumps(result), flush=True)
