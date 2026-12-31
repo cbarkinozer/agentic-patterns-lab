@@ -1,0 +1,37 @@
+import io
+
+from PIL import Image, ImageDraw
+
+from optimizer import OptimizingPlayer
+
+INFO = {"description": "A game.", "controls": "Arrow keys move.", "width": 640, "height": 400}
+
+
+def frame(offset: int) -> bytes:
+    picture = Image.new("RGB", (640, 400), (10, 10, 30))
+    ImageDraw.Draw(picture).rectangle((offset, 100, offset + 40, 140), fill="white")
+    buffer = io.BytesIO()
+    picture.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def test_the_written_skill_plays_and_is_revised() -> None:
+    asked: list[str] = []
+
+    def writer(text: str, pictures: list[Image.Image]) -> str:
+        del pictures
+        asked.append(text)
+        if len(asked) == 2:
+            return "```python\nimport os\n```"  # a bad revision
+        return "```python\ndef act(screen, memory):\n    return screen.press('z')\n```"
+
+    player = OptimizingPlayer(writer=writer, every=3)
+    keys: list[object] = []
+    for index in range(16):
+        keys.append(player.step(frame(20 * index), INFO)[1].get("key"))
+        if player._thread:
+            player._thread.join()
+    assert "z" in keys
+    assert keys[-2:].count("z") >= 1  # the bad revision did not stop the skill
+    assert player.versions[1].problem.startswith("ValueError")
+    assert "could not be loaded" in asked[2]
