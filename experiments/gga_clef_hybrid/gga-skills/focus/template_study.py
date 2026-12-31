@@ -40,6 +40,29 @@ SUITES = {
 }
 
 
+def prepare(harness: Path, output: Path, *, held: bool) -> None:
+    """Make the games importable and their scores readable for this process."""
+    output.mkdir(parents=True, exist_ok=True)
+    root = heldout.install(harness, output) if held else harness
+    package = output / "solver-source" / "solvers"
+    package.mkdir(parents=True, exist_ok=True)
+    (package / "__init__.py").write_text("")
+    (package / "cavebots.py").write_text(public_games.solver_sources()["cavebots"])
+    sys.path[:0] = [str(root), str(package.parent)]
+    os.environ["GGA_HEADLESS"] = "1"
+    os.environ.pop("GGA_BASELINE_SEED", None)
+    from gga import browser
+
+    import study
+
+    browser.CHROMIUM_ARGS.append("--use-angle=swiftshader")
+    study.install_public_score_reader(output / "reader-helper")
+    if held:
+        heldout.register_readers(root)
+    else:
+        public_games.install_readers()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--harness", type=Path, required=True)
@@ -54,26 +77,7 @@ def main() -> None:
     parser.add_argument("--explorer", action="store_true", help="the baseline: no skill at all")
     args = parser.parse_args()
     replies = json.loads(args.programs.read_text()) if args.programs else None
-    args.output.mkdir(parents=True, exist_ok=True)
-    held = args.suite != "public"
-    root = heldout.install(args.harness, args.output) if held else args.harness
-    package = args.output / "solver-source" / "solvers"
-    package.mkdir(parents=True, exist_ok=True)
-    (package / "__init__.py").write_text("")
-    (package / "cavebots.py").write_text(public_games.solver_sources()["cavebots"])
-    sys.path[:0] = [str(root), str(package.parent)]
-    os.environ["GGA_HEADLESS"] = "1"
-    os.environ.pop("GGA_BASELINE_SEED", None)
-    from gga import browser
-
-    import study
-
-    browser.CHROMIUM_ARGS.append("--use-angle=swiftshader")
-    study.install_public_score_reader(args.output / "reader-helper")
-    if held:
-        heldout.register_readers(root)
-    else:
-        public_games.install_readers()
+    prepare(args.harness, args.output, held=args.suite != "public")
     results = []
     for game_id in SUITES[args.suite]:
         for seed in args.seeds:
