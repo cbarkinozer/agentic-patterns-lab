@@ -15,7 +15,7 @@ from typing import Any
 import urllib.request
 
 COLOURS = "white black grey red orange yellow green cyan blue purple pink brown".split()
-# template -> its arguments, and which of them may be "none"
+# template -> its arguments; the first is the thing to go for, asked as "target"
 TEMPLATES: dict[str, tuple[str, ...]] = {
     "collect": ("goal", "avoid"),
     "clicker": ("target",),
@@ -23,29 +23,31 @@ TEMPLATES: dict[str, tuple[str, ...]] = {
     "grid": ("goal", "wall", "avoid"),
     "shooter": ("enemy",),
 }
+ASKED = ("target", "avoid", "wall")  # one name per idea, or models fill the wrong slot
 SYSTEM = """You choose how to play a video game you have never seen, from one screenshot.
 Pick one template and the colours of the things it needs. Use "none" for an argument that does
 not apply. Only objects listed for the screenshot exist.
 
-collect: top-down, you move in all directions; goal = colour to touch, avoid = colour to flee.
-clicker: mouse only; target = colour to click.
-lanes: you move only left and right while things fall or approach; catch = good colour, avoid = bad.
-grid: turn-based tiles, one step per key; goal = colour to reach, wall = colour that blocks,
-      avoid = colour that kills.
-shooter: aim and fire with the mouse; enemy = colour to shoot."""
+target = the colour to go for, click or shoot. avoid = the colour that hurts.
+wall = the colour that blocks the way.
+
+collect: top-down, you move in all directions; target, avoid.
+clicker: mouse only; target.
+lanes: you move only left and right while things fall or approach; target, avoid.
+grid: turn-based tiles, one step per key; target, wall, avoid.
+shooter: aim and fire with the mouse; target."""
 
 
 def schema() -> dict[str, Any]:
     colour = {"type": "string", "enum": [*COLOURS, "none"]}
-    arguments = sorted({a for names in TEMPLATES.values() for a in names})
     return {
         "type": "object",
         "properties": {
             "why": {"type": "string", "maxLength": 200},
             "template": {"type": "string", "enum": list(TEMPLATES)},
         }
-        | dict.fromkeys(arguments, colour),
-        "required": ["why", "template", *arguments],
+        | dict.fromkeys(ASKED, colour),
+        "required": ["why", "template", *ASKED],
         "additionalProperties": False,
     }
 
@@ -53,7 +55,9 @@ def schema() -> dict[str, Any]:
 def as_code(choice: dict[str, str]) -> str:
     """The pick as a program the sandbox can load."""
     name = choice["template"]
-    given = {a: None if choice[a] == "none" else choice[a] for a in TEMPLATES[name]}
+    main = TEMPLATES[name][0]
+    asked = {a: choice["target" if a == main else a] for a in TEMPLATES[name]}
+    given = {a: None if colour == "none" else colour for a, colour in asked.items()}
     return f"act = {name}({', '.join(f'{a}={v!r}' for a, v in given.items())})"
 
 
