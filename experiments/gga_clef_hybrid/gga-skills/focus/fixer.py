@@ -30,6 +30,7 @@ REPROBE = 40  # decisions before looking again, if nothing followed
 LOOK = 10  # decisions before the game is read: the menu should be gone by then
 # what anyone who has played games knows about each kind
 SENSE = {
+    "follow_line": "Stay on the line; leave it only to dodge, toward a pickup if one is safe.",
     "shooter": "Never ram: touching an enemy or a rock costs a life. Keep your distance, "
     "back away from anything that comes close, and keep firing at the nearest enemy.",
     "collect": "Give hazards a wide berth; never cross one to reach a goal.",
@@ -163,6 +164,8 @@ class FixingPlayer(OptimizingPlayer):
         why = ""
         if len(self.errors) >= 3 or (self._since >= SETTLE and len(recent) == RECENT):
             why = failure(recent, len(self.errors), self._moves)
+        if why.startswith("it only waits") and self.notes.get("skill") == "follow_line":
+            why = ""  # sitting on the line is the job
         if why and why != self._urgent:  # the same failure again waits its turn
             self._urgent = why
             self.complaints.append(why)
@@ -189,6 +192,11 @@ class FixingPlayer(OptimizingPlayer):
             if self._tracker is not None and me not in ("unknown", "none"):
                 self._tracker.hint = me
             skill = self.notes.get("skill", "")
+            if skill == "follow_line" and not self.versions:
+                pickups, hurts = (self.notes.get(name, "none") for name in ("collect", "avoid"))
+                code = f"act = follow_line(collect={pickups!r}, avoid={hurts!r})"
+                self._ready, self._reply = True, f"```python\n{code}\n```"
+                return
             if skill in pick_program.TEMPLATES and not self.versions:
                 colours = {"target": self.notes.get("collect", "none")}
                 colours |= {name: self.notes.get(name, "none") for name in ("avoid", "wall")}

@@ -3,7 +3,7 @@ from typing import Any
 from PIL import Image, ImageDraw
 
 from skills import Screen, Thing, Tracker, objects
-from templates import collect, grid, lanes
+from templates import collect, follow_line, grid, lanes
 
 
 def picture(me: float = 0.2) -> Image.Image:
@@ -93,6 +93,17 @@ def test_a_diagonal_drift_is_not_proven_by_neighbouring_pushes() -> None:
         screen = tracker.see(made)
         tracker.sent(screen.hold("left") if index % 2 else screen.hold("left", "up"))
     assert not tracker.sure
+
+
+def test_line_follower_returns_to_the_line_and_dodges_toward_a_pickup() -> None:
+    me = Thing(0.3, 0.85, 0.05, 0.05, "black", 0.002)
+    line = Thing(0.5, 0.5, 0.01, 0.9, "green", 0.008)
+    act = follow_line(collect="blue", avoid="orange")
+    assert _keys(act(_screen(line, me=me), {})) == ["ArrowRight"]
+    on_line = Thing(0.5, 0.85, 0.05, 0.05, "black", 0.002)
+    assert _keys(act(_screen(line, me=on_line), {})) == []
+    hazard, pickup = _thing(0.5, 0.65, "orange"), _thing(0.3, 0.6, "blue")
+    assert _keys(act(_screen(line, hazard, pickup, me=on_line), {})) == ["ArrowLeft"]
 
 
 def _screen(*things: Thing, me: Thing) -> Screen:

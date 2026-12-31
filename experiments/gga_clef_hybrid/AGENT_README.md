@@ -1128,3 +1128,14 @@ The user narrated how a person learns a new game. Stages to build the player aro
 menu (read it, press play) -> push keys, see what moves: that is me -> others: friend
 or enemy, learn from what happens -> goal -> try each button, find what it does ->
 play -> die, respawn (blinking means briefly invulnerable) -> retry and refine.
+
+### Line following on off_line, from the user's strategy (31 Dec)
+
+`follow_line(collect, avoid)`: find the long upright line by shape, stay on it, dodge
+toward a pickup. 2 minutes, seeds 0-2: hand-set 0.028, model reads and chooses 0.017
+(explorer 0.03, single pick 0.02). No gain.
+- The model read the game correctly and chose follow_line, then rewrote it into worse
+  code within the run (never "keep").
+- Logged car positions: overshoot and side-to-side swinging; "me" is missing or on the
+  other half of the car in many frames, and the explorer then drives it off the line.
+  Steering from the predicted position with a shorter pickup detour gave 0.027: undone.

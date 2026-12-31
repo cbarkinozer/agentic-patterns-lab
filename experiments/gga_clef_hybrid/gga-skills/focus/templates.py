@@ -201,7 +201,39 @@ def platformer(jump: str = "Space", way: str = "right", hazard: str | None = Non
     return act
 
 
+def follow_line(collect: str | None = None, avoid: str | None = None) -> Program:
+    """Stay on the long upright line; leave it only to dodge, preferably toward a pickup."""
+
+    def act(screen: Screen, memory: dict[str, Any]) -> Action | None:
+        me = screen.me
+        # found by shape, because a track may change colour when it is left
+        line = max((t for t in screen.things if t.h > 0.3 and t.w < 0.05), key=lambda t: t.h, default=None)
+        if line is not None:
+            memory["line"] = line.x
+        if me is None or "line" not in memory:
+            return None
+        apart = [t for t in screen.things if distance(t.at, me.at) > 0.06]  # not my own parts
+        coming = [t for t in apart if t.colour == avoid and me.y - 0.3 < t.y < me.y + 0.05]
+        pickups = [t for t in apart if t.colour == collect and t.y < me.y + 0.05 and t.h < 0.3]
+
+        def safe(x: float) -> bool:
+            return all(abs(x - t.x) > (t.w + me.w) / 2 + 0.01 for t in coming)
+
+        target = memory["line"]
+        if not safe(target):
+            sides = [t.x + side * ((t.w + me.w) / 2 + 0.03) for t in coming for side in (-1, 1)]
+            spots = [x for x in (*(t.x for t in pickups), *sides) if safe(x)]
+            healing = {t.x for t in pickups}
+            target = min(spots, key=lambda x: (x not in healing, abs(x - me.x)), default=target)
+        if abs(target - me.x) < 0.012:
+            return screen.hold(ms=100)
+        return screen.hold("right" if target > me.x else "left", ms=100)
+
+    return act
+
+
 TEMPLATES = {
+    "follow_line": follow_line,
     "collect": collect,
     "clicker": clicker,
     "lanes": lanes,

@@ -68,6 +68,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--harness", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--games", nargs="+", help="only these games of the suite")
     parser.add_argument("--suite", choices=SUITES, required=True)
     parser.add_argument("--minutes", type=float, default=2)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0])
@@ -82,7 +83,7 @@ def main() -> None:
     replies = json.loads(args.programs.read_text()) if args.programs else None
     prepare(args.harness, args.output, held=args.suite != "public")
     results = []
-    for game_id in SUITES[args.suite]:
+    for game_id in args.games or SUITES[args.suite]:
         for seed in args.seeds:
             folder = args.output / f"{game_id}-template-s{seed}"
             folder.mkdir(exist_ok=True)

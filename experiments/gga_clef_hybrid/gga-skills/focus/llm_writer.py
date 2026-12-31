@@ -23,7 +23,8 @@ def _encoded(picture: Image.Image) -> str:
 REVIEW = """Reply as a form. update: false keeps the current skill, when it is doing well or you have not
 seen enough; true replaces it (always true when there is no skill or it is failing).
 watch_seconds: how long to watch before looking again: short when unsure or doing badly,
-longer when doing well."""
+longer when doing well.
+One more whole skill: follow_line(collect=colour, avoid=colour) stays on a line or track."""
 
 
 def write(text: str, pictures: list[Image.Image]) -> str:
@@ -71,13 +72,14 @@ def read_game(text: str, pictures: list[Image.Image]) -> dict[str, str]:
     line = {"type": "string", "maxLength": 200}
     fields: dict[str, object] = {"about": line, "scores_by": line, "loses_by": line, "me": colour}
     fields |= {"collect": colour, "avoid": colour, "wall": colour}
-    fields |= {"skill": {"type": "string", "enum": list(pick_program.TEMPLATES)}}
+    fields |= {"skill": {"type": "string", "enum": [*pick_program.TEMPLATES, "follow_line"]}}
     shape: dict[str, object] = {"type": "object", "additionalProperties": False}
     shape |= {"required": list(fields), "properties": fields}
     ask = f"{text}\nRead this game before playing it. me = the colour of the object the player "
     ask += "controls (not of a pickup). collect, avoid, wall = colours as the object list names "
     ask += "them; none if the game has no such thing. collect is also what you shoot or click. "
     ask += "skill = the closest ready player:\n" + pick_program.SYSTEM.split("\n\n")[-1]
+    ask += "\nfollow_line: the goal is to stay on a line or track; collect = pickups, avoid."
     images = [
         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{_encoded(p)}"}}
         for p in pictures
