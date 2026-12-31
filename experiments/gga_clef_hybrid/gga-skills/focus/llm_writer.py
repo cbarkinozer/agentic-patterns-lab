@@ -45,3 +45,35 @@ def write(text: str, pictures: list[Image.Image]) -> str:
 def pick(text: str, pictures: list[Image.Image]) -> str:
     """A template pick: the quick first skill while nothing is written yet."""
     return pick_program.pick({"text": text, "image": _encoded(pictures[-1])})["reply"]
+
+
+def read_score(picture: Image.Image) -> float | None:
+    """The score printed on the screen, or None."""
+    shape = {"type": "object", "required": ["score"], "additionalProperties": False}
+    shape["properties"] = {"score": {"type": ["number", "null"]}}
+    image = f"data:image/jpeg;base64,{_encoded(picture)}"
+    ask = "Read the player's score (points, items collected or kills) printed on this game "
+    ask += "screen. null if none is shown."
+    body = {
+        "model": os.environ.get("LLM_MODEL", "local"),
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": image}},
+                    {"type": "text", "text": ask},
+                ],
+            }
+        ],
+        "temperature": 0,
+        "max_tokens": 40,
+        "chat_template_kwargs": {"enable_thinking": False},
+        "response_format": {"type": "json_schema", "json_schema": {"name": "s", "schema": shape}},
+    }
+    request = urllib.request.Request(
+        URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+    )
+    with urllib.request.urlopen(request, timeout=120) as response:
+        reply = json.loads(response.read())["choices"][0]["message"]["content"]
+    score = json.loads(reply)["score"]
+    return None if score is None else float(score)

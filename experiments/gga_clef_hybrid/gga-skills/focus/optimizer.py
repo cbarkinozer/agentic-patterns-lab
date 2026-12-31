@@ -2,8 +2,9 @@
 
 The skill (a program over `skills.Screen`) is the player; the model only writes
 it. Writing happens on another thread, so the game and the current skill go on.
-The model has no score: it gets two screenshots a moment apart, what the player
-sees, the current code and a report of what that code did.
+The writer gets two screenshots a moment apart, what the player sees, the
+current code and a report of what that code did. With a `judge` that reads the
+score printed on screen, the best skill so far is kept: a worse one is dropped.
 """
 
 from collections import deque
@@ -23,6 +24,7 @@ from write_programs import describe
 
 # (request text, screenshots oldest first) -> reply holding a python block
 Writer = Callable[[str, list[Image.Image]], str]
+Judge = Callable[[Image.Image], float | None]  # the score on screen, if any
 APART = 10  # decisions between the two screenshots, about two seconds
 REPLAY = 20  # recent screens a new skill is tried on before it goes live
 TOOLS = ("skip", "press_key", "click", "sequence")
@@ -33,12 +35,17 @@ class Version:
     code: str
     at: int  # decision at which it started playing
     problem: str = ""  # why it could not be loaded
+    gain: float | None = None  # score points per 100 decisions while it played
 
 
 @dataclass
 class OptimizingPlayer(CodePlayer):
     writer: Writer = field(kw_only=True)
     opener: Writer | None = None  # a quicker first skill: usually a template pick
+    judge: Judge | None = None
+    best: tuple[float, str, Program] | None = None  # gain, code, program
+    _playing: tuple[Version, Program, Image.Image] | None = None  # and its first screen
+    _revert: Program | None = None
     brief: str = ""
     every: int = 100  # decisions a skill plays before it is revised
     versions: list[Version] = field(default_factory=list[Version])
@@ -56,6 +63,8 @@ class OptimizingPlayer(CodePlayer):
         self.brief = f"Game: {info.get('description', '')}\nControls: {info.get('controls', '')}"
         self._decisions += 1
         self._adopt()
+        if self._revert is not None:
+            self.program, self.memory, self._revert = self._revert, {}, None
         action = super().step(image, info)
         self._mine += self.used - self._was_used
         self._was_used = self.used
@@ -82,15 +91,50 @@ class OptimizingPlayer(CodePlayer):
             return
         text = f"{self.brief}\n{self._report()}"
         pictures = [self._frames[0], picture]
-        self._thread = threading.Thread(target=self._ask, args=(text, pictures), daemon=True)
+        trial = (*self._playing, self._since) if self._playing else None
+        self._playing = None  # judged once, over the decisions up to now
+        self._thread = threading.Thread(target=self._ask, args=(text, pictures, trial), daemon=True)
         self._thread.start()
 
-    def _ask(self, text: str, pictures: list[Image.Image]) -> None:
+    def _ask(
+        self,
+        text: str,
+        pictures: list[Image.Image],
+        trial: tuple[Version, Program, Image.Image, int] | None,
+    ) -> None:
         try:
+            if trial is not None and self.judge is not None:
+                text += self._verdict(*trial, now=pictures[-1])
             first = self.opener if not self.versions else None
             self._reply = (first or self.writer)(text, pictures)
         except (OSError, ValueError, KeyError) as error:
             self._reply = f"writer failed: {error}"
+
+    def _verdict(
+        self,
+        version: Version,
+        program: Program,
+        first: Image.Image,
+        decisions: int,
+        *,
+        now: Image.Image,
+    ) -> str:
+        """Compare the skill's scoring rate with the best; go back if it is worse."""
+        assert self.judge is not None
+        before, after = self.judge(first), self.judge(now)
+        if before is None or after is None:
+            return ""
+        won = after - before if after >= before else after  # the game restarted
+        version.gain = 100 * won / max(decisions, 1)
+        said = f"\nUnder this skill the score went from {before:g} to {after:g}."
+        if self.best is None or version.gain >= self.best[0]:
+            self.best = (version.gain, version.code, program)
+            return said
+        self._revert = self.best[2]
+        return (
+            f"{said} That is worse than this earlier skill, which is playing again. "
+            f"Start from it:\n```python\n{self.best[1]}\n```"
+        )
 
     def _report(self) -> str:
         assert self.screen is not None
@@ -126,6 +170,8 @@ class OptimizingPlayer(CodePlayer):
             program = sandbox.load(reply)
             rehearse(program, list(self._screens))
             self.program, self.memory = program, {}
+            if self._frames:
+                self._playing = (version, program, self._frames[-1])
         except Exception as error:  # anything a written program can raise
             version.problem = f"{type(error).__name__}: {error}"
         self.versions.append(version)

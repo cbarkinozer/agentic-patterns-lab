@@ -89,7 +89,7 @@ def main() -> None:
             if args.direct:
                 player = ModelPlayer()
             elif args.optimize:
-                player = OptimizingPlayer(seed, writer=llm_writer.write, opener=llm_writer.pick)
+                player = OptimizingPlayer(seed, writer=llm_writer.write, opener=llm_writer.pick, judge=llm_writer.read_score)
             else:
                 player = CodePlayer(seed, program=program)
             result = public_games.episode(

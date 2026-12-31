@@ -1026,3 +1026,18 @@ no new model calls), 2 minutes, seeds 0-2, mean normalised score over the 12 gam
 Qwen4's code was first scored as useless because it called `screen.move(...)`
 without returning it. The interface now accepts that; the flaw was ours, not the
 model's. Thinking-on programs (9 of 12 load) were not scored: too slow to be useful.
+
+### Direct play, stacked skills, and the write-and-revise loop (31 Dec)
+
+Same 12 games, 2 minutes, seeds 0-2, mean normalised score, all on the Mac.
+
+| Player | Mean | Why |
+|---|---|---|
+| 9B picks a skill once | 0.228 | |
+| 9B writes and revises while playing | 0.161 | no way to tell if a change helped |
+| 9B writes stacked skills once | 0.145 | 5 of 12 crashed or never acted |
+| Game2Player-4B Q4 playing directly | 0.033 | about 8 s per action: ~15 moves a game |
+
+Game2Player is only shown to be too slow on this Mac, not bad at playing.
+Next: a judge that reads the on-screen score with the same 9B (right on 9 of 10
+frames that show a countable score) and keeps the best skill so far.

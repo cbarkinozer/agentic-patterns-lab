@@ -44,3 +44,21 @@ def test_the_rehearsal_stops_a_useless_skill(act) -> None:
     screen = Screen([], ("ArrowUp",), (640, 400))
     with pytest.raises((ValueError, AttributeError)):
         rehearse(act, [screen])
+
+
+def test_a_skill_that_scores_less_is_dropped_for_the_best_one() -> None:
+    skills = iter("abcdefgh")
+    scores = iter([0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9])
+
+    def writer(text: str, pictures: list[Image.Image]) -> str:
+        del text, pictures
+        return f"```python\ndef act(screen, memory):\n    return screen.press('{next(skills, 'z')}')\n```"
+
+    player = OptimizingPlayer(writer=writer, judge=lambda _: float(next(scores, 9)), every=3)
+    for index in range(20):
+        player.step(frame(20 * (index % 10)), INFO)
+        if player._thread:
+            player._thread.join()
+    assert player.best is not None and player.versions[0].gain is not None
+    assert player.versions[0].gain > 0 and player.versions[1].gain == 0
+    assert "'a'" in player.best[1]
