@@ -127,9 +127,11 @@ def run(folder: Path, output: Path) -> None:
         subprocess.run(command, shell=True, check=True)
 
     sh("git clone --depth 1 https://github.com/ggml-org/llama.cpp /tmp/llama.cpp")
+    # Kaggle's driver library has no unversioned name, so CMake cannot find it alone
+    driver = "/usr/local/nvidia/lib64/libcuda.so.1"  # not the Julia packages' copies
     sh(
         "cmake /tmp/llama.cpp -B /tmp/llama.cpp/build -DGGML_CUDA=ON -DLLAMA_CURL=OFF"
-        " -DBUILD_SHARED_LIBS=OFF > /tmp/cmake.log"
+        f" -DBUILD_SHARED_LIBS=OFF -DCUDA_cuda_driver_LIBRARY={driver} > /tmp/cmake.log"
     )
     sh("cmake --build /tmp/llama.cpp/build -j 4 --target llama-server > /tmp/build.log")
     model = Path(
