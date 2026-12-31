@@ -59,3 +59,17 @@ def test_grid_goes_round_a_wall() -> None:
     goal = _thing(0.5, 0.5, "yellow")
     action = grid("yellow", wall="grey")(_screen(wall, goal, me=me), {"cell": 0.1})
     assert action is not None and action[1]["key"] in ("ArrowUp", "ArrowDown")
+
+
+def test_an_action_asked_for_but_not_returned_still_happens() -> None:
+    from skills import Screen, Thing, distance
+
+    screen = Screen([], ("ArrowUp",), (640, 400))
+
+    def forgetful(screen: Screen, memory: dict[str, object]) -> None:
+        screen.press("Space")
+
+    assert screen.run(forgetful, {}) == ("press_key", {"key": "Space"})
+    assert screen.run(lambda s, m: None, {}) is None
+    thing = Thing(0.3, 0.4, 0.1, 0.1, "red", 0.01)
+    assert distance(thing, (0.0, 0.0)) == distance(thing.at, (0.0, 0.0))

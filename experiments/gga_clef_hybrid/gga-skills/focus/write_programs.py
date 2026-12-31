@@ -52,7 +52,8 @@ shooter(enemy, keep=0.25)                  mouse aim and fire, keeping distance
 platformer(jump="Space", way="right", hazard=None)
 
 Answer with one python code block that defines `act`, either `act = template(...)` or your own
-function (it may call templates and the screen methods). No imports, no printing."""
+function (it may call templates and the screen methods). An action only happens if act returns it: `return screen.move(dx, 0)`.
+No imports, no printing."""
 
 
 def describe(things: list[Any]) -> str:

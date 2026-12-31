@@ -45,7 +45,7 @@ class CodePlayer(Explorer):
         action = None
         if self.program is not None:
             try:
-                action = self.program(self.screen, self.memory)
+                action = self.screen.run(self.program, self.memory)
             except Exception as error:  # a written program may be wrong: play on
                 self.errors.append(f"{type(error).__name__}: {error}")
         if action is None:

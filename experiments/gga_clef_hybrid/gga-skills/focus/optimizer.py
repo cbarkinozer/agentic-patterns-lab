@@ -136,7 +136,7 @@ class OptimizingPlayer(CodePlayer):
 def rehearse(program: Program, screens: list[Screen]) -> None:
     """The free test: the skill must run on recent screens and do something."""
     memory: dict[str, Any] = {}
-    actions = [program(screen, memory) for screen in screens]
+    actions = [screen.run(program, memory) for screen in screens]
     wrong = [a for a in actions if a is not None and (len(a) != 2 or a[0] not in TOOLS)]
     if wrong:
         raise ValueError(f"act returned {wrong[0]!r}, not an action from a screen method")

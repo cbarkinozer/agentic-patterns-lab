@@ -7,7 +7,7 @@ Nothing here reads a game's id, title or genre.
 """
 
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 import colorsys
 from dataclasses import dataclass, field
 from typing import Any
@@ -39,6 +39,10 @@ class Thing:
     @property
     def at(self) -> Point:
         return self.x, self.y
+
+    def __getitem__(self, index: int) -> float:
+        """A thing works wherever a position is wanted; written programs mix the two."""
+        return self.at[index]
 
 
 def colour_name(rgb: Iterable[float]) -> str:
@@ -140,6 +144,17 @@ class Screen:
     keys: tuple[str, ...]  # the movement keys this game lists
     size: tuple[int, int]
     me: Thing | None = None
+    acted: Action | None = None  # the last action asked for during this decision
+
+    def run(self, program: "Callable[[Screen, dict[str, Any]], Action | None]", memory: dict[str, Any]) -> Action | None:
+        """The program's action: returned, or else asked for and not returned."""
+        self.acted = None
+        returned = program(self, memory)
+        return returned if returned is not None else self.acted
+
+    def _do(self, tool: str, params: dict[str, Any]) -> Action:
+        self.acted = (tool, params)
+        return self.acted
 
     def find(self, colour: str | None = None, smallest: float = 0, largest: float = 1) -> list[Thing]:
         return [
@@ -161,20 +176,19 @@ class Screen:
 
     def hold(self, *ways: str, ms: int = 200) -> Action:
         keys = [self.key(way) for way in ways]
-        return "sequence", {"steps": [{"keys": keys, "duration_ms": ms}]}
+        return self._do("sequence", {"steps": [{"keys": keys, "duration_ms": ms}]})
 
     def step(self, way: str) -> Action:
-        return "press_key", {"key": self.key(way)}
+        return self._do("press_key", {"key": self.key(way)})
 
     def press(self, key: str) -> Action:
-        return "press_key", {"key": key}
+        return self._do("press_key", {"key": key})
 
     def click(self, at: Point) -> Action:
         width, height = self.size
-        return "click", {
-            "x": min(width - 1, max(0, int(at[0] * width))),
-            "y": min(height - 1, max(0, int(at[1] * height))),
-        }
+        x = min(width - 1, max(0, int(at[0] * width)))
+        y = min(height - 1, max(0, int(at[1] * height)))
+        return self._do("click", {"x": x, "y": y})
 
     def move(self, dx: float, dy: float, dead: float = 0.02) -> Action:
         """Hold the keys that head by (dx, dy); hold nothing when there."""
