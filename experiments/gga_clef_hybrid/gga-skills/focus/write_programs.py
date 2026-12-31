@@ -13,6 +13,7 @@ import base64
 from collections import defaultdict
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,9 @@ import urllib.request
 REPO = "unsloth/Qwen4-35B-A3B-GGUF"
 QUANT = "UD-Q4_K_S"
 SIDE = 768
+# any OpenAI-style server: llama-server here, or LM Studio with LLM_MODEL set
+URL = os.environ.get("LLM_URL", "http://127.0.0.1:8080/v1/chat/completions")
+MODEL = os.environ.get("LLM_MODEL", "local")
 SYSTEM = """You write the player program for a video game you have never seen.
 The program runs 5 times a second while the game keeps running, and sees only objects found in the
 screen. Positions are fractions of the screen: x 0..1 left to right, y 0..1 top to bottom.
@@ -97,6 +101,7 @@ def ask(request: dict[str, str], thinking: bool) -> dict[str, Any]:
         {"type": "text", "text": request["text"]},
     ]
     body = {
+        "model": MODEL,
         "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}],
         "temperature": 0.6,
         "top_p": 0.9,
@@ -105,7 +110,7 @@ def ask(request: dict[str, str], thinking: bool) -> dict[str, Any]:
         "chat_template_kwargs": {"reasoning_effort": "low"} if thinking else {"enable_thinking": False},
     }
     call = urllib.request.Request(
-        "http://127.0.0.1:8080/v1/chat/completions",
+        URL,
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"},
     )

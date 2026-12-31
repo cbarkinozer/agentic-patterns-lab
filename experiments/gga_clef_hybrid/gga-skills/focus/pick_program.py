@@ -7,6 +7,7 @@ program can still steer the skills. Needs a llama-server on port 8080.
 """
 
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -63,14 +64,15 @@ def pick(request: dict[str, str]) -> dict[str, Any]:
         {"type": "text", "text": request["text"]},
     ]
     body = {
+        "model": os.environ.get("LLM_MODEL", "local"),
         "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}],
         "temperature": 0.2,
         "max_tokens": 600,
         "chat_template_kwargs": {"enable_thinking": False},  # or it never answers
-        "response_format": {"type": "json_schema", "json_schema": {"schema": schema()}},
+        "response_format": {"type": "json_schema", "json_schema": {"name": "pick", "schema": schema()}},
     }
     call = urllib.request.Request(
-        "http://127.0.0.1:8080/v1/chat/completions",
+        os.environ.get("LLM_URL", "http://127.0.0.1:8080/v1/chat/completions"),
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"},
     )

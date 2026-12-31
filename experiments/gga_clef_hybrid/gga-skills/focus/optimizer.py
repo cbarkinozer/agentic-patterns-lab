@@ -17,11 +17,15 @@ from PIL import Image
 
 from code_player import CodePlayer
 import sandbox
+from skills import Screen
+from templates import Program
 from write_programs import describe
 
 # (request text, screenshots oldest first) -> reply holding a python block
 Writer = Callable[[str, list[Image.Image]], str]
 APART = 10  # decisions between the two screenshots, about two seconds
+REPLAY = 20  # recent screens a new skill is tried on before it goes live
+TOOLS = ("skip", "press_key", "click", "sequence")
 
 
 @dataclass
@@ -34,6 +38,7 @@ class Version:
 @dataclass
 class OptimizingPlayer(CodePlayer):
     writer: Writer = field(kw_only=True)
+    opener: Writer | None = None  # a quicker first skill: usually a template pick
     brief: str = ""
     every: int = 100  # decisions a skill plays before it is revised
     versions: list[Version] = field(default_factory=list[Version])
@@ -45,6 +50,7 @@ class OptimizingPlayer(CodePlayer):
     _mine: int = 0  # decisions the current skill made
     _menus: int = 0
     _was_used: int = 0
+    _screens: deque[Screen] = field(default_factory=lambda: deque[Screen](maxlen=REPLAY))
 
     def step(self, image: bytes, info: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         self.brief = f"Game: {info.get('description', '')}\nControls: {info.get('controls', '')}"
@@ -62,6 +68,8 @@ class OptimizingPlayer(CodePlayer):
 
     def _play(self, image: bytes, *args: Any) -> tuple[str, dict[str, Any]]:
         action = super()._play(image, *args)
+        if self.screen is not None:
+            self._screens.append(self.screen)
         self._write(image)
         return action
 
@@ -79,7 +87,8 @@ class OptimizingPlayer(CodePlayer):
 
     def _ask(self, text: str, pictures: list[Image.Image]) -> None:
         try:
-            self._reply = self.writer(text, pictures)
+            first = self.opener if not self.versions else None
+            self._reply = (first or self.writer)(text, pictures)
         except (OSError, ValueError, KeyError) as error:
             self._reply = f"writer failed: {error}"
 
@@ -114,13 +123,25 @@ class OptimizingPlayer(CodePlayer):
         reply, self._reply = self._reply or "", None
         version = Version(sandbox.code_block(reply), self._decisions)
         try:
-            self.program = sandbox.load(reply)
-            self.memory = {}
-        except (SyntaxError, ValueError, NameError, TypeError) as error:
+            program = sandbox.load(reply)
+            rehearse(program, list(self._screens))
+            self.program, self.memory = program, {}
+        except Exception as error:  # anything a written program can raise
             version.problem = f"{type(error).__name__}: {error}"
         self.versions.append(version)
         self.errors = []
         self._since = self._mine = self._menus = 0
+
+
+def rehearse(program: Program, screens: list[Screen]) -> None:
+    """The free test: the skill must run on recent screens and do something."""
+    memory: dict[str, Any] = {}
+    actions = [program(screen, memory) for screen in screens]
+    wrong = [a for a in actions if a is not None and (len(a) != 2 or a[0] not in TOOLS)]
+    if wrong:
+        raise ValueError(f"act returned {wrong[0]!r}, not an action from a screen method")
+    if screens and all(a is None for a in actions):
+        raise ValueError(f"act returned None on all of the last {len(screens)} screens")
 
 
 def small(image: bytes) -> Image.Image:

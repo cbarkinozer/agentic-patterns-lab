@@ -1,8 +1,10 @@
 import io
 
 from PIL import Image, ImageDraw
+import pytest
 
-from optimizer import OptimizingPlayer
+from optimizer import OptimizingPlayer, rehearse
+from skills import Screen
 
 INFO = {"description": "A game.", "controls": "Arrow keys move.", "width": 640, "height": 400}
 
@@ -35,3 +37,10 @@ def test_the_written_skill_plays_and_is_revised() -> None:
     assert keys[-2:].count("z") >= 1  # the bad revision did not stop the skill
     assert player.versions[1].problem.startswith("ValueError")
     assert "could not be loaded" in asked[2]
+
+
+@pytest.mark.parametrize("act", [lambda s, m: None, lambda s, m: "left", lambda s, m: s.gone])
+def test_the_rehearsal_stops_a_useless_skill(act) -> None:
+    screen = Screen([], ("ArrowUp",), (640, 400))
+    with pytest.raises((ValueError, AttributeError)):
+        rehearse(act, [screen])
