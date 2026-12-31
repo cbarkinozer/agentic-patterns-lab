@@ -51,6 +51,7 @@ def main() -> None:
     parser.add_argument("--mode", choices=("quick", "think"), default="quick")
     parser.add_argument("--direct", action="store_true", help="the served model plays")
     parser.add_argument("--optimize", action="store_true", help="the served model writes and revises")
+    parser.add_argument("--explorer", action="store_true", help="the baseline: no skill at all")
     args = parser.parse_args()
     replies = json.loads(args.programs.read_text()) if args.programs else None
     args.output.mkdir(parents=True, exist_ok=True)
@@ -78,7 +79,7 @@ def main() -> None:
         for seed in args.seeds:
             folder = args.output / f"{game_id}-template-s{seed}"
             folder.mkdir(exist_ok=True)
-            program, failure, wrote = PICKS.get(game_id), "", 0.0
+            program, failure, wrote = None if args.explorer else PICKS.get(game_id), "", 0.0
             if replies is not None:
                 reply = replies[f"{game_id}|{args.mode}"]
                 wrote = reply["seconds"]

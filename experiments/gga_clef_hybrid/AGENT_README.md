@@ -1041,3 +1041,8 @@ Same 12 games, 2 minutes, seeds 0-2, mean normalised score, all on the Mac.
 Game2Player is only shown to be too slow on this Mac, not bad at playing.
 Next: a judge that reads the on-screen score with the same 9B (right on 9 of 10
 frames that show a countable score) and keeps the best skill so far.
+
+The judged loop finished (see below for the numbers): reading the score did not
+rescue revising during a 2-minute game. Next: drop bare movement keys in games
+that list none (found on cavebots, rule uses only the controls text), then compare
+against the explorer over 10 minutes.

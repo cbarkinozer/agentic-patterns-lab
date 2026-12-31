@@ -15,6 +15,24 @@ from explorer import Action, Explorer, Frame, Profile
 from skills import Screen, Tracker
 from templates import Program
 
+MOVEMENT = {"arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"}
+
+
+def only_moves(action: Action) -> bool:
+    """Whether an input does nothing but press movement keys (or nothing at all)."""
+    tool, params = action
+    if tool == "press_key":
+        return params["key"].lower() in MOVEMENT
+    if tool != "sequence":
+        return False
+    steps = params["steps"]
+    return all(
+        "x" not in step
+        and not step.get("buttons")
+        and all(key.lower() in MOVEMENT for key in step.get("keys", []))
+        for step in steps
+    )
+
 
 @dataclass
 class CodePlayer(Explorer):
@@ -48,6 +66,8 @@ class CodePlayer(Explorer):
                 action = self.screen.run(self.program, self.memory)
             except Exception as error:  # a written program may be wrong: play on
                 self.errors.append(f"{type(error).__name__}: {error}")
+        if action is not None and not brief.moves and only_moves(action):
+            action = None  # the game lists no movement keys: the move would do nothing
         if action is None:
             action = super()._play(image, info, brief, before, frame, changed)
         else:
