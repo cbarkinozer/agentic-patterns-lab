@@ -1047,3 +1047,22 @@ The judged loop finished: mean 0.135 (unjudged loop 0.161, pick once 0.228); onl
 during a 2-minute game. Next: drop bare movement keys in games
 that list none (found on cavebots, rule uses only the controls text), then compare
 against the explorer over 10 minutes.
+
+### Public games over 10 minutes (31 Dec)
+
+Four public games, 10 minutes, seeds 0-1, same Mac, the two arms run in parallel.
+
+| Game | Explorer (no model) | 9B picks |
+|---|---|---|
+| asteroid_capitalist | 0.195 | 0.284 |
+| off_line | 0.039 | 0.017 |
+| blarglike | 0.002 | 0.001 |
+| cavebots | 0.693 | 0.221 |
+| mean | 0.232 | 0.130 |
+
+Finding: with more time the no-model explorer is clearly ahead on the public games,
+almost entirely because of cavebots. The 9B-picked skill is ahead only on asteroid.
+The 2-minute tie (0.103 vs 0.097) does not hold at 10 minutes. The 12-game lead of
+the 9B (0.228 vs about 0.11) comes from our own small games and from 2-minute runs.
+Hypothesis, not tested: a fixed skill repeats the same mistake for the whole game,
+while random exploring keeps reaching new states.
