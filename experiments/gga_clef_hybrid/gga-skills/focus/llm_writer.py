@@ -65,11 +65,11 @@ def write(text: str, pictures: list[Image.Image]) -> str:
 COLOURS = "white black grey red orange yellow green cyan blue purple pink brown unknown none"
 
 
-def read_game(text: str, picture: Image.Image) -> dict[str, str]:
+def read_game(text: str, pictures: list[Image.Image]) -> dict[str, str]:
     """What the game is about, read once from its description and one screen."""
     colour = {"type": "string", "enum": COLOURS.split()}
     line = {"type": "string", "maxLength": 200}
-    fields: dict[str, object] = {"about": line, "scores_by": line, "me": colour}
+    fields: dict[str, object] = {"about": line, "scores_by": line, "loses_by": line, "me": colour}
     fields |= {"collect": colour, "avoid": colour, "wall": colour}
     fields |= {"skill": {"type": "string", "enum": list(pick_program.TEMPLATES)}}
     shape: dict[str, object] = {"type": "object", "additionalProperties": False}
@@ -78,18 +78,13 @@ def read_game(text: str, picture: Image.Image) -> dict[str, str]:
     ask += "controls (not of a pickup). collect, avoid, wall = colours as the object list names "
     ask += "them; none if the game has no such thing. collect is also what you shoot or click. "
     ask += "skill = the closest ready player:\n" + pick_program.SYSTEM.split("\n\n")[-1]
-    image = f"data:image/jpeg;base64,{_encoded(picture)}"
+    images = [
+        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{_encoded(p)}"}}
+        for p in pictures
+    ]
     body = {
         "model": os.environ.get("LLM_MODEL", "local"),
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "image_url", "image_url": {"url": image}},
-                    {"type": "text", "text": ask},
-                ],
-            }
-        ],
+        "messages": [{"role": "user", "content": [*images, {"type": "text", "text": ask}]}],
         "temperature": 0,
         "max_tokens": 400,
         "chat_template_kwargs": {"enable_thinking": False},

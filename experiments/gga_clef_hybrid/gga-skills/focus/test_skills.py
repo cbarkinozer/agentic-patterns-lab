@@ -32,6 +32,28 @@ def test_a_read_colour_beats_what_merely_drifts() -> None:
     assert screen.me is not None and screen.me.colour == "yellow"
 
 
+def test_what_drifts_one_way_is_not_me() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400))
+    x, way = 0.3, "right"
+    for index in range(12):
+        made = Image.new("RGB", (640, 400), (16, 24, 40))
+        draw = ImageDraw.Draw(made)
+        draw.rectangle((x * 640 - 16, 184, x * 640 + 16, 216), fill="white")
+        drift = 100 + 12 * index  # a pickup that always slides right
+        draw.ellipse((drift, 50, drift + 40, 90), fill=(250, 204, 21))
+        screen = tracker.see(made)
+        way = "right" if index % 6 < 3 else "left"
+        tracker.sent(screen.hold(way))
+        x += 0.03 if way == "right" else -0.03
+    assert tracker.sure and screen.me is not None and screen.me.colour == "white"
+
+
+def test_a_thin_long_line_is_seen() -> None:
+    made = Image.new("RGB", (640, 640), (253, 222, 170))
+    ImageDraw.Draw(made).rectangle((318, 64, 322, 576), fill=(154, 205, 50))
+    assert [t.colour for t in objects(made)] == ["green"]
+
+
 def _screen(*things: Thing, me: Thing) -> Screen:
     return Screen([me, *things], ("ArrowUp",), (640, 400), me)
 

@@ -6,9 +6,10 @@ moves with the keys held. Positions are fractions of the screen (0..1, y down).
 Nothing here reads a game's id, title or genre.
 """
 
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Callable, Iterable
 import colorsys
+import itertools
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -36,6 +37,7 @@ class Thing:
     area: float  # share of the screen
     vx: float = 0.0  # screen fractions per second
     vy: float = 0.0
+    track: int = 0  # the same thing from frame to frame
 
     @property
     def at(self) -> Point:
@@ -120,7 +122,10 @@ def _areas(pixels: np.ndarray) -> list[Thing]:
             continue
         index = np.array(members)
         ys, xs = index // width, index % width
-        if np.ptp(xs) < 2 or np.ptp(ys) < 2:
+        length = max(np.ptp(xs), np.ptp(ys))
+        # a line or a track; a one-pixel blend along its side is thinner than that
+        long = length >= height // 3 and len(members) > 1.5 * length
+        if (np.ptp(xs) < 2 or np.ptp(ys) < 2) and not long:
             continue  # the blended rim of a shape, not a thing
         found.append(
             Thing(
@@ -135,6 +140,9 @@ def _areas(pixels: np.ndarray) -> list[Thing]:
     return sorted(found, key=lambda thing: -thing.area)
 
 
+_TRACKS = itertools.count(1)
+
+
 def follow(before: list[Thing], after: list[Thing], seconds: float) -> None:
     """Give each thing the velocity from its nearest alike predecessor."""
     free = list(before)
@@ -145,12 +153,16 @@ def follow(before: list[Thing], after: list[Thing], seconds: float) -> None:
             if old.colour == thing.colour and 0.5 < (old.area / thing.area) < 2
         ]
         if not alike:
+            thing.track = next(_TRACKS)
             continue
         old = min(alike, key=lambda o: distance(o.at, thing.at))
         if distance(old.at, thing.at) < 0.15:
             free.remove(old)
+            thing.track = old.track
             thing.vx = (thing.x - old.x) / seconds
             thing.vy = (thing.y - old.y) / seconds
+        else:
+            thing.track = next(_TRACKS)
 
 
 def distance(a: Point, b: Point) -> float:
@@ -227,6 +239,11 @@ class Tracker:
     turns: bool = False
     me: Thing | None = None
     hint: str | None = None  # the colour of "me", when someone has read the game
+    sure: bool = False  # something followed the keys two different ways
+    _followed: dict[int, set[tuple[float, float]]] = field(
+        default_factory=dict[int, set[tuple[float, float]]]
+    )
+    _agreed: Counter[int] = field(default_factory=Counter[int])
     _things: list[Thing] = field(default_factory=list[Thing])
     _held: tuple[float, float] = (0.0, 0.0)
     _votes: deque[Thing] = field(default_factory=lambda: deque[Thing](maxlen=8))
@@ -250,7 +267,25 @@ class Tracker:
         self._held = (float(sum(w[0] for w in ways)), float(sum(w[1] for w in ways)))
 
     def _find_me(self, things: list[Thing]) -> None:
-        """"me" is what moved the way the keys pushed, several times running."""
+        """"me" is what follows the keys; drifting things follow one way at most."""
+        push_x, push_y = self._held
+        if push_x or push_y:
+            for t in things:
+                along = t.vx * push_x + t.vy * push_y
+                if along > 0.02 and abs(t.vx * push_y - t.vy * push_x) < 0.5 * along:
+                    self._followed.setdefault(t.track, set()).add((push_x, push_y))
+                    self._agreed[t.track] += 1
+                elif along < -0.02:
+                    self._agreed[t.track] -= 1
+        proven = [
+            t
+            for t in things
+            if len(self._followed.get(t.track, ())) >= 2 and self._agreed[t.track] >= 3
+        ]
+        self.sure = bool(proven)
+        if proven:
+            self.me = max(proven, key=lambda t: self._agreed[t.track])
+            return
         named = [t for t in things if t.colour == self.hint]
         if named:  # drifting pickups can seem to obey the keys: trust the reading
             last = self.me if self.me and self.me.colour == self.hint else None
@@ -260,7 +295,6 @@ class Tracker:
                 else max(named, key=lambda t: (t.y > 0.08, t.area))  # not the top bar
             )
             return
-        push_x, push_y = self._held
         if push_x or push_y:
             moved = [
                 t

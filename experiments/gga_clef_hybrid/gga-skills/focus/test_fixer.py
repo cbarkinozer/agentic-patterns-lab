@@ -1,3 +1,4 @@
+import io
 import threading
 
 from PIL import Image
@@ -63,6 +64,16 @@ def test_a_plain_failure_is_reviewed_at_once_and_only_once() -> None:
     player._since = 20
     assert player._due()
     assert not player._due()
+
+
+def test_plays_whole_steps_from_menu_to_pushing_each_way() -> None:
+    made = io.BytesIO()
+    Image.new("RGB", (640, 400), (10, 10, 30)).save(made, "PNG")
+    info = {"width": 640, "height": 400, "controls": "arrow keys", "description": ""}
+    player = FixingPlayer(0, writer=lambda text, pictures: "", code="act = None")
+    actions = [player.step(made.getvalue(), info) for _ in range(45)]
+    keys = {k for tool, p in actions if tool == "sequence" for s in p["steps"] for k in s["keys"]}
+    assert keys >= {"ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"}
 
 
 def test_a_skill_that_gets_somewhere_is_left_alone() -> None:

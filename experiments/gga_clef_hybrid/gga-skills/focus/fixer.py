@@ -16,7 +16,7 @@ from typing import Any
 from PIL import Image
 
 from explorer import Action, Frame, Profile
-from optimizer import OptimizingPlayer, Version, waits
+from optimizer import OptimizingPlayer, Version, small, waits
 import pick_program
 from templates import Program
 from write_programs import describe
@@ -25,8 +25,23 @@ SEEN = 150  # decisions remembered for a review, about 30 seconds
 FIRST = 50  # decisions before the first review; later the model chooses
 RECENT = 15  # decisions that show a plain failure, about 3 seconds
 SETTLE = 20  # decisions a new skill gets before it can be called a failure
+PUSH = 5  # decisions each direction is held while looking for "me"
+REPROBE = 40  # decisions before looking again, if nothing followed
 LOOK = 10  # decisions before the game is read: the menu should be gone by then
-Reader = Callable[[str, Image.Image], dict[str, str]]
+# what anyone who has played games knows about each kind
+SENSE = {
+    "shooter": "Never ram: touching an enemy or a rock costs a life. Keep your distance, "
+    "back away from anything that comes close, and keep firing at the nearest enemy.",
+    "collect": "Give hazards a wide berth; never cross one to reach a goal.",
+    "lanes": "Be where nothing is about to arrive; safety first, pickups second.",
+    "grid": "Every step costs: take short routes and do not push into walls.",
+    "clicker": "Click targets before they leave; never click the harmful ones.",
+}
+ALWAYS = (
+    "If the goal is to stay on a line or track, use line_up(colour of the line); it may "
+    "change colour when you leave it, so line_up on both colours."
+)
+Reader = Callable[[str, list[Image.Image]], dict[str, str]]
 
 
 @dataclass
@@ -83,6 +98,9 @@ class FixingPlayer(OptimizingPlayer):
     kept: int = 0  # reviews that left the skill alone
     _urgent: str = ""  # the failure that forced the review in hand
     _frames: deque[Image.Image] = field(default_factory=lambda: deque[Image.Image](maxlen=FIRST))
+    _intro: Image.Image | None = None  # the first screen: title, goal, instructions
+    _pushes: list[str] = field(default_factory=list[str])  # directions still to push
+    _probed: int = -REPROBE  # decision at which the last probe began
     _ready: bool = False  # the reply in hand is a template, not model-written code
 
     def __post_init__(self) -> None:
@@ -102,9 +120,40 @@ class FixingPlayer(OptimizingPlayer):
         used = self.used
         action = super()._play(image, info, brief, before, frame, changed)
         self._moves = bool(brief.moves)
+        push = self._find_me(brief)
+        if push is not None:
+            self.used = used
+            return push
         me = self.screen.me if self.screen else None
         if self._decisions > self.grace:
             self._window.append(Seen(action if self.used > used else None, me.at if me else None))
+        return action
+
+    def step(self, image: bytes, info: dict[str, Any]) -> Action:
+        if self._intro is None:
+            self._intro = small(image)
+        return super().step(image, info)
+
+    def _find_me(self, brief: Profile) -> Action | None:
+        """Push each way in turn until something follows: that is what we control."""
+        tracker, screen = self._tracker, self.screen
+        if tracker is None or screen is None or not brief.moves or self._decisions <= LOOK:
+            return None
+        if tracker.sure:
+            self._pushes.clear()
+            return None
+        if not self._pushes:
+            if self._decisions - self._probed < REPROBE:
+                return None
+            self._probed = self._decisions
+            ways = ("left", "right", "up", "down")
+            self._pushes = [way for way in ways for _ in range(PUSH)]
+        way = self._pushes.pop(0)
+        if not brief.turn_based:
+            action = screen.hold(way)
+        else:  # one step, then a look
+            action = screen.step(way) if len(self._pushes) % 2 else ("skip", {})
+        tracker.sent(action)
         return action
 
     def _due(self) -> bool:
@@ -132,7 +181,8 @@ class FixingPlayer(OptimizingPlayer):
         if self.reader is not None and not self.notes and self.screen is not None:
             seen = f"{self.brief}\nObjects now:\n{describe(self.screen.things)}"
             try:
-                self.notes = self.reader(seen, pictures[-1])
+                seen += "\nThe first screenshot is the opening screen, the last one is play."
+                self.notes = self.reader(seen, [self._intro or pictures[-1], pictures[-1]])
             except (OSError, ValueError, KeyError) as error:
                 self.errors.append(f"reading failed: {error}")
             me = self.notes.get("me", "unknown")
@@ -168,11 +218,12 @@ class FixingPlayer(OptimizingPlayer):
         counts = Counter(t.colour for t in self.screen.things if t is not self.screen.me)
         others = ", ".join(f"{colour} x{n}" for colour, n in counts.most_common(8))
         own = self.screen.me.colour if self.screen.me else "unknown"
+        sense = SENSE.get(self.notes.get("skill", ""), "")
         wrong = f"\nIt is failing now: {self._urgent}. Change it." if self._urgent else ""
         return (
             f"{report}\nWatched for {len(seen)} decisions, the skill did: {did}.{wrong}\n"
             f"Colours of the other objects: {others}. Your colour is {own}: never target it.\n"
-            "Change what would score more; do not repeat code that did badly."
+            f"{sense}\n{ALWAYS}\nChange what would score more; do not repeat code that did badly."
         )
 
     def _adopt(self) -> None:

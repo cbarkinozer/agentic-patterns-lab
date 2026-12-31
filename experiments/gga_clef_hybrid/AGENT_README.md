@@ -1094,3 +1094,15 @@ One live asteroid_capitalist run (not scored against the other players yet):
   for off_line and wrong here. Next: probe with opposite keys and take what follows.
 - The first template aimed at orange; the enemies are red (a later rewrite shoots red).
 An earlier version (no template) gave 0.149 on seed 0 and got its first skill at 30 s.
+
+### Finding "me" by pushing, opening screen, genre sense (31 Dec)
+
+Added: push each way and take what follows; thin long lines are kept (off_line's green
+line was dropped as noise); the reading gets the opening screen; per-genre advice in
+rewrites; the ready shooter backs away from anything sizeable nearby.
+- On recorded off_line frames the car follows all four pushes under one track.
+- Live, "me" is still not found reliably on off_line or asteroid_capitalist. Not yet
+  debugged: log when a track is proven and why it is lost.
+- off_line reading is now right (me black, collect blue, avoid orange, stay on the green
+  line), but the ready skill it starts (lanes) has no notion of a line.
+- 1-minute single runs: asteroid 0.097, off_line 0.009. Not comparable to 2-minute rows.

@@ -169,8 +169,11 @@ def shooter(enemy: str, keep: float = 0.25) -> Program:
         if me is None and screen.keys:
             memory["probe"] = memory.get("probe", 0) + 1
             ways = [("right", "down", "left", "up")[(memory["probe"] // 3) % 4]]
-        elif me and distance(me.at, foe.at) < keep:
-            ways = ["left" if foe.x > me.x else "right", "up" if foe.y > me.y else "down"]
+        elif me:  # anything sizeable and close can be flown into, not only enemies
+            solid = [t for t in screen.find(smallest=0.25 * me.area) if distance(me.at, t.at) < keep]
+            near = screen.nearest(solid)
+            if near is not None:
+                ways = ["left" if near.x > me.x else "right", "up" if near.y > me.y else "down"]
         _, point = screen.click((foe.x + 0.1 * foe.vx, foe.y + 0.1 * foe.vy))
         keys = [screen.key(way) for way in ways]
         step = {"keys": keys, "buttons": ["left"], "duration_ms": 150, **point}
