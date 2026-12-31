@@ -1106,3 +1106,13 @@ rewrites; the ready shooter backs away from anything sizeable nearby.
 - off_line reading is now right (me black, collect blue, avoid orange, stay on the green
   line), but the ready skill it starts (lanes) has no notion of a line.
 - 1-minute single runs: asteroid 0.097, off_line 0.009. Not comparable to 2-minute rows.
+
+### Why "me" was lost, from live logs (31 Dec)
+
+- Pushing each way does prove "me": off_line's car (its lower half), asteroid's ship.
+- off_line: it dies every few seconds during the pushes and forgot "me" each time.
+- asteroid title screen: look-alike letters swap tracks and were "proven". Things with
+  5 or more look-alikes can no longer be me.
+- Remembering the proven looks helps, but is not enough: after the ship is pushed into
+  a corner a grey rock is still taken for it. Not yet explained (suspected: the rock was
+  proven too). Pushing also costs health on off_line and corners the ship.

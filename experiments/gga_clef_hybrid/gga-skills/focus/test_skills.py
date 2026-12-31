@@ -54,6 +54,36 @@ def test_a_thin_long_line_is_seen() -> None:
     assert [t.colour for t in objects(made)] == ["green"]
 
 
+def test_after_a_menu_me_is_known_again_by_its_looks() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400))
+    x = 0.3
+    for index in range(12):
+        way = "right" if index % 6 < 3 else "left"
+        screen = tracker.see(picture(x))
+        tracker.sent(screen.hold(way))
+        x += 0.03 if way == "right" else -0.03
+    assert tracker.sure
+    menu = tracker.see(Image.new("RGB", (640, 400), (16, 24, 40)))
+    assert menu.me is None
+    again = tracker.see(picture(0.5))
+    assert again.me is not None and again.me.colour == "white"
+
+
+def test_one_of_many_look_alikes_is_never_proven_me() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400))
+    x = 0.1
+    for index in range(12):
+        made = Image.new("RGB", (640, 400), (16, 24, 40))
+        for copy in range(6):
+            left = int(x * 640) + copy * 70
+            ImageDraw.Draw(made).rectangle((left, 184, left + 20, 204), fill="white")
+        screen = tracker.see(made)
+        way = "right" if index % 6 < 3 else "left"
+        tracker.sent(screen.hold(way))
+        x += 0.02 if way == "right" else -0.02
+    assert not tracker.sure
+
+
 def _screen(*things: Thing, me: Thing) -> Screen:
     return Screen([me, *things], ("ArrowUp",), (640, 400), me)
 

@@ -20,6 +20,7 @@ from PIL import Image
 WIDE = 320  # analysis width
 BACKGROUND_SHARE = 0.12  # a colour covering this much of the screen is backdrop
 CONTRAST = 48  # summed RGB difference from every backdrop colour
+CROWD = 5  # this many look-alikes: text or scenery
 FLOOD = 400  # more pieces than this: a tiled texture, look again more sharply
 MOVE = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 
@@ -143,6 +144,10 @@ def _areas(pixels: np.ndarray) -> list[Thing]:
 _TRACKS = itertools.count(1)
 
 
+def _alike(a: Thing, b: Thing) -> bool:
+    return a.colour == b.colour and 0.6 < a.w / b.w < 1.7 and 0.6 < a.h / b.h < 1.7
+
+
 def follow(before: list[Thing], after: list[Thing], seconds: float) -> None:
     """Give each thing the velocity from its nearest alike predecessor."""
     free = list(before)
@@ -244,6 +249,8 @@ class Tracker:
         default_factory=dict[int, set[tuple[float, float]]]
     )
     _agreed: Counter[int] = field(default_factory=Counter[int])
+    _looks: list[Thing] = field(default_factory=list[Thing])  # the parts proven to be me
+    _at: Point = (0.5, 0.5)  # where I was last known to be
     _things: list[Thing] = field(default_factory=list[Thing])
     _held: tuple[float, float] = (0.0, 0.0)
     _votes: deque[Thing] = field(default_factory=lambda: deque[Thing](maxlen=8))
@@ -280,11 +287,24 @@ class Tracker:
         proven = [
             t
             for t in things
-            if len(self._followed.get(t.track, ())) >= 2 and self._agreed[t.track] >= 3
+            if len(self._followed.get(t.track, ())) >= 2
+            and self._agreed[t.track] >= 3
+            # letters and tiles swap places and seem to move: a crowd is never me
+            and sum(_alike(t, other) for other in things) < CROWD
         ]
         self.sure = bool(proven)
         if proven:
             self.me = max(proven, key=lambda t: self._agreed[t.track])
+            self._looks, self._at = proven, self.me.at
+            return
+        if self._looks:  # dying or a menu breaks the track: know it again by its looks
+            same = [t for t in things if any(_alike(t, old) for old in self._looks)]
+            near = min(same, key=lambda t: distance(t.at, self._at), default=None)
+            # several things look like me: only the one where I just was can be me
+            if near is not None and (len(same) == 1 or distance(near.at, self._at) < 0.15):
+                self.me, self._at = near, near.at
+            else:
+                self.me = None
             return
         named = [t for t in things if t.colour == self.hint]
         if named:  # drifting pickups can seem to obey the keys: trust the reading
