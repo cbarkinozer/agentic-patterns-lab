@@ -1008,3 +1008,21 @@ about 3 s, delay included in play.
 - Its off_line pick beats mine by a lot: a hand pick is not an upper bound.
 - Caveat: the templates and all eight added games were written by the same agent,
   so these games are no longer a clean held-out test for the templates.
+
+### Model picks after fixing the form, and Qwen4 writing code (31 Dec)
+
+The pick form had four names for one idea (goal, target, catch, enemy) and both
+models often filled the wrong one. With one `target` field (saved answers repaired,
+no new model calls), 2 minutes, seeds 0-2, mean normalised score over the 12 games:
+
+| Player | Mean | Notes |
+|---|---|---|
+| 9B picks, repaired form | 0.228 | best model-driven player so far |
+| 9B picks, original form | 0.183 | |
+| Qwen4-35B picks, repaired | 0.180 | a bigger model did not pick better |
+| Qwen4-35B writes code, no thinking | 0.177 | all 12 programs load |
+| Agent's hand picks (10 games) | 0.282 | ceiling-like, not comparable |
+
+Qwen4's code was first scored as useless because it called `screen.move(...)`
+without returning it. The interface now accepts that; the flaw was ours, not the
+model's. Thinking-on programs (9 of 12 load) were not scored: too slow to be useful.
