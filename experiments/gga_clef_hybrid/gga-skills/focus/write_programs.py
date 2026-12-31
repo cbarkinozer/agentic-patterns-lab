@@ -101,7 +101,8 @@ def ask(request: dict[str, str], thinking: bool) -> dict[str, Any]:
         "temperature": 0.6,
         "top_p": 0.9,
         "max_tokens": 6000 if thinking else 1200,
-        "chat_template_kwargs": {"enable_thinking": thinking, "reasoning_effort": "low"},
+        # the model refuses a reasoning level together with thinking switched off
+        "chat_template_kwargs": {"reasoning_effort": "low"} if thinking else {"enable_thinking": False},
     }
     call = urllib.request.Request(
         "http://127.0.0.1:8080/v1/chat/completions",
@@ -161,10 +162,24 @@ def run(folder: Path, output: Path) -> None:
                 time.sleep(5)
         requests = json.loads((folder / "requests.json").read_text())
         replies: dict[str, dict[str, Any]] = {}
+        import pick_program
+
+        picks: dict[str, dict[str, Any]] = {}
+        for game, request in requests.items():  # picks first: they are quick
+            try:
+                picks[f"{game}|quick"] = pick_program.pick(request)
+                print("PICK", game, json.dumps(picks[f"{game}|quick"]), flush=True)
+                (output / "picks.json").write_text(json.dumps(picks, indent=1))
+            except (OSError, ValueError, KeyError) as error:
+                print("FAILED pick", game, error, flush=True)
         for thinking in (False, True):
             for game, request in requests.items():
                 key = f"{game}|{'think' if thinking else 'quick'}"
-                replies[key] = ask(request, thinking)
+                try:
+                    replies[key] = ask(request, thinking)
+                except (OSError, ValueError, KeyError) as error:
+                    print("FAILED", key, error, flush=True)
+                    continue
                 print("REPLY", key, json.dumps(replies[key]), flush=True)
                 (output / "replies.json").write_text(json.dumps(replies, indent=1))
     finally:
@@ -188,6 +203,9 @@ subprocess.run([sys.executable, str(root / "write_programs.py"), "run"], check=T
 def build(requests: Path, output: Path) -> None:
     files = {
         "write_programs.py": base64.b64encode(Path(__file__).read_bytes()).decode(),
+        "pick_program.py": base64.b64encode(
+            Path(__file__).with_name("pick_program.py").read_bytes()
+        ).decode(),
         "requests.json": base64.b64encode(requests.read_bytes()).decode(),
     }
     output.mkdir(parents=True, exist_ok=True)

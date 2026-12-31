@@ -976,3 +976,35 @@ flee, aim, grid route), with a model choosing, filling in and later writing the 
 Unknown: whether an open model that fits the offline machine can do it.
 
 Reflex-1 is out of this work at the user's request.
+
+## Skills and templates, 31 Dec 2026, real time (the game never stops)
+
+The paused mode is removed. `focus/skills.py` (objects with colour and velocity; "me"
+found as what moves with the keys), `focus/templates.py` (collect, clicker, lanes,
+grid, shooter, platformer), about 35 ms a frame on the Mac's CPU.
+
+Raw scores, 2 minutes, seeds 0-2. "Hand picks": the agent chose template and colours
+per game, a ceiling and not a general player. "LFM3-VL-2B picks": the model chose
+from one screenshot plus the public brief, answer shape enforced, F16 on the Mac,
+about 3 s, delay included in play.
+
+| Game | Hand picks | LFM3-VL-2B picks |
+|---|---|---|
+| gem_run | 3, 5, 4 | 3, 1, 3 |
+| balloon_pop | 132, 132, 132 | 60, 100, 44 |
+| rock_rain | 55, 35, 53 | 10, 11, 12 |
+| step_maze | 2, 12, 1 | 0, 1, 0 |
+| fish_feast | 38, 16, 12 | 14, 20, 44 |
+| mole_patch | 4, 4, 5 (template never fired) | 2, 1, 1 |
+| apple_catch | 40, 42, 52 | 28, 21, 21 |
+| star_floor | 50, 51, 2 | 0, 1, 0 |
+| asteroid_capitalist | 940, 1120, 1260 | 630, 600, 680 |
+| off_line | 2, 3, 2 | 37, 17, 23 |
+
+- The skills carry most of the score when the choice is right.
+- LFM3-VL-2B writing code itself: 3 of 12 programs load. Choosing from a fixed form
+  it works far better; its misses are naming the player's colour as the goal, taking
+  a mouse game for a walking one, and leaving out what to avoid.
+- Its off_line pick beats mine by a lot: a hand pick is not an upper bound.
+- Caveat: the templates and all eight added games were written by the same agent,
+  so these games are no longer a clean held-out test for the templates.
