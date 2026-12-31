@@ -1066,3 +1066,18 @@ The 2-minute tie (0.103 vs 0.097) does not hold at 10 minutes. The 12-game lead 
 the 9B (0.228 vs about 0.11) comes from our own small games and from 2-minute runs.
 Hypothesis, not tested: a fixed skill repeats the same mistake for the whole game,
 while random exploring keeps reaching new states.
+
+### Watching games, and repair on visible failure (31 Dec)
+
+Watched live with `watch.py`. Not yet compared by score.
+
+- blarglike: tiled walls shredded into 763 pieces and hid the pickups. Frames with
+  more than 400 pieces are now re-read keeping the most contrasting pixel (98 pieces,
+  batteries seen as orange). The other 11 games analyse as before on sampled frames.
+- The 9B pick there was `grid(goal='yellow')`, which is the player's own colour.
+- `fixer.py`: the model rewrites the skill when the code sees it fail (crash, no move,
+  only waits, "me" not found or not moving). Free-text replies took up to 59 s; a JSON
+  form with one sentence of reason and then code takes about 5 s. The first live repair
+  on blarglike still targeted the player's own colour.
+- off_line: "me" was a blue pickup, not the car. Pickups drift, so they look like they
+  obey the keys, and no failure trigger fires. Finding "me" is the thing to fix next.

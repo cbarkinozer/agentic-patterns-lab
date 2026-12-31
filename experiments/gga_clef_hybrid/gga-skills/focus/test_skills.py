@@ -73,3 +73,14 @@ def test_an_action_asked_for_but_not_returned_still_happens() -> None:
     assert screen.run(lambda s, m: None, {}) is None
     thing = Thing(0.3, 0.4, 0.1, 0.1, "red", 0.01)
     assert distance(thing, (0.0, 0.0)) == distance(thing.at, (0.0, 0.0))
+
+
+def test_a_tiled_texture_does_not_hide_a_thin_sprite() -> None:
+    made = Image.new("RGB", (1600, 1000), (10, 36, 62))
+    draw = ImageDraw.Draw(made)
+    for x in range(0, 800, 20):
+        for y in range(0, 1000, 20):
+            draw.rectangle((x, y, x + 14, y + 14), fill=(100, 140, 180))
+    draw.rectangle((1200, 500, 1220, 540), outline=(240, 120, 40), width=5)
+    things = objects(made)
+    assert [t for t in things if t.colour == "orange" and abs(t.x - 0.756) < 0.02]

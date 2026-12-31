@@ -19,6 +19,7 @@ from PIL import Image
 WIDE = 320  # analysis width
 BACKGROUND_SHARE = 0.12  # a colour covering this much of the screen is backdrop
 CONTRAST = 48  # summed RGB difference from every backdrop colour
+FLOOD = 400  # more pieces than this: a tiled texture, look again more sharply
 MOVE = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 
 Action = tuple[str, dict[str, Any]]
@@ -64,8 +65,28 @@ def colour_name(rgb: Iterable[float]) -> str:
 
 def objects(picture: Image.Image) -> list[Thing]:
     """Connected areas that stand out from the backdrop colours, largest first."""
-    small = picture.convert("RGB").resize((WIDE, max(1, picture.height * WIDE // picture.width)))
-    pixels = np.asarray(small, dtype=np.int16)
+    size = (WIDE, max(1, picture.height * WIDE // picture.width))
+    small = picture.convert("RGB").resize(size)
+    found = _areas(np.asarray(small, dtype=np.int16))
+    # averaging shreds tiled textures and fades thin sprites into them
+    return _areas(_sharpened(picture)) if len(found) > FLOOD else found
+
+
+def _sharpened(picture: Image.Image) -> np.ndarray:
+    """Shrink by keeping each block's pixel furthest from the commonest colour."""
+    full = np.asarray(picture.convert("RGB"), dtype=np.int16)
+    block = max(1, round(picture.width / WIDE))
+    height, width = full.shape[0] // block, full.shape[1] // block
+    blocks = full[: height * block, : width * block].reshape(height, block, width, block, 3)
+    blocks = blocks.transpose(0, 2, 1, 3, 4).reshape(height * width, block * block, 3)
+    centres = blocks[:, (block * block) // 2]
+    colours, counts = np.unique(centres // 24, axis=0, return_counts=True)
+    backdrop = centres[(centres // 24 == colours[np.argmax(counts)]).all(axis=1)].mean(axis=0)
+    furthest = np.abs(blocks - backdrop).sum(axis=2).argmax(axis=1)
+    return blocks[np.arange(len(blocks)), furthest].reshape(height, width, 3)
+
+
+def _areas(pixels: np.ndarray) -> list[Thing]:
     height, width = pixels.shape[:2]
     keys = (pixels // 24).reshape(-1, 3)
     colours, inverse, counts = np.unique(keys, axis=0, return_inverse=True, return_counts=True)

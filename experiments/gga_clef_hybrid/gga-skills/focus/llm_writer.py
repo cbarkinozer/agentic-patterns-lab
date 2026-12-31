@@ -25,6 +25,10 @@ def write(text: str, pictures: list[Image.Image]) -> str:
         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{_encoded(p)}"}}
         for p in pictures
     ]
+    # free replies explain themselves at length; a form holds the model to the code
+    shape: dict[str, object] = {"type": "object", "required": ["why", "code"], "additionalProperties": False}
+    why = {"type": "string", "maxLength": 200}  # one sentence of thought, before the code
+    shape["properties"] = {"why": why, "code": {"type": "string", "maxLength": 500}}
     body = {
         "model": os.environ.get("LLM_MODEL", "local"),
         "messages": [
@@ -32,14 +36,16 @@ def write(text: str, pictures: list[Image.Image]) -> str:
             {"role": "user", "content": [*images, {"type": "text", "text": text}]},
         ],
         "temperature": 0.3,
-        "max_tokens": 700,
+        "max_tokens": 300,
         "chat_template_kwargs": {"enable_thinking": False},
+        "response_format": {"type": "json_schema", "json_schema": {"name": "c", "schema": shape}},
     }
     request = urllib.request.Request(
         URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
     )
     with urllib.request.urlopen(request, timeout=120) as response:
-        return json.loads(response.read())["choices"][0]["message"]["content"]
+        reply = json.loads(response.read())["choices"][0]["message"]["content"]
+    return f"```python\n{json.loads(reply)['code']}\n```"
 
 
 def pick(text: str, pictures: list[Image.Image]) -> str:

@@ -18,7 +18,9 @@ import time
 from typing import Any
 
 from code_player import CodePlayer
-from explorer import Action, Explorer, Frame, Profile
+from explorer import Action, Frame, Profile
+from fixer import FixingPlayer
+import llm_writer
 import public_games
 import sandbox
 import template_study
@@ -97,7 +99,7 @@ class Watched(CodePlayer):
 
     def step(self, image: bytes, info: dict[str, Any]) -> Action:
         self._played, used = False, self.used
-        action = Explorer.step(self, image, info)
+        action = super().step(image, info)
         self._start = self._start or time.monotonic()
         self._step += 1
         if self.used > used:
@@ -114,11 +116,29 @@ class Watched(CodePlayer):
         ]
         STATE.update(
             game=self.game, seconds=seconds, step=self._step, used=self.used, who=who,
-            action=words, clicks=clicks, things=things, pick=self.pick, log=self.log,
+            action=words, clicks=clicks, things=things, pick=self._story(), log=self.log,
             size=[int(info["width"]), int(info["height"])],
             image=base64.b64encode(image).decode(), done=False,
         )
         return action
+
+    def _story(self) -> str:
+        return self.pick
+
+
+@dataclass
+class WatchedFixing(Watched, FixingPlayer):
+    """The same, while the served model repairs the skill."""
+
+    def _story(self) -> str:
+        fixes = len(self.versions) - 1
+        why = self.complaints[-1] if self.complaints else "henüz hata yok"
+        code = self.versions[-1].code if self.versions else ""
+        problem = self.versions[-1].problem if self.versions else ""
+        lines = [code, f"Model düzeltmesi: {fixes}", f"Son şikâyet: {why}"]
+        lines += [f"Yüklenemedi: {problem}"] if problem else []
+        lines += ["Model şu an yazıyor…"] if self._thread is not None else []
+        return "\n".join(lines)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -142,6 +162,7 @@ def main() -> None:
     parser.add_argument("--harness", type=Path, required=True)
     parser.add_argument("--game", choices=games, required=True)
     parser.add_argument("--programs", type=Path, help="saved model picks")
+    parser.add_argument("--fix", action="store_true", help="the served model repairs the skill")
     parser.add_argument("--explorer", action="store_true", help="play with no skill")
     parser.add_argument("--minutes", type=float, default=2)
     parser.add_argument("--seed", type=int, default=0)
@@ -157,7 +178,12 @@ def main() -> None:
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"http://127.0.0.1:{args.port}", flush=True)
-    player = Watched(args.seed, program=program, game=args.game, pick=pick)
+    player: Watched = Watched(args.seed, program=program, game=args.game, pick=pick)
+    if args.fix and program is not None:
+        player = WatchedFixing(
+            args.seed, program=program, game=args.game, writer=llm_writer.write,
+            code=sandbox.code_block(reply["reply"]), grace=int(reply["seconds"] * 5),
+        )
     result = public_games.episode(
         args.game, "template", args.seed, args.minutes, output, generic=player
     )

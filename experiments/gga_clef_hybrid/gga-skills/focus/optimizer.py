@@ -86,8 +86,7 @@ class OptimizingPlayer(CodePlayer):
         """Start a revision when the current skill is old, broken or missing."""
         picture = small(image)
         self._frames.append(picture)
-        due = not self.versions or self._since >= self.every or len(self.errors) >= 3
-        if self._thread is not None or not due or self.screen is None:
+        if self._thread is not None or not self._due() or self.screen is None:
             return
         text = f"{self.brief}\n{self._report()}"
         pictures = [self._frames[0], picture]
@@ -95,6 +94,10 @@ class OptimizingPlayer(CodePlayer):
         self._playing = None  # judged once, over the decisions up to now
         self._thread = threading.Thread(target=self._ask, args=(text, pictures, trial), daemon=True)
         self._thread.start()
+
+    def _due(self) -> bool:
+        """Whether it is time to ask for a new skill."""
+        return not self.versions or self._since >= self.every or len(self.errors) >= 3
 
     def _ask(
         self,
@@ -188,6 +191,16 @@ def rehearse(program: Program, screens: list[Screen]) -> None:
         raise ValueError(f"act returned {wrong[0]!r}, not an action from a screen method")
     if screens and all(a is None for a in actions):
         raise ValueError(f"act returned None on all of the last {len(screens)} screens")
+    if screens and all(a is None or waits(a) for a in actions):
+        raise ValueError(f"act only waited on the last {len(screens)} screens")
+
+
+def waits(action: tuple[str, dict[str, Any]]) -> bool:
+    """Whether an input leaves the game untouched."""
+    tool, params = action
+    if tool != "sequence":
+        return tool == "skip"
+    return not any(s.get("keys") or s.get("buttons") or "x" in s for s in params["steps"])
 
 
 def small(image: bytes) -> Image.Image:
