@@ -84,6 +84,17 @@ def test_one_of_many_look_alikes_is_never_proven_me() -> None:
     assert not tracker.sure
 
 
+def test_a_diagonal_drift_is_not_proven_by_neighbouring_pushes() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400))
+    for index in range(12):
+        made = Image.new("RGB", (640, 400), (16, 24, 40))
+        x, y = 500 - 12 * index, 300 - 9 * index  # a rock sliding up and left
+        ImageDraw.Draw(made).ellipse((x, y, x + 40, y + 40), fill=(250, 204, 21))
+        screen = tracker.see(made)
+        tracker.sent(screen.hold("left") if index % 2 else screen.hold("left", "up"))
+    assert not tracker.sure
+
+
 def _screen(*things: Thing, me: Thing) -> Screen:
     return Screen([me, *things], ("ArrowUp",), (640, 400), me)
 

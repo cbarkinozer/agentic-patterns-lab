@@ -144,6 +144,14 @@ def _areas(pixels: np.ndarray) -> list[Thing]:
 _TRACKS = itertools.count(1)
 
 
+def _apart(ways: set[tuple[float, float]]) -> bool:
+    """Whether two pushes a right angle or more apart are among them.
+
+    One drift can match neighbouring pushes (left and up-left), never these.
+    """
+    return any(a[0] * b[0] + a[1] * b[1] <= 0 for a, b in itertools.combinations(ways, 2))
+
+
 def _alike(a: Thing, b: Thing) -> bool:
     return a.colour == b.colour and 0.6 < a.w / b.w < 1.7 and 0.6 < a.h / b.h < 1.7
 
@@ -287,7 +295,7 @@ class Tracker:
         proven = [
             t
             for t in things
-            if len(self._followed.get(t.track, ())) >= 2
+            if _apart(self._followed.get(t.track, set()))
             and self._agreed[t.track] >= 3
             # letters and tiles swap places and seem to move: a crowd is never me
             and sum(_alike(t, other) for other in things) < CROWD
@@ -298,7 +306,12 @@ class Tracker:
             self._looks, self._at = proven, self.me.at
             return
         if self._looks:  # dying or a menu breaks the track: know it again by its looks
-            same = [t for t in things if any(_alike(t, old) for old in self._looks)]
+            same = [
+                t
+                for t in things
+                if any(_alike(t, old) for old in self._looks)
+                and sum(_alike(t, other) for other in things) < CROWD
+            ]
             near = min(same, key=lambda t: distance(t.at, self._at), default=None)
             # several things look like me: only the one where I just was can be me
             if near is not None and (len(same) == 1 or distance(near.at, self._at) < 0.15):

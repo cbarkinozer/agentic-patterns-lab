@@ -25,7 +25,7 @@ SEEN = 150  # decisions remembered for a review, about 30 seconds
 FIRST = 50  # decisions before the first review; later the model chooses
 RECENT = 15  # decisions that show a plain failure, about 3 seconds
 SETTLE = 20  # decisions a new skill gets before it can be called a failure
-PUSH = 5  # decisions each direction is held while looking for "me"
+PUSH = 2  # decisions per direction: left, then right, cancel out
 REPROBE = 40  # decisions before looking again, if nothing followed
 LOOK = 10  # decisions before the game is read: the menu should be gone by then
 # what anyone who has played games knows about each kind

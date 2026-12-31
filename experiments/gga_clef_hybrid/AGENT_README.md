@@ -1116,3 +1116,15 @@ rewrites; the ready shooter backs away from anything sizeable nearby.
 - Remembering the proven looks helps, but is not enough: after the ship is pushed into
   a corner a grey rock is still taken for it. Not yet explained (suspected: the rock was
   proven too). Pushing also costs health on off_line and corners the ship.
+
+### "me" after the fixes, and the user's think-aloud as a protocol (31 Dec)
+
+Proof now needs two pushes at least a right angle apart (left and up-left let a
+drifting rock pass), and crowds are never "me". One logging run each: the ship and the
+car are boxed correctly when a box is shown; some frames show none; one off_line frame
+still boxed a score digit. No score comparison yet.
+
+The user narrated how a person learns a new game. Stages to build the player around:
+menu (read it, press play) -> push keys, see what moves: that is me -> others: friend
+or enemy, learn from what happens -> goal -> try each button, find what it does ->
+play -> die, respawn (blinking means briefly invulnerable) -> retry and refine.
