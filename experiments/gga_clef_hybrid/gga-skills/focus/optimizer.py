@@ -95,6 +95,10 @@ class OptimizingPlayer(CodePlayer):
         self._thread = threading.Thread(target=self._ask, args=(text, pictures, trial), daemon=True)
         self._thread.start()
 
+    def _try(self, program: Program) -> None:
+        """Raise if a new skill is not fit to go live."""
+        rehearse(program, list(self._screens))
+
     def _due(self) -> bool:
         """Whether it is time to ask for a new skill."""
         return not self.versions or self._since >= self.every or len(self.errors) >= 3
@@ -171,7 +175,7 @@ class OptimizingPlayer(CodePlayer):
         version = Version(sandbox.code_block(reply), self._decisions)
         try:
             program = sandbox.load(reply)
-            rehearse(program, list(self._screens))
+            self._try(program)
             self.program, self.memory = program, {}
             if self._frames:
                 self._playing = (version, program, self._frames[-1])

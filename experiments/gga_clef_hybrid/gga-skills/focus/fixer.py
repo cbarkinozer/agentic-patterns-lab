@@ -1,25 +1,52 @@
-"""The model repairs the player's code when the code can see that it is failing.
+"""Pull a ready skill as soon as the game is read, then watch it and rewrite it.
 
-The score moves too slowly to judge a change, so the triggers are things visible
-within seconds: the skill crashes, has no move, only waits, never finds "me", or
-pushes keys while "me" stays put. The writer is told which one, and what is on
-the screen. It writes on another thread: the old skill plays on meanwhile.
+The model names the kind of game, so a template starts at once, with no code to
+write. There is no fixed schedule: each review the model says whether to change
+the skill and how long to watch before the next one. A skill that is plainly
+failing (crashes, no move, only waits, "me" stuck) is rewritten at once. Writing
+happens on another thread: the current skill plays on meanwhile.
 """
 
 from collections import Counter, deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
+import re
 from typing import Any
+
+from PIL import Image
 
 from explorer import Action, Frame, Profile
 from optimizer import OptimizingPlayer, Version, waits
+import pick_program
+from templates import Program
+from write_programs import describe
 
-WINDOW = 25  # decisions looked at, about five seconds
+SEEN = 150  # decisions remembered for a review, about 30 seconds
+FIRST = 50  # decisions before the first review; later the model chooses
+RECENT = 15  # decisions that show a plain failure, about 3 seconds
+SETTLE = 20  # decisions a new skill gets before it can be called a failure
+LOOK = 10  # decisions before the game is read: the menu should be gone by then
+Reader = Callable[[str, Image.Image], dict[str, str]]
 
 
 @dataclass
 class Seen:
     action: Action | None  # the skill's own answer
     me: tuple[float, float] | None
+
+
+def _kind(action: Action | None) -> str:
+    """An input in a word, for counting what a skill did."""
+    if action is None:
+        return "had no move"
+    if waits(action):
+        return "waited"
+    tool, params = action
+    if tool == "press_key":
+        return f"pressed {params['key']}"
+    steps = params.get("steps", [])
+    keys = sorted({key for step in steps for key in step.get("keys", [])})
+    return f"held {'+'.join(keys)}" if keys else "clicked"
 
 
 def failure(seen: list[Seen], errors: int, moves: bool) -> str:
@@ -47,9 +74,16 @@ def failure(seen: list[Seen], errors: int, moves: bool) -> str:
 class FixingPlayer(OptimizingPlayer):
     code: str = ""  # of the program it starts with
     grace: int = 0  # decisions before that program arrives
+    reader: Reader | None = None  # reads what the game is about, before the first skill
+    notes: dict[str, str] = field(default_factory=dict[str, str])
     complaints: list[str] = field(default_factory=list[str])
-    _window: deque[Seen] = field(default_factory=lambda: deque[Seen](maxlen=WINDOW))
+    _window: deque[Seen] = field(default_factory=lambda: deque[Seen](maxlen=SEEN))
     _moves: bool = False
+    patience: int = FIRST  # decisions to watch before the next review
+    kept: int = 0  # reviews that left the skill alone
+    _urgent: str = ""  # the failure that forced the review in hand
+    _frames: deque[Image.Image] = field(default_factory=lambda: deque[Image.Image](maxlen=FIRST))
+    _ready: bool = False  # the reply in hand is a template, not model-written code
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -75,29 +109,82 @@ class FixingPlayer(OptimizingPlayer):
 
     def _due(self) -> bool:
         if not self.versions:
-            return True
-        if len(self._window) < WINDOW:
-            return False
-        why = failure(list(self._window), len(self.errors), self._moves)
-        if why:
+            return self.reader is None or self._decisions > LOOK
+        recent = list(self._window)[-RECENT:]
+        why = ""
+        if len(self.errors) >= 3 or (self._since >= SETTLE and len(recent) == RECENT):
+            why = failure(recent, len(self.errors), self._moves)
+        if why and why != self._urgent:  # the same failure again waits its turn
+            self._urgent = why
             self.complaints.append(why)
-            self._window.clear()
-        return bool(why)
+            return True
+        if self._since < self.patience:
+            return False
+        self._urgent = ""
+        return True
+
+    def _ask(
+        self,
+        text: str,
+        pictures: list[Image.Image],
+        trial: tuple[Version, Any, Image.Image, int] | None,
+    ) -> None:
+        if self.reader is not None and not self.notes and self.screen is not None:
+            seen = f"{self.brief}\nObjects now:\n{describe(self.screen.things)}"
+            try:
+                self.notes = self.reader(seen, pictures[-1])
+            except (OSError, ValueError, KeyError) as error:
+                self.errors.append(f"reading failed: {error}")
+            me = self.notes.get("me", "unknown")
+            if self._tracker is not None and me not in ("unknown", "none"):
+                self._tracker.hint = me
+            skill = self.notes.get("skill", "")
+            if skill in pick_program.TEMPLATES and not self.versions:
+                colours = {"target": self.notes.get("collect", "none")}
+                colours |= {name: self.notes.get(name, "none") for name in ("avoid", "wall")}
+                code = pick_program.as_code({"template": skill, **colours})
+                self._ready, self._reply = True, f"```python\n{code}\n```"
+                return
+        if self.notes:
+            read = "; ".join(f"{name}: {value}" for name, value in self.notes.items())
+            text = f"{text}\nWhat you read about this game: {read}."
+        super()._ask(text, pictures, trial)
+
+    def _try(self, program: Program) -> None:
+        if not self._ready:  # a template is trusted: it may have nothing to do yet
+            super()._try(program)
+        self._ready = False
 
     def _report(self) -> str:
-        report = super()._report()
-        if not self.complaints or self.screen is None:
+        report = super()._report().replace(
+            "The two screenshots are about two seconds apart; the second is now.",
+            "The first screenshot is from a while ago, the second is now: compare the score.",
+        )
+        if not self.versions or not self._window or self.screen is None:
             return report
+        seen = list(self._window)
+        kinds = Counter(_kind(s.action) for s in seen)
+        did = ", ".join(f"{kind} {100 * n // len(seen)}%" for kind, n in kinds.most_common(5))
         counts = Counter(t.colour for t in self.screen.things if t is not self.screen.me)
         others = ", ".join(f"{colour} x{n}" for colour, n in counts.most_common(8))
         own = self.screen.me.colour if self.screen.me else "unknown"
+        wrong = f"\nIt is failing now: {self._urgent}. Change it." if self._urgent else ""
         return (
-            f"{report}\nThe skill is failing: {self.complaints[-1]}.\n"
+            f"{report}\nWatched for {len(seen)} decisions, the skill did: {did}.{wrong}\n"
             f"Colours of the other objects: {others}. Your colour is {own}: never target it.\n"
-            "Change what the skill does; the same code will fail the same way."
+            "Change what would score more; do not repeat code that did badly."
         )
 
     def _adopt(self) -> None:
+        if self._thread is None or self._thread.is_alive():
+            return
+        verdict = re.match(r"WATCH (\d+)( KEEP)?", self._reply or "")
+        self.patience = 5 * int(verdict[1]) if verdict else FIRST
+        if verdict and verdict[2] and self.versions and not self._urgent:
+            self._thread, self._reply = None, None
+            self.kept += 1
+            self._since = self._mine = self._menus = 0
+            return
         count = len(self.versions)
         super()._adopt()
         if len(self.versions) > count:

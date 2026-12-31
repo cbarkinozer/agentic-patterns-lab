@@ -1081,3 +1081,16 @@ Watched live with `watch.py`. Not yet compared by score.
   on blarglike still targeted the player's own colour.
 - off_line: "me" was a blue pickup, not the car. Pickups drift, so they look like they
   obey the keys, and no failure trigger fires. Finding "me" is the thing to fix next.
+
+### Read the game, pull a ready skill, review when the model chooses (31 Dec)
+
+User's design: the model reads the game, a template starts at once, then the model
+decides when to look again and whether to change; plain failures force a rewrite.
+One live asteroid_capitalist run (not scored against the other players yet):
+- A ready skill was playing by about 17 s; rewrites followed about every 15-20 s.
+- The model never chose "keep" in the reviews seen.
+- "me" was wrong: the reading said grey, so the tracker followed an asteroid while
+  the ship is white and green. The read colour overrides movement, which was right
+  for off_line and wrong here. Next: probe with opposite keys and take what follows.
+- The first template aimed at orange; the enemies are red (a later rewrite shoots red).
+An earlier version (no template) gave 0.149 on seed 0 and got its first skill at 30 s.

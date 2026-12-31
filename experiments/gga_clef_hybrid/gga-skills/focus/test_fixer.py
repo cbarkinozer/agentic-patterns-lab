@@ -1,6 +1,10 @@
+import threading
+
+from PIL import Image
 import pytest
 
 from fixer import FixingPlayer, Seen, failure
+from skills import Screen
 
 WAIT = "sequence", {"steps": [{"keys": [], "duration_ms": 200}]}
 LEFT = "press_key", {"key": "ArrowLeft"}
@@ -17,6 +21,48 @@ LEFT = "press_key", {"key": "ArrowLeft"}
 )
 def test_names_what_is_visibly_wrong(seen: list[Seen], word: str) -> None:
     assert word in failure(seen, 0, moves=True)
+
+
+def test_reads_the_game_first_and_tells_the_writer() -> None:
+    asked: list[str] = []
+
+    def write(text: str, pictures: list[Image.Image]) -> str:
+        asked.append(text)
+        return ""
+
+    player = FixingPlayer(0, writer=write, reader=lambda text, picture: {"me": "black"})
+    assert not player._due()
+    player.screen = Screen([], (), (10, 10))
+    player._ask("report", [Image.new("RGB", (10, 10))], None)
+    assert asked == ["report\nWhat you read about this game: me: black."]
+
+
+def test_the_read_game_pulls_a_ready_skill_without_writing() -> None:
+    def write(text: str, pictures: list[Image.Image]) -> str:
+        raise AssertionError("a template needs no writing")
+
+    notes = {"skill": "shooter", "collect": "red", "me": "white"}
+    player = FixingPlayer(0, writer=write, reader=lambda text, picture: notes)
+    player.screen = Screen([], (), (10, 10))
+    player._ask("report", [Image.new("RGB", (10, 10))], None)
+    assert player._reply == "```python\nact = shooter(enemy='red')\n```"
+
+
+@pytest.mark.parametrize(("head", "versions", "kept"), [("WATCH 20 KEEP", 1, 1), ("WATCH 20", 2, 0)])
+def test_the_model_chooses_to_keep_or_change(head: str, versions: int, kept: int) -> None:
+    player = FixingPlayer(0, writer=lambda text, pictures: "", code="act = None")
+    player._thread = threading.Thread()
+    player._reply = f"{head}\n```python\ndef act(screen, memory):\n    return screen.press('Space')\n```"
+    player._adopt()
+    assert (len(player.versions), player.kept, player.patience) == (versions, kept, 100)
+
+
+def test_a_plain_failure_is_reviewed_at_once_and_only_once() -> None:
+    player = FixingPlayer(0, writer=lambda text, pictures: "", code="act = None")
+    player._window.extend([Seen(None, None)] * 20)
+    player._since = 20
+    assert player._due()
+    assert not player._due()
 
 
 def test_a_skill_that_gets_somewhere_is_left_alone() -> None:

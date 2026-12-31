@@ -226,6 +226,7 @@ class Tracker:
     size: tuple[int, int]
     turns: bool = False
     me: Thing | None = None
+    hint: str | None = None  # the colour of "me", when someone has read the game
     _things: list[Thing] = field(default_factory=list[Thing])
     _held: tuple[float, float] = (0.0, 0.0)
     _votes: deque[Thing] = field(default_factory=lambda: deque[Thing](maxlen=8))
@@ -250,6 +251,15 @@ class Tracker:
 
     def _find_me(self, things: list[Thing]) -> None:
         """"me" is what moved the way the keys pushed, several times running."""
+        named = [t for t in things if t.colour == self.hint]
+        if named:  # drifting pickups can seem to obey the keys: trust the reading
+            last = self.me if self.me and self.me.colour == self.hint else None
+            self.me = (
+                min(named, key=lambda t: distance(t.at, last.at))
+                if last
+                else max(named, key=lambda t: (t.y > 0.08, t.area))  # not the top bar
+            )
+            return
         push_x, push_y = self._held
         if push_x or push_y:
             moved = [

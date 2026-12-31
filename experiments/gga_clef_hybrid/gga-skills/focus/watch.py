@@ -135,7 +135,9 @@ class WatchedFixing(Watched, FixingPlayer):
         why = self.complaints[-1] if self.complaints else "henüz hata yok"
         code = self.versions[-1].code if self.versions else ""
         problem = self.versions[-1].problem if self.versions else ""
-        lines = [code, f"Model düzeltmesi: {fixes}", f"Son şikâyet: {why}"]
+        lines = [f"{name}: {value}" for name, value in self.notes.items()]
+        lines += [code, f"Model sürümü: {fixes} · olduğu gibi bıraktı: {self.kept}"]
+        lines += [f"Sonraki bakış: {max(0, self.patience - self._since) // 5} sn", f"Son şikâyet: {why}"]
         lines += [f"Yüklenemedi: {problem}"] if problem else []
         lines += ["Model şu an yazıyor…"] if self._thread is not None else []
         return "\n".join(lines)
@@ -163,6 +165,7 @@ def main() -> None:
     parser.add_argument("--game", choices=games, required=True)
     parser.add_argument("--programs", type=Path, help="saved model picks")
     parser.add_argument("--fix", action="store_true", help="the served model repairs the skill")
+    parser.add_argument("--learn", action="store_true", help="read the game, write, repair")
     parser.add_argument("--explorer", action="store_true", help="play with no skill")
     parser.add_argument("--minutes", type=float, default=2)
     parser.add_argument("--seed", type=int, default=0)
@@ -175,6 +178,11 @@ def main() -> None:
         reply = json.loads(args.programs.read_text())[f"{args.game}|quick"]
         program = sandbox.after(sandbox.load(reply["reply"]), int(reply["seconds"] * 5))
         pick = f"{reply['reply']}\n(kayıtlı cevap, {reply['seconds']} sn gecikmeyle başlar)"
+    learner = None
+    if args.learn:
+        learner = WatchedFixing(
+            args.seed, game=args.game, writer=llm_writer.write, reader=llm_writer.read_game,
+        )
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"http://127.0.0.1:{args.port}", flush=True)
@@ -184,6 +192,7 @@ def main() -> None:
             args.seed, program=program, game=args.game, writer=llm_writer.write,
             code=sandbox.code_block(reply["reply"]), grace=int(reply["seconds"] * 5),
         )
+    player = learner or player
     result = public_games.episode(
         args.game, "template", args.seed, args.minutes, output, generic=player
     )

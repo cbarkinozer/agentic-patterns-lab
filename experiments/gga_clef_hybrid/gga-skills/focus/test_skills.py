@@ -26,6 +26,12 @@ def test_finds_me_as_what_moves_with_the_key() -> None:
     assert screen.me is not None and screen.me.colour == "white"
 
 
+def test_a_read_colour_beats_what_merely_drifts() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400), hint="yellow")
+    screen = tracker.see(picture())
+    assert screen.me is not None and screen.me.colour == "yellow"
+
+
 def _screen(*things: Thing, me: Thing) -> Screen:
     return Screen([me, *things], ("ArrowUp",), (640, 400), me)
 
