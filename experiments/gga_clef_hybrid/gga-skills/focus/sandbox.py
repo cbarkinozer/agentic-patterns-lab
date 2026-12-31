@@ -10,6 +10,7 @@ import math
 import re
 from typing import Any
 
+from parts import PARTS
 from skills import distance
 from templates import TEMPLATES, Program
 
@@ -38,7 +39,7 @@ def load(reply: str) -> Program:
     tree = ast.parse(code_block(reply))
     check(tree)
     names: dict[str, Any] = {"__builtins__": {n: getattr(builtins, n) for n in SAFE}}
-    names |= TEMPLATES | {"distance": distance, "math": math}
+    names |= TEMPLATES | PARTS | {"distance": distance, "math": math}
     # checked above; this is the one place model-written code is executed
     exec(compile(tree, "<program>", "exec"), names)
     program = names.get("act")

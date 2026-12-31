@@ -43,17 +43,24 @@ screen.click((x, y))             screen.press("Space")
 Colours are words: white black grey red orange yellow green cyan blue purple pink brown.
 distance(a, b) takes two (x, y) pairs; thing.at is (x, y).
 
-Ready templates (each returns an act function):
-collect(goal, avoid=None, danger=0.16)     top-down: go to goal things, back away from avoid ones
-clicker(target=None, smallest=0.0005, largest=0.08)   click matching things
-lanes(catch, avoid)                        things fall or approach; move left/right only
-grid(goal, wall=None, avoid=None)          turn-based tiles: route to the goal round walls
-shooter(enemy, keep=0.25)                  mouse aim and fire, keeping distance
-platformer(jump="Space", way="right", hazard=None)
+BEST: stack small abilities into one line. They all act at once (move, aim and fire together):
+act = combine(chase("yellow"), flee("red"), shoot("red"))
 
-Answer with one python code block that defines `act`, either `act = template(...)` or your own
-function (it may call templates and the screen methods). An action only happens if act returns it: `return screen.move(dx, 0)`.
-No imports, no printing."""
+moving:  chase(colour)  flee(colour, danger=0.16)  dodge(colour) (moving things on a hit course)
+         keep_away(colour, gap=0.3)  line_up(colour, axis="x") (catch or block)
+         go("right")  wander()
+acting:  shoot(colour) (mouse aim + hold button)  click_on(colour)  point_at(colour) (mouse follows)
+         use(colour, key="Space") (swing, dig, pick up when next to it)  tap("Space", every=3)
+         jump(hazard=None, way="right")
+Give a part more weight with chase("yellow", weight=2).
+
+Two whole skills that are not stacked:
+grid(goal, wall=None, avoid=None)   turn-based tiles: route to the goal round walls
+lanes(catch, avoid)                 things fall; move left/right into the safe one
+
+Answer with one python code block that defines `act`: preferably one `act = combine(...)` line,
+or your own function when that is not enough. An action only happens if act returns it.
+No imports, no printing, no comments."""
 
 
 def describe(things: list[Any]) -> str:
