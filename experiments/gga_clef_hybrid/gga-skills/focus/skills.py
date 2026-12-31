@@ -1,0 +1,235 @@
+"""Game-agnostic building blocks for short player programs.
+
+A program is `act(screen, memory) -> action or None`. `Screen` splits a frame
+into objects with a colour, a size and a velocity, and finds "me" as whatever
+moves with the keys held. Positions are fractions of the screen (0..1, y down).
+Nothing here reads a game's id, title or genre.
+"""
+
+from collections import deque
+from collections.abc import Iterable
+import colorsys
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+from PIL import Image
+
+WIDE = 320  # analysis width
+BACKGROUND_SHARE = 0.12  # a colour covering this much of the screen is backdrop
+CONTRAST = 48  # summed RGB difference from every backdrop colour
+MOVE = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
+
+Action = tuple[str, dict[str, Any]]
+Point = tuple[float, float]
+
+
+@dataclass
+class Thing:
+    x: float
+    y: float
+    w: float
+    h: float
+    colour: str
+    area: float  # share of the screen
+    vx: float = 0.0  # screen fractions per second
+    vy: float = 0.0
+
+    @property
+    def at(self) -> Point:
+        return self.x, self.y
+
+
+def colour_name(rgb: Iterable[float]) -> str:
+    red, green, blue = (v / 255 for v in rgb)
+    hue, light, saturation = colorsys.rgb_to_hls(red, green, blue)
+    hue *= 360
+    if light > 0.85:
+        return "white"
+    if light < 0.12:
+        return "black"
+    if saturation < 0.2:
+        return "grey"
+    if 15 <= hue < 45 and light < 0.4:
+        return "brown"
+    limits = ((15, "red"), (45, "orange"), (70, "yellow"), (165, "green"), (200, "cyan"))
+    limits += ((255, "blue"), (295, "purple"), (345, "pink"))
+    return next((name for limit, name in limits if hue < limit), "red")
+
+
+def objects(picture: Image.Image) -> list[Thing]:
+    """Connected areas that stand out from the backdrop colours, largest first."""
+    small = picture.convert("RGB").resize((WIDE, max(1, picture.height * WIDE // picture.width)))
+    pixels = np.asarray(small, dtype=np.int16)
+    height, width = pixels.shape[:2]
+    keys = (pixels // 24).reshape(-1, 3)
+    colours, inverse, counts = np.unique(keys, axis=0, return_inverse=True, return_counts=True)
+    common = np.flatnonzero(counts > BACKGROUND_SHARE * width * height)
+    if not len(common):
+        common = np.array([int(np.argmax(counts))])
+    flat = pixels.reshape(-1, 3)
+    front = np.ones(len(flat), dtype=bool)
+    for index in common:
+        mean = flat[inverse.reshape(-1) == index].mean(axis=0)
+        front &= np.abs(flat - mean).sum(axis=1) > CONTRAST
+    # pixels join only when alike, so touching objects of two colours stay apart
+    shade = (pixels // 64).reshape(-1, 3) @ np.array([16, 4, 1])
+    todo = set(np.flatnonzero(front).tolist())
+    found: list[Thing] = []
+    while todo:
+        first = todo.pop()
+        stack, members = [first], [first]
+        while stack:
+            here = stack.pop()
+            column = here % width
+            near = [here - width, here + width]
+            near += [here - 1] if column else []
+            near += [here + 1] if column < width - 1 else []
+            for other in near:
+                if other in todo and shade[other] == shade[first]:
+                    todo.remove(other)
+                    stack.append(other)
+                    members.append(other)
+        if len(members) < 6 or len(members) > 0.2 * width * height:
+            continue
+        index = np.array(members)
+        ys, xs = index // width, index % width
+        if np.ptp(xs) < 2 or np.ptp(ys) < 2:
+            continue  # the blended rim of a shape, not a thing
+        found.append(
+            Thing(
+                x=float(xs.mean() + 0.5) / width,
+                y=float(ys.mean() + 0.5) / height,
+                w=float(xs.max() - xs.min() + 1) / width,
+                h=float(ys.max() - ys.min() + 1) / height,
+                colour=colour_name(flat[index].mean(axis=0)),
+                area=len(members) / (width * height),
+            )
+        )
+    return sorted(found, key=lambda thing: -thing.area)
+
+
+def follow(before: list[Thing], after: list[Thing], seconds: float) -> None:
+    """Give each thing the velocity from its nearest alike predecessor."""
+    free = list(before)
+    for thing in after:
+        alike = [
+            old
+            for old in free
+            if old.colour == thing.colour and 0.5 < (old.area / thing.area) < 2
+        ]
+        if not alike:
+            continue
+        old = min(alike, key=lambda o: distance(o.at, thing.at))
+        if distance(old.at, thing.at) < 0.15:
+            free.remove(old)
+            thing.vx = (thing.x - old.x) / seconds
+            thing.vy = (thing.y - old.y) / seconds
+
+
+def distance(a: Point, b: Point) -> float:
+    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+
+
+@dataclass
+class Screen:
+    """What a program sees and how it acts, for one decision."""
+
+    things: list[Thing]
+    keys: tuple[str, ...]  # the movement keys this game lists
+    size: tuple[int, int]
+    me: Thing | None = None
+
+    def find(self, colour: str | None = None, smallest: float = 0, largest: float = 1) -> list[Thing]:
+        return [
+            t
+            for t in self.things
+            if t is not self.me
+            and (colour is None or t.colour == colour)
+            and smallest <= t.area <= largest
+        ]
+
+    def nearest(self, things: list[Thing], to: Point | None = None) -> Thing | None:
+        origin = to or (self.me.at if self.me else (0.5, 0.5))
+        return min(things, key=lambda t: distance(t.at, origin), default=None)
+
+    def key(self, way: str) -> str:
+        if "ArrowUp" in self.keys:
+            return f"Arrow{way.title()}"
+        return {"up": "w", "down": "s", "left": "a", "right": "d"}[way]
+
+    def hold(self, *ways: str, ms: int = 200) -> Action:
+        keys = [self.key(way) for way in ways]
+        return "sequence", {"steps": [{"keys": keys, "duration_ms": ms}]}
+
+    def step(self, way: str) -> Action:
+        return "press_key", {"key": self.key(way)}
+
+    def press(self, key: str) -> Action:
+        return "press_key", {"key": key}
+
+    def click(self, at: Point) -> Action:
+        width, height = self.size
+        return "click", {
+            "x": min(width - 1, max(0, int(at[0] * width))),
+            "y": min(height - 1, max(0, int(at[1] * height))),
+        }
+
+    def move(self, dx: float, dy: float, dead: float = 0.02) -> Action:
+        """Hold the keys that head by (dx, dy); hold nothing when there."""
+        ways = [("right" if dx > 0 else "left")] if abs(dx) > dead else []
+        ways += [("down" if dy > 0 else "up")] if abs(dy) > dead else []
+        return self.hold(*ways)
+
+
+@dataclass
+class Tracker:
+    """Turns frames into Screens and learns which thing is "me"."""
+
+    keys: tuple[str, ...]
+    size: tuple[int, int]
+    turns: bool = False
+    me: Thing | None = None
+    _things: list[Thing] = field(default_factory=list[Thing])
+    _held: tuple[float, float] = (0.0, 0.0)
+    _votes: deque[Thing] = field(default_factory=lambda: deque[Thing](maxlen=8))
+
+    def see(self, picture: Image.Image, seconds: float = 0.2) -> Screen:
+        things = objects(picture)
+        follow(self._things, things, seconds)
+        self._things = things
+        self._find_me(things)
+        return Screen(things, self.keys, self.size, self.me)
+
+    def sent(self, action: Action) -> None:
+        """Remember which way the last action pushed."""
+        names = {"arrowleft": "left", "arrowright": "right", "arrowup": "up", "arrowdown": "down"}
+        names |= {"a": "left", "d": "right", "w": "up", "s": "down"}
+        tool, params = action
+        pressed = [params["key"]] if tool == "press_key" else []
+        for step in params.get("steps", []):
+            pressed += step.get("keys", [])
+        ways = [MOVE[names[k.lower()]] for k in pressed if k.lower() in names]
+        self._held = (float(sum(w[0] for w in ways)), float(sum(w[1] for w in ways)))
+
+    def _find_me(self, things: list[Thing]) -> None:
+        """"me" is what moved the way the keys pushed, several times running."""
+        push_x, push_y = self._held
+        if push_x or push_y:
+            moved = [
+                t
+                for t in things
+                if (t.vx * push_x + t.vy * push_y) > 0.02
+                and abs(t.vx * push_y - t.vy * push_x) < 0.5 * (t.vx * push_x + t.vy * push_y)
+            ]
+            if moved:
+                self._votes.append(min(moved, key=lambda t: t.area if self.me is None else
+                                       distance(t.at, self.me.at)))
+        if self._votes:
+            last = self._votes[-1]
+            alike = [v for v in self._votes if v.colour == last.colour]
+            if len(alike) >= 2:
+                same = [t for t in things if t.colour == last.colour and 0.5 < t.area / last.area < 2]
+                anchor = self.me.at if self.me and self.me.colour == last.colour else last.at
+                self.me = min(same, key=lambda t: distance(t.at, anchor), default=self.me)

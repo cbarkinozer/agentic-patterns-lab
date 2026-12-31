@@ -1,0 +1,61 @@
+from typing import Any
+
+from PIL import Image, ImageDraw
+
+from skills import Screen, Thing, Tracker, objects
+from templates import collect, grid, lanes
+
+
+def picture(me: float = 0.2) -> Image.Image:
+    made = Image.new("RGB", (640, 400), (16, 24, 40))
+    draw = ImageDraw.Draw(made)
+    draw.rectangle((me * 640 - 16, 184, me * 640 + 16, 216), fill="white")
+    draw.ellipse((480, 90, 520, 130), fill=(250, 204, 21))
+    return made
+
+
+def test_splits_the_frame_into_coloured_things() -> None:
+    assert sorted(t.colour for t in objects(picture())) == ["white", "yellow"]
+
+
+def test_finds_me_as_what_moves_with_the_key() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400))
+    for index in range(4):
+        screen = tracker.see(picture(0.2 + 0.05 * index))
+        tracker.sent(screen.hold("right"))
+    assert screen.me is not None and screen.me.colour == "white"
+
+
+def _screen(*things: Thing, me: Thing) -> Screen:
+    return Screen([me, *things], ("ArrowUp",), (640, 400), me)
+
+
+def _thing(x: float, y: float, colour: str, vy: float = 0.0) -> Thing:
+    return Thing(x, y, 0.05, 0.08, colour, 0.004, vy=vy)
+
+
+def _keys(action: tuple[str, dict[str, Any]] | None) -> list[str]:
+    assert action is not None
+    return action[1]["steps"][0]["keys"]
+
+
+def test_collect_heads_for_the_goal_and_backs_off_a_threat() -> None:
+    me = _thing(0.5, 0.5, "white")
+    goal = _thing(0.9, 0.5, "yellow")
+    act = collect("yellow", avoid="red")
+    assert _keys(act(_screen(goal, me=me), {})) == ["ArrowRight"]
+    assert _keys(act(_screen(goal, _thing(0.55, 0.5, "red"), me=me), {})) == ["ArrowLeft"]
+
+
+def test_lanes_steps_out_from_under_a_falling_thing() -> None:
+    me = _thing(0.5, 0.9, "blue")
+    rock = _thing(0.51, 0.5, "grey", vy=0.5)
+    assert _keys(lanes(None, "grey")(_screen(rock, me=me), {}))
+
+
+def test_grid_goes_round_a_wall() -> None:
+    me = _thing(0.2, 0.5, "white")
+    wall = Thing(0.3, 0.5, 0.06, 0.1, "grey", 0.006)
+    goal = _thing(0.5, 0.5, "yellow")
+    action = grid("yellow", wall="grey")(_screen(wall, goal, me=me), {"cell": 0.1})
+    assert action is not None and action[1]["key"] in ("ArrowUp", "ArrowDown")

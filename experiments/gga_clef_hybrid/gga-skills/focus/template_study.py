@@ -1,0 +1,83 @@
+"""How far do the skill templates get when a person picks one per game? CPU, real time.
+
+The picks below are per game, so this is a ceiling for the skills, not a general
+player: the question is what a model could reach if it chose well.
+
+  python template_study.py --harness DIR --output DIR --suite set1 --seeds 0 1 2
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+
+from code_player import CodePlayer
+import heldout
+import public_games
+import templates
+
+PICKS: dict[str, templates.Program] = {
+    "gem_run": templates.collect("yellow", avoid="red"),
+    "balloon_pop": templates.clicker(),
+    "rock_rain": templates.lanes(None, "grey"),
+    "step_maze": templates.grid("cyan", wall="grey"),
+    "fish_feast": templates.collect("green", avoid="purple"),
+    "mole_patch": templates.clicker("pink", smallest=0.0001),
+    "apple_catch": templates.lanes("red", "black"),
+    "star_floor": templates.grid("yellow", avoid="red"),
+    "asteroid_capitalist": templates.shooter("red"),
+    "off_line": templates.lanes("blue", "orange"),
+}
+SUITES = {
+    "set1": tuple(heldout.GAMES),
+    "set2": tuple(heldout.SET2),
+    "public": ("asteroid_capitalist", "off_line"),
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--harness", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--suite", choices=SUITES, required=True)
+    parser.add_argument("--minutes", type=float, default=2)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[0])
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    held = args.suite != "public"
+    root = heldout.install(args.harness, args.output) if held else args.harness
+    package = args.output / "solver-source" / "solvers"
+    package.mkdir(parents=True, exist_ok=True)
+    (package / "__init__.py").write_text("")
+    (package / "cavebots.py").write_text(public_games.solver_sources()["cavebots"])
+    sys.path[:0] = [str(root), str(package.parent)]
+    os.environ["GGA_HEADLESS"] = "1"
+    os.environ.pop("GGA_BASELINE_SEED", None)
+    from gga import browser
+
+    import study
+
+    browser.CHROMIUM_ARGS.append("--use-angle=swiftshader")
+    study.install_public_score_reader(args.output / "reader-helper")
+    if held:
+        heldout.register_readers(root)
+    else:
+        public_games.install_readers()
+    results = []
+    for game_id in SUITES[args.suite]:
+        for seed in args.seeds:
+            folder = args.output / f"{game_id}-template-s{seed}"
+            folder.mkdir(exist_ok=True)
+            player = CodePlayer(seed, program=PICKS[game_id])
+            result = public_games.episode(
+                game_id, "template", seed, args.minutes, folder, generic=player
+            )
+            result |= {"used": player.used, "program_errors": player.errors[:3]}
+            results.append(result)
+            (args.output / "results.json").write_text(json.dumps(results, indent=2))
+            print("RESULT", json.dumps(result), flush=True)
+
+
+if __name__ == "__main__":
+    main()
