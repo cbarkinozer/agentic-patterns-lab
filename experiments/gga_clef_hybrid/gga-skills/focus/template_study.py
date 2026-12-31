@@ -15,6 +15,8 @@ import sys
 from code_player import CodePlayer
 from g2p_player import ModelPlayer
 import heldout
+import llm_writer
+from optimizer import OptimizingPlayer
 import public_games
 import sandbox
 import templates
@@ -48,6 +50,7 @@ def main() -> None:
     parser.add_argument("--programs", type=Path, help="replies.json written by a model")
     parser.add_argument("--mode", choices=("quick", "think"), default="quick")
     parser.add_argument("--direct", action="store_true", help="the served model plays")
+    parser.add_argument("--optimize", action="store_true", help="the served model writes and revises")
     args = parser.parse_args()
     replies = json.loads(args.programs.read_text()) if args.programs else None
     args.output.mkdir(parents=True, exist_ok=True)
@@ -83,7 +86,12 @@ def main() -> None:
                     program = sandbox.after(sandbox.load(reply["reply"]), int(wrote * 5))
                 except (SyntaxError, ValueError, NameError, TypeError) as error:
                     program, failure = None, f"{type(error).__name__}: {error}"
-            player = ModelPlayer() if args.direct else CodePlayer(seed, program=program)
+            if args.direct:
+                player = ModelPlayer()
+            elif args.optimize:
+                player = OptimizingPlayer(seed, writer=llm_writer.write, opener=llm_writer.pick)
+            else:
+                player = CodePlayer(seed, program=program)
             result = public_games.episode(
                 game_id, "template", seed, args.minutes, folder, generic=player
             )
@@ -91,6 +99,8 @@ def main() -> None:
             if isinstance(player, ModelPlayer):
                 wrote = sorted(player.seconds)[len(player.seconds) // 2]  # per action
             result |= {"used": player.used, "program_errors": errors, "wrote_s": wrote}
+            if isinstance(player, OptimizingPlayer):
+                result["versions"] = [vars(v) for v in player.versions]
             results.append(result)
             (args.output / "results.json").write_text(json.dumps(results, indent=2))
             print("RESULT", json.dumps(result), flush=True)

@@ -33,3 +33,10 @@ def test_use_presses_only_within_reach_and_a_written_line_loads() -> None:
     act = sandbox.load('```python\nact = combine(chase("brown"), use("brown"))\n```')
     action = act(screen(thing(0.56, 0.5, "brown")), {})
     assert action is not None and "Space" in action[1]["steps"][0]["keys"]
+
+
+def test_an_extra_argument_and_a_whole_skill_inside_combine_work() -> None:
+    act = sandbox.load('act = combine(shoot("red", weight=2))')
+    assert act(screen(thing(0.9, 0.5, "red")), {}) is not None
+    stepped = sandbox.load('act = combine(grid("yellow"))')(screen(thing(0.9, 0.5, "yellow")), {})
+    assert stepped is not None

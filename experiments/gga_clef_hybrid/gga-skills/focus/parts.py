@@ -7,6 +7,7 @@ input, so moving, aiming and firing happen together. No part knows any game.
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+import inspect
 from typing import Any
 
 from skills import Action, Point, Screen, Thing, distance
@@ -229,6 +230,8 @@ def combine(*parts: Part) -> Program:
         wishes: list[Wish] = []
         for index, part in enumerate(parts):
             wish = part(screen, memory.setdefault(f"part{index}", {}))
+            if isinstance(wish, tuple):  # a whole skill such as grid: its input stands
+                return wish
             if wish:
                 wishes.append(wish)
         x = sum(w.push[0] for w in wishes)
@@ -263,7 +266,17 @@ def combine(*parts: Part) -> Program:
     return act
 
 
-PARTS = {
+def _forgiving(build: Callable[..., Part]) -> Callable[..., Part]:
+    """Drop arguments a part does not take: written code often passes `weight`."""
+    takes = inspect.signature(build).parameters
+
+    def made(*args: Any, **kwargs: Any) -> Part:
+        return build(*args, **{k: v for k, v in kwargs.items() if k in takes})
+
+    return made
+
+
+_BUILDERS = {
     "chase": chase,
     "flee": flee,
     "dodge": dodge,
@@ -277,5 +290,6 @@ PARTS = {
     "use": use,
     "tap": tap,
     "jump": jump,
-    "combine": combine,
 }
+PARTS: dict[str, Any] = {name: _forgiving(build) for name, build in _BUILDERS.items()}
+PARTS["combine"] = combine

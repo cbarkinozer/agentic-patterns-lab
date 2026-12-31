@@ -60,7 +60,7 @@ lanes(catch, avoid)                 things fall; move left/right into the safe o
 
 Answer with one python code block that defines `act`: preferably one `act = combine(...)` line,
 or your own function when that is not enough. An action only happens if act returns it.
-No imports, no printing, no comments."""
+No imports, no printing, no comments. Write nothing outside the code block: time is short."""
 
 
 def describe(things: list[Any]) -> str:
