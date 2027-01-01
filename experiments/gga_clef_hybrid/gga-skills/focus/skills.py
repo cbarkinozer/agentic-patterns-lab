@@ -22,6 +22,8 @@ BACKGROUND_SHARE = 0.12  # a colour covering this much of the screen is backdrop
 CONTRAST = 48  # summed RGB difference from every backdrop colour
 CROWD = 5  # this many look-alikes: text or scenery
 FLOOD = 400  # more pieces than this: a tiled texture, look again more sharply
+PART = 0.15  # widest a part of a moving body can be
+LOOKS = 8  # looks of "me" remembered
 MOVE = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 
 Action = tuple[str, dict[str, Any]]
@@ -152,6 +154,11 @@ def _apart(ways: set[tuple[float, float]]) -> bool:
     return any(a[0] * b[0] + a[1] * b[1] <= 0 for a, b in itertools.combinations(ways, 2))
 
 
+def _sliver(t: Thing) -> bool:
+    """A long thin thing is a track or a wall, even when its visible end moves."""
+    return max(t.w, t.h) > 5 * min(t.w, t.h) and max(t.w, t.h) > PART
+
+
 def _alike(a: Thing, b: Thing) -> bool:
     return a.colour == b.colour and 0.6 < a.w / b.w < 1.7 and 0.6 < a.h / b.h < 1.7
 
@@ -176,6 +183,58 @@ def follow(before: list[Thing], after: list[Thing], seconds: float) -> None:
             thing.vy = (thing.y - old.y) / seconds
         else:
             thing.track = next(_TRACKS)
+
+
+def _touch(a: Thing, b: Thing, gap: float = 0.008) -> bool:
+    return abs(a.x - b.x) <= (a.w + b.w) / 2 + gap and abs(a.y - b.y) <= (a.h + b.h) / 2 + gap
+
+
+def _together(a: Thing, b: Thing) -> bool:
+    """Both moving, the same way at the same speed."""
+    speed = (a.vx**2 + a.vy**2) ** 0.5
+    return speed > 0.03 and ((a.vx - b.vx) ** 2 + (a.vy - b.vy) ** 2) ** 0.5 < 0.3 * speed
+
+
+def bodies(parts: list[Thing], joined: set[frozenset[int]]) -> list[Thing]:
+    """Parts that touch and have moved as one are one thing, moving or not."""
+    small_ = sorted((t for t in parts if t.w < PART and t.h < PART), key=lambda t: t.x)
+    group = {id(t): [t] for t in small_}
+    for index, a in enumerate(small_):
+        for b in small_[index + 1 :]:
+            if b.x - a.x > PART:
+                break
+            if not _touch(a, b):
+                continue
+            pair = frozenset((a.track, b.track))
+            if _together(a, b):
+                joined.add(pair)
+            if pair in joined and group[id(a)] is not group[id(b)]:
+                merged = group[id(a)] + group[id(b)]
+                for member in merged:
+                    group[id(member)] = merged
+    whole = {id(members): members for members in group.values() if len(members) > 1}
+    inside = {id(t) for members in whole.values() for t in members}
+    found = [t for t in parts if id(t) not in inside]
+    found += [_one(members) for members in whole.values()]
+    return sorted(found, key=lambda thing: -thing.area)
+
+
+def _one(members: list[Thing]) -> Thing:
+    first = min(members, key=lambda t: t.track)  # the oldest: a steady name and colour
+    left, right = min(t.x - t.w / 2 for t in members), max(t.x + t.w / 2 for t in members)
+    top, bottom = min(t.y - t.h / 2 for t in members), max(t.y + t.h / 2 for t in members)
+    area = sum(t.area for t in members)
+    return Thing(
+        x=(left + right) / 2,
+        y=(top + bottom) / 2,
+        w=right - left,
+        h=bottom - top,
+        colour=first.colour,
+        area=area,
+        vx=sum(t.vx * t.area for t in members) / area,
+        vy=sum(t.vy * t.area for t in members) / area,
+        track=first.track,
+    )
 
 
 def distance(a: Point, b: Point) -> float:
@@ -259,14 +318,16 @@ class Tracker:
     _agreed: Counter[int] = field(default_factory=Counter[int])
     _looks: list[Thing] = field(default_factory=list[Thing])  # the parts proven to be me
     _at: Point = (0.5, 0.5)  # where I was last known to be
-    _things: list[Thing] = field(default_factory=list[Thing])
+    _things: list[Thing] = field(default_factory=list[Thing])  # the parts, before joining
+    _joined: set[frozenset[int]] = field(default_factory=set[frozenset[int]])
     _held: tuple[float, float] = (0.0, 0.0)
     _votes: deque[Thing] = field(default_factory=lambda: deque[Thing](maxlen=8))
 
     def see(self, picture: Image.Image, seconds: float = 0.2) -> Screen:
-        things = objects(picture)
-        follow(self._things, things, seconds)
-        self._things = things
+        parts = objects(picture)
+        follow(self._things, parts, seconds)
+        self._things = parts
+        things = bodies(parts, self._joined)
         self._find_me(things)
         return Screen(things, self.keys, self.size, self.me)
 
@@ -295,7 +356,8 @@ class Tracker:
         proven = [
             t
             for t in things
-            if _apart(self._followed.get(t.track, set()))
+            if not _sliver(t)
+            and _apart(self._followed.get(t.track, set()))
             and self._agreed[t.track] >= 3
             # letters and tiles swap places and seem to move: a crowd is never me
             and sum(_alike(t, other) for other in things) < CROWD
@@ -303,7 +365,9 @@ class Tracker:
         self.sure = bool(proven)
         if proven:
             self.me = max(proven, key=lambda t: self._agreed[t.track])
-            self._looks, self._at = proven, self.me.at
+            # keep every look I have had: colours and shapes change with health or direction
+            fresh = [t for t in proven if not any(_alike(t, old) for old in self._looks)]
+            self._looks, self._at = [*self._looks, *fresh][-LOOKS:], self.me.at
             return
         if self._looks:  # dying or a menu breaks the track: know it again by its looks
             same = [

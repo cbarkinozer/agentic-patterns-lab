@@ -201,6 +201,26 @@ def platformer(jump: str = "Space", way: str = "right", hazard: str | None = Non
     return act
 
 
+def _nudge(screen: Screen, memory: dict[str, Any], gap: float) -> Action:
+    """Press toward a place, allowing for a move that shows up one look late.
+
+    Near the target, a second press before the first has shown would overshoot.
+    """
+    me = screen.me
+    assert me is not None
+    last = memory.pop("pressed", None)
+    before = memory.get("at", me.x)
+    memory["at"] = me.x
+    moved = abs(me.x - before)
+    if 0.01 < moved < 0.2:  # how far one press carries, learned by looking
+        memory["stride"] = 0.7 * memory.get("stride", moved) + 0.3 * moved
+    stride = memory.get("stride", 0.05)
+    if abs(gap) < max(0.012, stride / 2) or (last and abs(gap) < 1.5 * stride):
+        return screen.hold(ms=100)
+    memory["pressed"] = True
+    return screen.hold("right" if gap > 0 else "left", ms=100)
+
+
 def follow_line(collect: str | None = None, avoid: str | None = None) -> Program:
     """Stay on the long upright line; leave it only to dodge, preferably toward a pickup."""
 
@@ -225,9 +245,7 @@ def follow_line(collect: str | None = None, avoid: str | None = None) -> Program
             spots = [x for x in (*(t.x for t in pickups), *sides) if safe(x)]
             healing = {t.x for t in pickups}
             target = min(spots, key=lambda x: (x not in healing, abs(x - me.x)), default=target)
-        if abs(target - me.x) < 0.012:
-            return screen.hold(ms=100)
-        return screen.hold("right" if target > me.x else "left", ms=100)
+        return _nudge(screen, memory, target - me.x)
 
     return act
 

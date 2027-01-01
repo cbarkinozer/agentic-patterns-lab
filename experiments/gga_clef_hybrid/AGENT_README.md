@@ -1139,3 +1139,17 @@ toward a pickup. 2 minutes, seeds 0-2: hand-set 0.028, model reads and chooses 0
 - Logged car positions: overshoot and side-to-side swinging; "me" is missing or on the
   other half of the car in many frames, and the explorer then drives it off the line.
   Steering from the predicted position with a shorter pickup detour gave 0.027: undone.
+
+## 1 Jan: last push on the repairing player (stop rule: must beat explorer on 2 of 4 public games, 10 minutes)
+
+### Seeing and steering (recorded frames replayed offline, so comparisons are exact)
+| off_line, 168 frames with the car | "me" on car | whole car | elsewhere | none |
+|---|---|---|---|---|
+| before | 0.68 | 0.00 | 0.07 | 0.25 |
+| parts that move as one + all looks kept + a long sliver is never me | 0.84 | 0.54 | 0.08 | 0.08 |
+
+Rejected: "me" never moves with no key held (0.80, worse); pressing for a time
+proportional to the gap (the car moves one step per press whatever its length; 0.022).
+Kept: after a press near the target, wait to see it land (a move shows one look late).
+off_line follow_line, 2 min, seeds 0-2: 0.027 -> **0.059** (39, 38, 62 s; explorer 0.03).
+The gain is from eyes and hands, not from the model.

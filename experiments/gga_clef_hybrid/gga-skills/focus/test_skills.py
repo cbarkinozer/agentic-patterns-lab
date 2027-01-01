@@ -164,3 +164,29 @@ def test_a_tiled_texture_does_not_hide_a_thin_sprite() -> None:
     draw.rectangle((1200, 500, 1220, 540), outline=(240, 120, 40), width=5)
     things = objects(made)
     assert [t for t in things if t.colour == "orange" and abs(t.x - 0.756) < 0.02]
+
+
+def two_tone(me: float) -> Image.Image:
+    made = Image.new("RGB", (640, 400), (16, 24, 40))
+    draw = ImageDraw.Draw(made)
+    draw.rectangle((me * 640 - 16, 184, me * 640 + 16, 199), fill="white")
+    draw.rectangle((me * 640 - 16, 200, me * 640 + 16, 216), fill=(250, 204, 21))
+    return made
+
+
+def test_parts_that_move_as_one_stay_one_thing_when_still() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400))
+    tracker.see(two_tone(0.2))
+    tracker.see(two_tone(0.25))
+    screen = tracker.see(two_tone(0.25))
+    assert len(screen.things) == 1 and screen.things[0].h > 0.07
+
+
+def test_a_line_whose_end_moves_is_not_me() -> None:
+    tracker = Tracker(("ArrowUp",), (640, 400))
+    for index, (key, top) in enumerate([("up", 100), ("up", 80), ("left", 80), ("down", 100), ("down", 120)] * 2):
+        made = Image.new("RGB", (640, 400), (16, 24, 40))
+        ImageDraw.Draw(made).rectangle((318, top, 322, 399), fill="white")
+        screen = tracker.see(made)
+        tracker.sent(screen.hold(key))
+        assert index < 2 or not tracker.sure
