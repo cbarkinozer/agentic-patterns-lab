@@ -4,8 +4,9 @@ import threading
 from PIL import Image
 import pytest
 
-from fixer import FixingPlayer, Seen, failure
-from skills import Screen
+from fixer import PROTECT, FixingPlayer, Seen, failure
+from optimizer import Version
+from skills import Screen, Tracker
 
 WAIT = "sequence", {"steps": [{"keys": [], "duration_ms": 200}]}
 LEFT = "press_key", {"key": "ArrowLeft"}
@@ -85,3 +86,23 @@ def test_starts_from_the_given_code_and_waits_for_a_full_window() -> None:
     player = FixingPlayer(0, writer=lambda text, pictures: "", code="act = None")
     assert [v.code for v in player.versions] == ["act = None"]
     assert not player._due()
+
+
+def test_a_ready_skill_gets_a_fair_watch() -> None:
+    player = FixingPlayer(writer=lambda text, pictures: "")
+    player.versions.append(Version("act = follow_line()", 10))
+    player._template_at = 10
+    player._decisions, player._since = 60, 50
+    player.patience = 20
+    assert not player._due()
+    player._decisions = 10 + PROTECT
+    assert player._due()
+
+
+def test_without_a_character_the_ready_skill_stays_out() -> None:
+    player = FixingPlayer(writer=lambda text, pictures: "", reader=lambda text, pictures: {})
+    player._moves, player.notes = True, {"skill": "shooter"}
+    player._tracker = Tracker(("w",), (640, 400))
+    assert not player._fits()
+    player._tracker.ever = True
+    assert player._fits()

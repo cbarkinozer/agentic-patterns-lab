@@ -44,6 +44,10 @@ class CodePlayer(Explorer):
     _tracker: Tracker | None = None
     _seen: float = 0.0
 
+    def _fits(self) -> bool:
+        """Whether the program applies to this game at all."""
+        return True
+
     def _play(
         self,
         image: bytes,
@@ -66,6 +70,8 @@ class CodePlayer(Explorer):
                 action = self.screen.run(self.program, self.memory)
             except Exception as error:  # a written program may be wrong: play on
                 self.errors.append(f"{type(error).__name__}: {error}")
+        if action is not None and not self._fits():
+            action = None
         if action is not None and not brief.moves and only_moves(action):
             action = None  # the game lists no movement keys: the move would do nothing
         if action is None:

@@ -78,6 +78,7 @@ def main() -> None:
     parser.add_argument("--optimize", action="store_true", help="the served model writes and revises")
     parser.add_argument("--fix", action="store_true", help="the served model repairs --programs")
     parser.add_argument("--learn", action="store_true", help="read the game, write, repair")
+    parser.add_argument("--ready", action="store_true", help="with --learn: never rewrite")
     parser.add_argument("--explorer", action="store_true", help="the baseline: no skill at all")
     args = parser.parse_args()
     replies = json.loads(args.programs.read_text()) if args.programs else None
@@ -98,6 +99,7 @@ def main() -> None:
             if args.learn:
                 player = FixingPlayer(
                     seed, writer=llm_writer.write, reader=llm_writer.read_game,
+                    judge=llm_writer.read_score, rewrite=not args.ready,
                 )
             elif args.fix:
                 code = sandbox.code_block(replies[f"{game_id}|{args.mode}"]["reply"])

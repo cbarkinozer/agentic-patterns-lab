@@ -24,6 +24,7 @@ CROWD = 5  # this many look-alikes: text or scenery
 FLOOD = 400  # more pieces than this: a tiled texture, look again more sharply
 PART = 0.15  # widest a part of a moving body can be
 LOOKS = 8  # looks of "me" remembered
+PROOFS = 5  # frames with a proven "me" before the game counts as having one
 MOVE = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 
 Action = tuple[str, dict[str, Any]]
@@ -312,6 +313,8 @@ class Tracker:
     me: Thing | None = None
     hint: str | None = None  # the colour of "me", when someone has read the game
     sure: bool = False  # something followed the keys two different ways
+    ever: bool = False  # it has happened often enough: I am a character in this game
+    _proofs: int = 0
     _followed: dict[int, set[tuple[float, float]]] = field(
         default_factory=dict[int, set[tuple[float, float]]]
     )
@@ -364,6 +367,8 @@ class Tracker:
         ]
         self.sure = bool(proven)
         if proven:
+            self._proofs += 1
+            self.ever = self._proofs >= PROOFS  # once can be chance
             self.me = max(proven, key=lambda t: self._agreed[t.track])
             # keep every look I have had: colours and shapes change with health or direction
             fresh = [t for t in proven if not any(_alike(t, old) for old in self._looks)]

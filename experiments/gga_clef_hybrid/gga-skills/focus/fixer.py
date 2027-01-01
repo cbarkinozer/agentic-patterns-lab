@@ -28,6 +28,8 @@ SETTLE = 20  # decisions a new skill gets before it can be called a failure
 PUSH = 2  # decisions per direction: left, then right, cancel out
 REPROBE = 40  # decisions before looking again, if nothing followed
 LOOK = 10  # decisions before the game is read: the menu should be gone by then
+PROTECT = 300  # decisions a ready skill plays before it may be rewritten, about a minute
+POINTERS = ("clicker",)  # skills that need no character of one's own
 # what anyone who has played games knows about each kind
 SENSE = {
     "follow_line": "Stay on the line; leave it only to dodge, toward a pickup if one is safe.",
@@ -103,6 +105,9 @@ class FixingPlayer(OptimizingPlayer):
     _pushes: list[str] = field(default_factory=list[str])  # directions still to push
     _probed: int = -REPROBE  # decision at which the last probe began
     _ready: bool = False  # the reply in hand is a template, not model-written code
+    _template_at: int | None = None  # decision at which the ready skill was chosen
+    _failed: int = 0  # probes in a row that moved nothing
+    rewrite: bool = True  # False: the ready skill plays unchanged
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -119,8 +124,8 @@ class FixingPlayer(OptimizingPlayer):
         changed: float,
     ) -> Action:
         used = self.used
-        action = super()._play(image, info, brief, before, frame, changed)
         self._moves = bool(brief.moves)
+        action = super()._play(image, info, brief, before, frame, changed)
         push = self._find_me(brief)
         if push is not None:
             self.used = used
@@ -129,6 +134,12 @@ class FixingPlayer(OptimizingPlayer):
         if self._decisions > self.grace:
             self._window.append(Seen(action if self.used > used else None, me.at if me else None))
         return action
+
+    def _fits(self) -> bool:
+        """If nothing I press ever moves, I am not a character here: explore instead."""
+        if self.reader is None or not self._moves or self.notes.get("skill") in POINTERS:
+            return True
+        return self._tracker is not None and self._tracker.ever
 
     def step(self, image: bytes, info: dict[str, Any]) -> Action:
         if self._intro is None:
@@ -141,11 +152,13 @@ class FixingPlayer(OptimizingPlayer):
         if tracker is None or screen is None or not brief.moves or self._decisions <= LOOK:
             return None
         if tracker.sure:
+            self._failed = 0
             self._pushes.clear()
             return None
         if not self._pushes:
-            if self._decisions - self._probed < REPROBE:
+            if self._decisions - self._probed < REPROBE * 2 ** min(self._failed, 4):
                 return None
+            self._failed += 1
             self._probed = self._decisions
             ways = ("left", "right", "up", "down")
             self._pushes = [way for way in ways for _ in range(PUSH)]
@@ -160,12 +173,19 @@ class FixingPlayer(OptimizingPlayer):
     def _due(self) -> bool:
         if not self.versions:
             return self.reader is None or self._decisions > LOOK
+        if not self._fits() or (self._template_at is not None and not self.rewrite):
+            return False  # nothing to learn from a skill that is not playing
         recent = list(self._window)[-RECENT:]
         why = ""
         if len(self.errors) >= 3 or (self._since >= SETTLE and len(recent) == RECENT):
             why = failure(recent, len(self.errors), self._moves)
         if why.startswith("it only waits") and self.notes.get("skill") == "follow_line":
             why = ""  # sitting on the line is the job
+        fair = self._template_at is not None and len(self.versions) == 1
+        if fair and self._decisions - self.versions[0].at < PROTECT:
+            # a ready skill is not judged by a bad first moment, only by being unable to play
+            if not why.startswith(("it raises", "it has no move")):
+                return False
         if why and why != self._urgent:  # the same failure again waits its turn
             self._urgent = why
             self.complaints.append(why)
@@ -196,12 +216,14 @@ class FixingPlayer(OptimizingPlayer):
                 pickups, hurts = (self.notes.get(name, "none") for name in ("collect", "avoid"))
                 code = f"act = follow_line(collect={pickups!r}, avoid={hurts!r})"
                 self._ready, self._reply = True, f"```python\n{code}\n```"
+                self._template_at = self._decisions
                 return
             if skill in pick_program.TEMPLATES and not self.versions:
                 colours = {"target": self.notes.get("collect", "none")}
                 colours |= {name: self.notes.get(name, "none") for name in ("avoid", "wall")}
                 code = pick_program.as_code({"template": skill, **colours})
                 self._ready, self._reply = True, f"```python\n{code}\n```"
+                self._template_at = self._decisions
                 return
         if self.notes:
             read = "; ".join(f"{name}: {value}" for name, value in self.notes.items())
