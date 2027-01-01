@@ -1153,3 +1153,21 @@ proportional to the gap (the car moves one step per press whatever its length; 0
 Kept: after a press near the target, wait to see it land (a move shows one look late).
 off_line follow_line, 2 min, seeds 0-2: 0.027 -> **0.059** (39, 38, 62 s; explorer 0.03).
 The gain is from eyes and hands, not from the model.
+
+### Rest of 1 Jan: what helped and what did not (2-minute checks)
+- **A skill that steers "me" must not act until "me" has been proven.** On cavebots the
+  reader picked "shooter" for a game with no character: 0.044 against the explorer's
+  0.191. Gate ("nothing I press moves anything, so explore"; 5 proven frames): 0.154,
+  one run fully out of the way, one fooled once.
+- **Rewrites were worse than the ready skill** every time off_line was checked
+  (0.059 hand-set, 0.046 and 0.035 with rewrites). The final comparison therefore
+  has three players: explorer, ready skill only (`--learn --ready`), full design.
+- A ready skill now plays about a minute before it may be rewritten.
+- **Shooter variants** (dodge predicted positions, keep out of corners, shoot anything):
+  0.156 / 0.136 / 0.156. No gain; run-to-run spread hides small effects.
+- **Learning by touching: tried offline, no signal.** On recorded runs, harm followed a
+  touch about as often as it followed any moment (off_line: healing blue 21/26,
+  harmful orange 10/14, base rate 0.8). The harm detector is crude and 2 minutes holds
+  few touches, so this is "not cheap", not "impossible". Not built.
+- The 9B reading is sometimes wrong in a way that decides the game: on fish_feast it
+  named the same colour for "me" and for the danger (score 1).
