@@ -20,7 +20,7 @@ ROWS = [
 ]
 HEADS = {
     "en": ["Game (2 minutes, 3 runs)", "Explorer (no model)", "9B picks a skill"],
-    "tr": ["Oyun (2 dakika, 3 deneme)", "Kâşif (modelsiz)", "9B beceri seçince"],
+    "tr": ["Oyun (2 dakika, 3 deneme)", "Kâşif (modelsiz)", "Qwen3.5-9B seçince"],
 }
 
 for index, lang in enumerate(("en", "tr")):
