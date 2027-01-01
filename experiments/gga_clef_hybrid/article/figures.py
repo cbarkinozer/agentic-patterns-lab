@@ -89,7 +89,25 @@ def scores() -> None:
     image.save(HERE / f"scores-{LANGUAGE}.png")
 
 
+def explorer_tr() -> None:
+    """The best player, for the Turkish article."""
+    image = Image.new("RGB", (1600, 760), SURFACE)
+    draw = ImageDraw.Draw(image)
+    draw.text((50, 36), "En iyi oyuncumuz: modelsiz kâşif", font=font(44, True), fill=INK)
+    draw.text((50, 110), "HER KARARDA (model yok, oyun durmadan akıyor)", font=font(24, True), fill=BLUE)
+    box(draw, (50, 150, 420, 220), "Ekran ve kontroller", ["ekran görüntüsü, oyunun", "açıklaması ve kontrolleri"], GREY_PALE)
+    box(draw, (590, 150, 420, 220), "Oyun tarzını seçer", ["kontrol metnine bakar:", "sıra tabanlı, nişan al,", "yönlendir ya da tıkla"], BLUE_PALE)
+    box(draw, (1130, 150, 420, 220), "Tuşlar ve fare", ["oyuna gönderilir"], GREY_PALE)
+    arrow(draw, (470, 260), (590, 260))
+    arrow(draw, (1010, 260), (1130, 260))
+    arrow(draw, (800, 370), (800, 460))
+    box(draw, (590, 460, 420, 220), "Takılırsa menü dener", ["ekran donunca ve arada bir:", "yeniden başlatma tuşu, Space,", "Enter, butona tıklama"], GREY_PALE)
+    draw.text((50, 705), "Herkese açık 4 oyun, 10 dakika: kâşif %23,2, model kullanan en iyi oyuncu %20,2.", font=font(26), fill=SOFT)
+    image.save(HERE / "explorer-tr.png")
+
+
 if __name__ == "__main__":
     for LANGUAGE in ("en", "tr"):
         architecture()
         scores()
+    explorer_tr()
