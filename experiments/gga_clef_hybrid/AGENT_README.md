@@ -1171,3 +1171,23 @@ The gain is from eyes and hands, not from the model.
   few touches, so this is "not cheap", not "impossible". Not built.
 - The 9B reading is sometimes wrong in a way that decides the game: on fish_feast it
   named the same colour for "me" and for the danger (score 1).
+
+### Final comparison, 1 Jan (code d68abea; raw scores in article/final-2027-01-01.txt)
+Explorer / ready skill (`--learn --ready`) / ready skill + rewrites (`--learn`), seeds 0 and 1.
+
+| public, 10 min | explorer | ready | rewrite |
+|---|---|---|---|
+| cavebots | 0.693 | 0.539 | 0.587 |
+| asteroid_capitalist | 0.195 | 0.196 | 0.151 |
+| off_line | 0.039 | 0.072 | 0.049 |
+| blarglike | 0.001 | 0.001 | 0.002 |
+| average | **0.232** | 0.202 | 0.197 |
+
+Own set2, 2 min: explorer 0.034, ready 0.126, rewrite 0.172 (mostly star_floor).
+set2 games and the skills are ours, so this is not an independent test.
+
+**Conclusion.** The stop rule (higher average than the explorer and 2 of 4 public games)
+is not met: the ready player wins off_line, ties asteroid and loses cavebots. No more
+abilities are added to this design. The cavebots gap is not diagnosed (suspected false
+proof of "me"). What is left is a different design (a model that takes video and acts),
+which is a new project.
