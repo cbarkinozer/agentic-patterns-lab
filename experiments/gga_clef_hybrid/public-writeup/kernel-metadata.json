@@ -1,0 +1,16 @@
+{
+  "id": "cbarkinozer/gga-what-we-tried-and-what-failed",
+  "title": "GGA: what we tried, and what failed",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "model_sources": [],
+  "competition_sources": [
+    "generalist-gaming-agent"
+  ]
+}
